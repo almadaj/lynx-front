@@ -16,7 +16,7 @@ import { NgComponentOutlet } from '@angular/common';
 })
 export class CommonModal {
   @Input() isOpen = false;
-  @Input() title = 'Lynx';
+  @Input() title = 'ploomi';
 
   @Input() showFooter = true;
   @Input() showClose = true;

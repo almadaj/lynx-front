@@ -13,6 +13,13 @@ export const routes: Routes = [
                 .then(m => m.LoginPage)
     },
     {
+        path: 'register',
+        canActivate: [publicGuard],
+        loadComponent: () =>
+            import('./features/register/register')
+                .then(m => m.Register)
+    },
+    {
         path: '',
         canActivate: [authGuard, roleGuard],
         loadComponent: () =>
@@ -27,6 +34,7 @@ export const routes: Routes = [
             },
             {
                 path: 'academy',
+                canActivate: [roleGuard([Role.STUDENT])],
                 loadComponent: () =>
                     import('./features/home/dashboard/dashboard')
                         .then(m => m.Dashboard)
@@ -39,12 +47,14 @@ export const routes: Routes = [
             },
             {
                 path: 'my-company',
+                canActivate: [roleGuard([Role.STUDENT])],
                 loadComponent: () =>
                     import('./features/company/company')
                         .then(m => m.Company)
             },
             {
                 path: 'classes',
+                canActivate: [roleGuard([Role.STUDENT])],
                 loadComponent: () =>
                     import('./features/my-classes/my-classes')
                         .then(m => m.MyClasses)

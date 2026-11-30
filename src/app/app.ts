@@ -11,7 +11,7 @@ import { AuthService } from './services/api-services/auth.service';
   styleUrl: './app.scss'
 })
 export class App implements OnInit {
-  protected readonly title = signal('Lynx');
+  protected readonly title = signal('ploomi');
   private readonly authService = inject(AuthService);
   private readonly platformId = inject(PLATFORM_ID);
 

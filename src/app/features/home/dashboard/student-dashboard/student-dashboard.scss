@@ -1,0 +1,600 @@
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.student-dashboard {
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 12px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #f0efff;
+    color: #20234a;
+}
+
+.dashboard-decoration {
+    position: absolute;
+    top: 0;
+    right: 35px;
+    color: #c5c8f5;
+    opacity: 0.25;
+    pointer-events: none;
+
+    mat-icon {
+        font-size: 190px;
+        width: 190px;
+        height: 190px;
+    }
+}
+
+.dashboard-title {
+    position: relative;
+    padding: 12px 12px 4px;
+
+    span {
+        color: #6663d9;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+    }
+
+    h1 {
+        margin: 7px 0;
+        font-size: 30px;
+        font-weight: 750;
+        color: #20234a;
+    }
+
+    p {
+        margin: 0;
+        color: #737995;
+        font-size: 14px;
+    }
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 16px;
+}
+
+.overview-card,
+.learning-section,
+.exam-section {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #e4e5f8;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.overview-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 190px;
+    padding: 28px;
+}
+
+.overview-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+
+    .tag {
+        display: inline-block;
+        padding: 7px 14px;
+        border-radius: 20px;
+        background: #e6e6ff;
+        color: #5553d5;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+    }
+
+    h2 {
+        margin: 12px 0 4px;
+        color: #20234a;
+        font-size: 36px;
+        font-weight: 800;
+    }
+
+    p {
+        margin: 0 0 16px;
+        color: #707794;
+        font-size: 14px;
+    }
+}
+
+.progress-line {
+    overflow: hidden;
+    width: 90%;
+    height: 10px;
+    border-radius: 20px;
+    background: #e6e7fa;
+}
+
+.progress-value {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #7770f5, #5550df);
+}
+
+.progress-percent {
+    display: block;
+    margin-top: 6px;
+    color: #5550df;
+    font-size: 13px;
+    text-align: right;
+}
+
+.overview-art,
+.cefr-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e3e5ff;
+    color: #6264e9;
+}
+
+.overview-art {
+    width: 100px;
+    height: 100px;
+    margin-left: 16px;
+
+    mat-icon {
+        width: 58px;
+        height: 58px;
+        font-size: 58px;
+    }
+}
+
+.cefr-overview {
+    background: linear-gradient(120deg, #fff, #f5f3ff);
+}
+
+.cefr-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    position: relative;
+    z-index: 1;
+
+    span {
+        color: #737995;
+        font-size: 14px;
+    }
+
+    strong {
+        color: #6550c9;
+        font-size: 68px;
+        line-height: 1.1;
+    }
+
+    p {
+        margin: 0;
+        color: #737995;
+        font-size: 13px;
+    }
+
+    small {
+        color: #6550c9;
+        font-size: 13px;
+        font-weight: 700;
+    }
+}
+
+.cefr-art {
+    width: 110px;
+    height: 110px;
+    background: #e8e4ff;
+    color: #7770e9;
+
+    mat-icon {
+        width: 75px;
+        height: 75px;
+        font-size: 75px;
+    }
+}
+
+/* Competências */
+
+.competencies-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.competency-card {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    column-gap: 14px;
+
+    aspect-ratio: 2 / 1;
+    min-width: 0;
+    padding: 12px 14px;
+
+    border: 1px solid transparent;
+    border-radius: 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(60, 65, 120, 0.12);
+    }
+
+    &[data-skill="speaking"] {
+        background: #dcecff;
+        border-color: #c5ddff;
+        color: #3566b5;
+    }
+
+    &[data-skill="writing"] {
+        background: #d9f6e9;
+        border-color: #c3ebd8;
+        color: #328365;
+    }
+
+    &[data-skill="listening"] {
+        background: #fff0d4;
+        border-color: #f5dfb8;
+        color: #a87b32;
+    }
+
+    &[data-skill="reading"] {
+        background: #ffe1eb;
+        border-color: #f5cada;
+        color: #bb527b;
+    }
+}
+
+.skill-art {
+    grid-column: 1;
+    grid-row: 1 / 3;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.5);
+
+    mat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 32px;
+    }
+}
+
+.skill-content {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+
+    h2 {
+        margin: 0 0 4px;
+        color: #24294c;
+        font-size: 18px;
+        font-weight: 750;
+    }
+
+    p {
+        margin: 0;
+        color: #64708f;
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    .skill-score {
+        display: inline-block;
+        margin-top: 5px;
+        color: #59617d;
+        font-size: 10px;
+        font-weight: 700;
+    }
+}
+
+.skill-action {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    padding: 5px 11px;
+    border: 1.5px solid currentColor;
+    border-radius: 24px;
+
+    color: #4648a8;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+
+    mat-icon {
+        display: block;
+        width: 15px;
+        height: 15px;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+}
+
+.skill-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.45);
+
+    mat-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 42px;
+    }
+}
+
+.skill-content {
+    position: relative;
+    z-index: 1;
+
+    h2 {
+        margin: 0 0 5px;
+        color: #24294c;
+        font-size: 21px;
+        font-weight: 750;
+    }
+
+    p {
+        margin: 0;
+        color: #64708f;
+        font-size: 12px;
+    }
+
+    .skill-score {
+        display: inline-block;
+        margin-top: 8px;
+        color: #59617d;
+        font-size: 11px;
+        font-weight: 700;
+    }
+}
+
+.skill-action {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    padding: 6px 12px;
+    border: 1.5px solid currentColor;
+    border-radius: 24px;
+    color: #4648a8;
+    font-size: 10px;
+    font-weight: 600;
+
+
+    mat-icon {
+        width: 17px;
+        height: 17px;
+        font-size: 17px;
+    }
+}
+
+/* Learning e Exam Date */
+
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 16px;
+}
+
+.learning-section,
+.exam-section {
+    padding: 24px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+
+
+    h2 {
+        margin: 0;
+        color: #25294d;
+        font-size: 22px;
+    }
+
+    p {
+        margin: 5px 0 0;
+        color: #7a809a;
+        font-size: 13px;
+    }
+
+    >mat-icon {
+        color: #6663d9;
+        font-size: 26px;
+    }
+}
+
+.learning-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.learning-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #f5f4ff;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover {
+        background: #edebff;
+    }
+}
+
+.learning-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 62px;
+    height: 62px;
+    border-radius: 12px;
+    background: #e0e1ff;
+    color: #5c60c9;
+
+    mat-icon {
+        font-size: 34px;
+        width: 34px;
+        height: 34px;
+    }
+}
+
+.learning-info {
+    flex: 1;
+    min-width: 0;
+
+    h3 {
+        margin: 0 0 5px;
+        color: #303454;
+        font-size: 14px;
+    }
+
+    p {
+        margin: 0 0 6px;
+        color: #777d97;
+        font-size: 11px;
+    }
+
+    small {
+        color: #7770d9;
+        font-size: 11px;
+    }
+}
+
+.learning-action {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    border-radius: 22px;
+    background: #6557dc;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.exam-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    .exam-date {
+        color: #707795;
+        font-size: 13px;
+    }
+
+    >button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        align-self: flex-end;
+        border: 0;
+        background: transparent;
+        color: #6258d5;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+}
+
+.countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.countdown-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 16px 5px;
+    border-radius: 12px;
+    background: #f1e9ff;
+
+    strong {
+        color: #7550c4;
+        font-size: 27px;
+    }
+
+    span {
+        color: #77708e;
+        font-size: 10px;
+    }
+}
+
+.exam-message {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    color: #747b98;
+    font-size: 12px;
+
+    mat-icon {
+        color: #7763d8;
+        font-size: 18px;
+    }
+}
+
+/* Responsividade */
+
+@media (max-width: 1100px) {
+    .competencies-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .competency-card {
+        aspect-ratio: 2.3 / 1;
+    }
+}
+
+@media (max-width: 600px) {
+    .competencies-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .competency-card {
+        aspect-ratio: 3 / 1;
+    }
+}

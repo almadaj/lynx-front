@@ -1,7 +1,7 @@
 <nav class="sidebar" [class.closed]="!isOpen()">
     <div class="logo-container">
         @if(isOpen()){
-        <h2>Lynx</h2>
+        <h2>ploomi</h2>
         } @else {
         <h2>🇫🇷</h2>
         }
@@ -69,7 +69,13 @@
 
         <div class="profile-card">
             <div class="avatar">
-                {{ initials }}
+                @if (user()?.profilePhoto; as photoUrl) {
+                <img [src]="photoUrl" alt="Foto de perfil" />
+                } @else {
+                <span class="avatar-initials">
+                    {{ initials }}
+                </span>
+                }
             </div>
 
             @if (isOpen()) {
