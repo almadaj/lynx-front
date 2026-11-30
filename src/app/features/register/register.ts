@@ -12,6 +12,7 @@ import { RegisterRequestDTO } from '../../models/auth.model'
 import { AuthService } from '../../services/api-services/auth.service'
 import { UserService } from '../../services/api-services/user.service'
 import { finalize } from 'rxjs/internal/operators/finalize'
+import { MatIconModule } from '@angular/material/icon'
 
 type UserType = 'STUDENT' | 'TEACHER'
 
@@ -30,7 +31,8 @@ type RegisterStep =
     standalone: true,
     imports: [
         ReactiveFormsModule,
-        RouterLink
+        RouterLink,
+        MatIconModule
     ],
     templateUrl: './register.html',
     styleUrl: './register.scss'
@@ -42,6 +44,7 @@ export class Register {
     private userService = inject(UserService)
 
     isUploadingPhoto = signal(false)
+    errorMessage = signal<string | null>(null)
     photoUploadError = signal<string | null>(null)
     currentStep = signal(0)
     selectedUserType = signal<UserType | null>(null)
@@ -135,6 +138,7 @@ export class Register {
         if (this.currentStep() > 0) {
             this.currentStep.update(current => current - 1)
         }
+        this.errorMessage.set(null)
     }
 
     changeUserType(): void {
@@ -219,7 +223,7 @@ export class Register {
                 this.registrationSuccess.set(true)
             },
             error: (error) => {
-                console.error('Erro ao cadastrar usuário', error)
+                this.errorMessage.set(error.error.message)
             }
         })
     }

@@ -398,6 +398,22 @@
     }
 }
 
+.error-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 14px;
+
+    mat-icon {
+        flex-shrink: 0;
+        font-size: 20px;
+    }
+}
+
 .continue-button {
     width: 100%;
     max-width: 320px;

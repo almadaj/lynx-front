@@ -2,7 +2,7 @@
     <header class="register-header">
         <a routerLink="/" class="brand">
             <span class="brand-icon">L</span>
-            lynx
+            ploomi
         </a>
 
         <div class="login-link">
@@ -32,7 +32,7 @@
             <section class="step-content">
                 <div class="step-heading">
                     <span class="step-eyebrow">Vamos começar</span>
-                    <h1>Como você pretende utilizar o Lynx?</h1>
+                    <h1>Como você pretende utilizar o ploomi?</h1>
                     <p>
                         Escolha seu perfil para prepararmos
                         uma experiência adequada para você.
@@ -84,7 +84,7 @@
                     <h1>Como podemos chamar você?</h1>
                     <p>
                         Informe seu nome completo para personalizarmos
-                        sua experiência no Lynx.
+                        sua experiência no ploomi.
                     </p>
                 </div>
 
@@ -332,6 +332,12 @@
 
                 </div>
 
+                @if (errorMessage()) {
+                <div class="error-message">
+                    <mat-icon>error_outline</mat-icon>
+                    {{ errorMessage() }}
+                </div>
+                }
                 <div style="display: flex; justify-content: center">
                     <button type="button" class="continue-button" (click)="submitRegistration()">
                         Criar conta
@@ -386,6 +392,6 @@
     </main>
 
     <footer class="register-footer">
-        © 2026 Lynx. Todos os direitos reservados.
+        © 2026 ploomi. Todos os direitos reservados.
     </footer>
 </div>
