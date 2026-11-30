@@ -1,8 +1,15 @@
 # 🐾 Lynx Frontend
 
-\<p align="center">   \<strong>Uma plataforma educacional conectando alunos, professores e instituições.\</strong>   \<br />   Tecnologia, colaboração e inovação a serviço da educação. \</p>
+### Uma plataforma educacional conectando alunos, professores e instituições.
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white](https://img.shields.io/badge/Angular-21-DD0031?logo=angular\&logoColor=white)" alt="Angular 21" />   \<img src="[https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript\&logoColor=white)" alt="TypeScript 5.9" />   \<img src="[https://img.shields.io/badge/Angular_Material-21-757575?logo=materialdesign&logoColor=white](https://img.shields.io/badge/Angular_Material-21-757575?logo=materialdesign\&logoColor=white)" alt="Angular Material" />   \<img src="[https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex&logoColor=white](https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex\&logoColor=white)" alt="RxJS" />   \<img src="[https://img.shields.io/badge/SSR-Enabled-5C6BC0](https://img.shields.io/badge/SSR-Enabled-5C6BC0)" alt="SSR" />   \<img src="[https://img.shields.io/badge/Status-In_Development-orange](https://img.shields.io/badge/Status-In_Development-orange)" alt="Em desenvolvimento" /> \</p>
+Tecnologia, colaboração e inovação a serviço da educação.
+
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Angular Material](https://img.shields.io/badge/Angular_Material-21-757575?logo=materialdesign&logoColor=white)
+![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex&logoColor=white)
+![SSR](https://img.shields.io/badge/SSR-Enabled-5C6BC0)
+![Status](https://img.shields.io/badge/Status-In_Development-orange)
 
 ---
 
@@ -27,17 +34,17 @@ Este repositório contém a aplicação frontend do Lynx, desenvolvida com Angul
 
 ## 🛠️ Stack tecnológica
 
-| Tecnologia       | Versão | Finalidade                    |
-| ---------------- | ------ | ----------------------------- |
-| Angular          | 21     | Framework frontend            |
-| TypeScript       | 5.9    | Linguagem principal           |
-| Angular Material | 21.1   | Componentes de interface      |
-| Angular CDK      | 21.1   | Primitivos de interface       |
-| RxJS             | 7.8    | Programação reativa           |
-| Angular SSR      | 21     | Server-Side Rendering         |
-| Express          | 5      | Servidor SSR                  |
-| Vitest           | 4      | Testes                        |
-| npm              | 11.6.2 | Gerenciamento de dependências |
+| Tecnologia | Versão | Finalidade |
+|---|---|---|
+| Angular | 21 | Framework frontend |
+| TypeScript | 5.9 | Linguagem principal |
+| Angular Material | 21.1 | Componentes de interface |
+| Angular CDK | 21.1 | Primitivos de interface |
+| RxJS | 7.8 | Programação reativa |
+| Angular SSR | 21 | Server-Side Rendering |
+| Express | 5 | Servidor SSR |
+| Vitest | 4 | Testes |
+| npm | 11.6.2 | Gerenciamento de dependências |
 
 ## 🏗️ Arquitetura
 
@@ -111,19 +118,17 @@ npm start
 
 A aplicação estará disponível em:
 
-```text
-http://localhost:4200
-```
+**http://localhost:4200**
 
 ## 📦 Scripts disponíveis
 
-| Comando                        | Descrição                                     |
-| ------------------------------ | --------------------------------------------- |
-| `npm start`                    | Inicia o servidor de desenvolvimento          |
-| `npm run build`                | Gera o build de produção                      |
-| `npm run watch`                | Compila continuamente em modo desenvolvimento |
-| `npm test`                     | Executa os testes                             |
-| `npm run serve:ssr:lynx_front` | Inicia o servidor SSR após o build            |
+| Comando | Descrição |
+|---|---|
+| `npm start` | Inicia o servidor de desenvolvimento |
+| `npm run build` | Gera o build de produção |
+| `npm run watch` | Compila continuamente em modo desenvolvimento |
+| `npm test` | Executa os testes |
+| `npm run serve:ssr:lynx_front` | Inicia o servidor SSR após o build |
 
 ### Executando com SSR
 
@@ -155,13 +160,13 @@ A integração contempla:
 
 A plataforma possui diferentes perfis de acesso:
 
-| Perfil        | Descrição     |
-| ------------- | ------------- |
-| `STUDENT`     | Aluno         |
-| `TEACHER`     | Professor     |
-| `HEADTEACHER` | Coordenador   |
-| `PRINCIPAL`   | Diretor       |
-| `ADMIN`       | Administrador |
+| Perfil | Descrição |
+|---|---|
+| `STUDENT` | Aluno |
+| `TEACHER` | Professor |
+| `HEADTEACHER` | Coordenador |
+| `PRINCIPAL` | Diretor |
+| `ADMIN` | Administrador |
 
 O controle de acesso respeita as permissões definidas pela aplicação e pelo backend.
 
@@ -179,14 +184,8 @@ A autenticação utiliza cookies HttpOnly para gerenciamento dos tokens de acess
 - [ ] Otimização de performance e SSR.
 - [ ] Ampliação dos recursos educacionais com IA.
 
-## 👨‍💻 Desenvolvimento
-
-O Lynx é desenvolvido com foco em boas práticas de engenharia de software, escalabilidade, organização arquitetural e evolução contínua.
-
 ---
 
-\<p align="center">
-&#x20; \<strong>🐾 Lynx\</strong>
-&#x20; \<br />
-&#x20; \<em>Tecnologia a serviço da educação.\</em>
-\</p>
+### 🐾 Lynx
+
+*Tecnologia a serviço da educação.*
