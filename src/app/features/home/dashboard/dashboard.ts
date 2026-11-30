@@ -3,13 +3,14 @@ import { AuthService } from '../../../services/api-services/auth.service';
 import { Role } from '../../../shared/enum/role.enum';
 import { MatIcon, MatIconModule } from '@angular/material/icon';
 import { ReactiveFormsModule } from '@angular/forms';
+import { StudentDashboard } from './student-dashboard/student-dashboard';
 
 type OnboardingAction = 'join' | 'create' | null
 
 @Component({
   selector: 'app-dashboard',
   imports: [ReactiveFormsModule,
-    MatIconModule],
+    MatIconModule, StudentDashboard],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })

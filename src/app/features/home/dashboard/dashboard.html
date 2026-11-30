@@ -1,6 +1,6 @@
 @if (hasCompanies()) {
 @if (authService.hasPermission(Role.STUDENT)) {
-<p>Dashboard do aluno</p>
+<app-student-dashboard />
 } @else if(authService.hasPermission(Role.TEACHER)){
 <p>Dashboard institucional</p>
 }
@@ -9,7 +9,7 @@
     <div class="onboarding-header">
         <h1>Vamos começar?</h1>
         <p>
-            Escolha como deseja começar a utilizar o Lynx.
+            Escolha como deseja começar a utilizar o ploomi.
         </p>
     </div>
 

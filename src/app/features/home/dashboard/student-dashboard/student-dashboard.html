@@ -1,0 +1,142 @@
+<section class="student-dashboard">
+    <div class="dashboard-decoration">
+        <mat-icon>location_city</mat-icon>
+    </div>
+
+    <header class="dashboard-title">
+        <span>ÁREA DO ESTUDANTE</span>
+        <h1>Olá, bem-vindo!</h1>
+        <p>Acompanhe seu progresso e continue evoluindo.</p>
+    </header>
+
+    <!-- Resumo -->
+    <section class="overview-grid">
+        <div class="overview-card questions-overview">
+            <div class="overview-content">
+                <span class="tag">STUDY PROGRESS</span>
+                <h2 style="font-size: 18px;">{{ overview.questionsAnswered }} questões</h2>
+                <p>Questões respondidas até agora</p>
+
+                <div class="progress-line">
+                    <div class="progress-value"
+                        [style.width.%]="(overview.questionsAnswered / overview.questionsGoal) * 100">
+                    </div>
+                </div>
+                <strong class="progress-percent">
+                    {{ (overview.questionsAnswered / overview.questionsGoal * 100).toFixed(0) }}%
+                </strong>
+            </div>
+
+            <div class="overview-art">
+                <mat-icon>task_alt</mat-icon>
+            </div>
+        </div>
+
+        <div class="overview-card cefr-overview">
+            <div class="cefr-content">
+                <span>Your CEFR Level</span>
+                <strong>{{ overview.cefrLevel }}</strong>
+                <p>Confidence · Steady</p>
+                <small>{{ overview.cefrProgress }}% progress</small>
+            </div>
+
+            <div class="cefr-art">
+                <mat-icon>workspace_premium</mat-icon>
+            </div>
+        </div>
+    </section>
+
+    <!-- Competências -->
+    <section class="competencies-grid">
+        @for (competency of competencies; track competency.name) {
+        <button type="button" class="competency-card" [attr.data-skill]="competency.name.toLowerCase()"
+            (click)="onCompetencyClick(competency.name)">
+            <div class="skill-art">
+                <mat-icon>{{ competency.icon }}</mat-icon>
+            </div>
+
+            <div class="skill-content">
+                <h2>{{ competency.name }}</h2>
+                <p>{{ competency.description }}</p>
+            </div>
+
+            <span class="skill-action">
+                Start <mat-icon>arrow_forward</mat-icon>
+            </span>
+        </button>
+        }
+    </section>
+
+    <!-- Learning e Exam Date -->
+    <section class="bottom-grid">
+        <div class="learning-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Learning</h2>
+                    <p>Targeted lessons based on your exam results</p>
+                </div>
+                <mat-icon>school</mat-icon>
+            </div>
+
+            <div class="learning-list">
+                @for (item of learningItems.slice(0, 2); track item.title) {
+                <button type="button" class="learning-card" (click)="onLearningClick(item.title)">
+                    <div class="learning-art">
+                        <mat-icon>{{ item.icon }}</mat-icon>
+                    </div>
+
+                    <div class="learning-info">
+                        <h3>{{ item.title }}</h3>
+                        <p>{{ item.description }}</p>
+                        <small>{{ item.duration }}</small>
+                    </div>
+
+                    <span class="learning-action">Start Course</span>
+                </button>
+                }
+            </div>
+        </div>
+
+        <div class="exam-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Exam Date</h2>
+                    <p>{{ exam.name }} exam</p>
+                </div>
+                <mat-icon>calendar_month</mat-icon>
+            </div>
+
+            <div class="exam-card">
+                <span class="exam-date">{{ exam.date }}</span>
+
+                <div class="countdown-grid">
+                    <div class="countdown-item">
+                        <strong>3</strong>
+                        <span>Months</span>
+                    </div>
+                    <div class="countdown-item">
+                        <strong>23</strong>
+                        <span>Days</span>
+                    </div>
+                    <div class="countdown-item">
+                        <strong>12</strong>
+                        <span>Hours</span>
+                    </div>
+                    <div class="countdown-item">
+                        <strong>32</strong>
+                        <span>Minutes</span>
+                    </div>
+                </div>
+
+                <p class="exam-message">
+                    <mat-icon>star</mat-icon>
+                    You're in the sweet spot. Keep the momentum going.
+                </p>
+
+                <button type="button" (click)="onExamDateClick()">
+                    Exam details <mat-icon>arrow_forward</mat-icon>
+                </button>
+            </div>
+        </div>
+    </section>
+</section>
