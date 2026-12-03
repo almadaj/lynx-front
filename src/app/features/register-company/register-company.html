@@ -27,7 +27,6 @@
         </div>
 
         <main class="registration-content">
-
             @if (currentStep() === 1) {
             <div>
                 <h2>Sobre sua instituição</h2>
@@ -47,6 +46,11 @@
             </div>
             }
 
+            @if (submitError()) {
+            <div class="submit-error">
+                {{ submitError() }}
+            </div>
+            }
         </main>
         <footer class="registration-footer">
             @if (currentStep() > 1) {
@@ -54,8 +58,9 @@
                 Voltar
             </button>
             }
-            <button type="button" class="primary-button" (click)="nextStep()">
-                {{ currentStep() === 1 ? 'Continuar' : 'Finalizar cadastro' }}
+            <button mat-flat-button type="button" class="primary-button" [disabled]="isSubmitting()"
+                (click)="nextStep()">
+                {{ isSubmitting() ? 'Cadastrando...' : 'Finalizar cadastro' }}
             </button>
         </footer>
 

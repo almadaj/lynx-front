@@ -4,6 +4,11 @@ import { CompanyDataComponent } from './company-data/company-data';
 import { CompanySocialComponent } from './company-social/company-social';
 import { SocialNetworkService } from '../../services/api-services/socialNetwork.service';
 import { SocialNetworkResponseDTO } from '../../models/socialNetwork';
+import { CompanyService } from '../../services/api-services/company.service';
+import { Router } from '@angular/router';
+import { CreateCompanyDTO } from '../../models/company.model';
+import { finalize } from 'rxjs';
+import { socialNetworkUrlValidator } from '../../core/validator/social-network-url.validator';
 
 export type CompanyDataForm = FormGroup<{
     publicName: FormControl<string>;
@@ -34,6 +39,11 @@ export class RegisterCompanyComponent implements OnInit {
     readonly currentStep = signal(1);
     private readonly socialNetworkService = inject(SocialNetworkService);
     readonly availableSocialNetworks = signal<SocialNetworkResponseDTO[]>([]);
+    private readonly companyService = inject(CompanyService);
+    private readonly router = inject(Router);
+
+    readonly isSubmitting = signal(false);
+    readonly submitError = signal<string | null>(null);
 
     ngOnInit(): void {
         this.loadSocialNetworks();
@@ -81,6 +91,21 @@ export class RegisterCompanyComponent implements OnInit {
         })
     });
 
+    private validateSocialNetworks(): boolean {
+        if (this.socialNetworks.invalid) {
+            this.socialNetworks.markAllAsTouched();
+            return false;
+        }
+        return true;
+    }
+
+    private buildCompanyPayload(): CreateCompanyDTO {
+        return {
+            ...this.companyForm.getRawValue(),
+            socialNetworks: this.socialNetworks.getRawValue()
+        };
+    }
+
     addSocialNetwork(network: SocialNetworkResponseDTO): void {
         const alreadyAdded = this.socialNetworks.controls.some(
             control =>
@@ -101,7 +126,8 @@ export class RegisterCompanyComponent implements OnInit {
                     nonNullable: true,
                     validators: [
                         Validators.required,
-                        Validators.maxLength(2048)
+                        Validators.maxLength(2048),
+                        socialNetworkUrlValidator(network.name)
                     ]
                 })
             })
@@ -118,11 +144,53 @@ export class RegisterCompanyComponent implements OnInit {
                 this.companyForm.markAllAsTouched();
                 return;
             }
+
+            this.currentStep.set(2);
+            return;
         }
 
-        if (this.currentStep() < 2) {
-            this.currentStep.update(step => step + 1);
+        if (this.currentStep() === 2) {
+            this.submitCompany();
         }
+    }
+
+    submitCompany(): void {
+        if (this.companyForm.invalid) {
+            this.companyForm.markAllAsTouched();
+            this.currentStep.set(1);
+            return;
+        }
+
+        if (!this.validateSocialNetworks()) {
+            return;
+        }
+
+        if (this.isSubmitting()) {
+            return;
+        }
+
+        const payload: CreateCompanyDTO = this.buildCompanyPayload();
+
+        this.isSubmitting.set(true);
+        this.submitError.set(null);
+
+        this.companyService.create(payload)
+            .pipe(
+                finalize(() => this.isSubmitting.set(false))
+            )
+            .subscribe({
+                next: () => {
+                    this.router.navigate(['/dashboard']);
+                },
+                error: error => {
+                    console.error('Erro ao cadastrar empresa', error);
+
+                    this.submitError.set(
+                        error?.error?.message
+                        ?? 'Não foi possível cadastrar a instituição. Tente novamente.'
+                    );
+                }
+            });
     }
 
     previousStep(): void {

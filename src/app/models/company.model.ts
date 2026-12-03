@@ -23,6 +23,20 @@ export interface CompanyResponseDTO {
     socialNetworks: CompanySocialNetworkResponseDTO[]
 }
 
+export interface CreateCompanyDTO {
+    publicName: string;
+    companyName: string;
+    email: string;
+    phone: string;
+    cnpj: string;
+    address: string;
+    hasOnlineClass: boolean;
+    socialNetworks: {
+        socialNetworkId: string;
+        url: string;
+    }[];
+}
+
 export interface UserCompanyResponse {
     companyId: string;
     companyName: string;
