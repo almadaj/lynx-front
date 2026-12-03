@@ -31,7 +31,9 @@
     @if (socialNetworks().length === 0) {
     <div class="empty-state">
         <p>Nenhuma rede social adicionada.</p>
-        <span>Você pode pular esta etapa se preferir.</span>
+        <span>
+            Você pode pular esta etapa se preferir.
+        </span>
     </div>
     }
 
@@ -39,11 +41,10 @@
 
         @for (
         social of socialNetworks().controls;
-        track $index;
+        track social.controls.socialNetworkId.value;
         let i = $index
         ) {
         <div class="social-item" [formGroup]="social">
-
             <div class="social-item-header">
                 <span class="social-name">
                     {{ getNetworkName(
@@ -55,10 +56,8 @@
                     Remover
                 </button>
             </div>
-
             <mat-form-field appearance="outline">
                 <mat-label>URL do perfil</mat-label>
-
                 <input matInput type="url" formControlName="url" placeholder="https://..." />
 
                 @if (
@@ -79,10 +78,7 @@
                 </mat-error>
                 }
             </mat-form-field>
-
         </div>
         }
-
     </div>
-
 </div>

@@ -41,7 +41,7 @@
                 <p>Conte um pouco mais sobre sua instituição.</p>
 
                 @if (currentStep() === 2) {
-                <app-company-social [availableNetworks]="availableSocialNetworks" [socialNetworks]="socialNetworks"
+                <app-company-social [availableNetworks]="availableSocialNetworks()" [socialNetworks]="socialNetworks"
                     (addNetwork)="addSocialNetwork($event)" (removeNetwork)="removeSocialNetwork($event)" />
                 }
             </div>

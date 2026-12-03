@@ -1,7 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CompanyDataComponent } from './company-data/company-data';
 import { CompanySocialComponent } from './company-social/company-social';
+import { SocialNetworkService } from '../../services/api-services/socialNetwork.service';
+import { SocialNetworkResponseDTO } from '../../models/socialNetwork';
 
 export type CompanyDataForm = FormGroup<{
     publicName: FormControl<string>;
@@ -18,12 +20,6 @@ export type CompanySocialNetworkForm = FormGroup<{
     url: FormControl<string>;
 }>;
 
-export interface SocialNetworkOption {
-    id: string;
-    name: string;
-    icon: string;
-}
-
 @Component({
     selector: 'app-register-company',
     standalone: true,
@@ -34,9 +30,24 @@ export interface SocialNetworkOption {
     templateUrl: './register-company.html',
     styleUrl: './register-company.scss'
 })
-export class RegisterCompanyComponent {
+export class RegisterCompanyComponent implements OnInit {
     readonly currentStep = signal(1);
-    readonly availableSocialNetworks: SocialNetworkOption[] = [];
+    private readonly socialNetworkService = inject(SocialNetworkService);
+    readonly availableSocialNetworks = signal<SocialNetworkResponseDTO[]>([]);
+
+    ngOnInit(): void {
+        this.loadSocialNetworks();
+    }
+    private loadSocialNetworks(): void {
+        this.socialNetworkService.listAll().subscribe({
+            next: networks => {
+                this.availableSocialNetworks.set(networks);
+            },
+            error: error => {
+                console.error('Erro ao carregar redes sociais', error);
+            }
+        });
+    }
 
     readonly socialNetworks =
         new FormArray<CompanySocialNetworkForm>([]);
@@ -70,7 +81,7 @@ export class RegisterCompanyComponent {
         })
     });
 
-    addSocialNetwork(network: SocialNetworkOption): void {
+    addSocialNetwork(network: SocialNetworkResponseDTO): void {
         const alreadyAdded = this.socialNetworks.controls.some(
             control =>
                 control.controls.socialNetworkId.value === network.id

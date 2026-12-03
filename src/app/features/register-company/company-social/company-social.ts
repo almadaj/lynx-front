@@ -12,8 +12,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import {
     CompanySocialNetworkForm,
-    SocialNetworkOption
 } from '../../register-company/register-company';
+import { SocialNetworkResponseDTO } from '../../../models/socialNetwork';
 
 @Component({
     selector: 'app-company-social',
@@ -29,15 +29,10 @@ import {
     styleUrl: './company-social.scss'
 })
 export class CompanySocialComponent {
-    readonly availableNetworks = input.required<SocialNetworkOption[]>();
-
-    readonly socialNetworks =
-        input.required<FormArray<CompanySocialNetworkForm>>();
-
-    readonly addNetwork = output<SocialNetworkOption>();
-
+    readonly availableNetworks = input.required<SocialNetworkResponseDTO[]>();
+    readonly socialNetworks = input.required<FormArray<CompanySocialNetworkForm>>();
+    readonly addNetwork = output<SocialNetworkResponseDTO>();
     readonly removeNetwork = output<number>();
-
     readonly selectedNetwork = new FormControl<string>('');
 
     isNetworkAdded(networkId: string): boolean {
@@ -46,6 +41,7 @@ export class CompanySocialComponent {
                 control.controls.socialNetworkId.value === networkId
         );
     }
+
     addSelectedNetwork(): void {
         const networkId = this.selectedNetwork.value;
 
