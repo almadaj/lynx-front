@@ -1,0 +1,88 @@
+<div class="company-social">
+
+    <div class="social-header">
+        <div class="social-description">
+            <h3>Redes sociais</h3>
+            <p>
+                Adicione os perfis públicos da sua instituição.
+            </p>
+        </div>
+    </div>
+
+    <div class="social-add">
+        <mat-form-field appearance="outline">
+            <mat-label>Rede social</mat-label>
+
+            <mat-select [formControl]="selectedNetwork">
+                @for (network of availableNetworks(); track network.id) {
+                <mat-option [value]="network.id" [disabled]="isNetworkAdded(network.id)">
+                    {{ network.name }}
+                </mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <button mat-flat-button type="button" class="add-button" [disabled]="!selectedNetwork.value"
+            (click)="addSelectedNetwork()">
+            Adicionar
+        </button>
+    </div>
+
+    @if (socialNetworks().length === 0) {
+    <div class="empty-state">
+        <p>Nenhuma rede social adicionada.</p>
+        <span>Você pode pular esta etapa se preferir.</span>
+    </div>
+    }
+
+    <div class="social-list">
+
+        @for (
+        social of socialNetworks().controls;
+        track $index;
+        let i = $index
+        ) {
+        <div class="social-item" [formGroup]="social">
+
+            <div class="social-item-header">
+                <span class="social-name">
+                    {{ getNetworkName(
+                    social.controls.socialNetworkId.value
+                    ) }}
+                </span>
+
+                <button mat-button type="button" class="remove-button" (click)="removeSelectedNetwork(i)">
+                    Remover
+                </button>
+            </div>
+
+            <mat-form-field appearance="outline">
+                <mat-label>URL do perfil</mat-label>
+
+                <input matInput type="url" formControlName="url" placeholder="https://..." />
+
+                @if (
+                social.controls.url.hasError('required')
+                && social.controls.url.touched
+                ) {
+                <mat-error>
+                    Informe a URL do perfil
+                </mat-error>
+                }
+
+                @if (
+                social.controls.url.hasError('maxlength')
+                && social.controls.url.touched
+                ) {
+                <mat-error>
+                    A URL deve ter no máximo 2048 caracteres
+                </mat-error>
+                }
+            </mat-form-field>
+
+        </div>
+        }
+
+    </div>
+
+</div>

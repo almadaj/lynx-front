@@ -8,7 +8,7 @@
 
             <p>
                 Vamos configurar seu espaço para que você possa
-                começar a utilizar o Lynx.
+                começar a utilizar o ploomi.
             </p>
         </header>
 
@@ -31,9 +31,7 @@
             @if (currentStep() === 1) {
             <div>
                 <h2>Sobre sua instituição</h2>
-                <p>Informe os dados principais da sua instituição.</p>
-
-                <!-- CompanyDataComponent entrará aqui -->
+                <app-company-data [form]="companyForm" />
             </div>
             }
 
@@ -42,7 +40,10 @@
                 <h2>Informações complementares</h2>
                 <p>Conte um pouco mais sobre sua instituição.</p>
 
-                <!-- CompanySocialComponent entrará aqui -->
+                @if (currentStep() === 2) {
+                <app-company-social [availableNetworks]="availableSocialNetworks" [socialNetworks]="socialNetworks"
+                    (addNetwork)="addSocialNetwork($event)" (removeNetwork)="removeSocialNetwork($event)" />
+                }
             </div>
             }
 

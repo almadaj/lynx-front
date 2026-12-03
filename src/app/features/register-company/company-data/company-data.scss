@@ -1,0 +1,31 @@
+.company-data {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-field {
+    width: 100%;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+mat-form-field {
+    width: 100%;
+    --mat-form-field-container-height: 48px;
+    --mat-form-field-container-vertical-padding: 10px;
+}
+
+mat-checkbox {
+    margin-top: 2px;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
