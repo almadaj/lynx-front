@@ -24,7 +24,7 @@
             <div class="turma-card">
                 <div class="turma-info">
                     <h2 class="turma-title">{{course.name}} {{course.level}}</h2>
-                    <span class="turma-code">ENGT001</span>
+                    <!-- <span class="turma-code">ENGT001</span> -->
                     <div class="turma-meta">
                         <span>
                             <mat-icon class="menu-icon">language</mat-icon>
@@ -34,10 +34,10 @@
                             <mat-icon class="menu-icon">badge</mat-icon>
                             {{course.teacher.name}}
                         </span>
-                        <span>
+                        <!-- <span>
                             <mat-icon class="menu-icon">schedule</mat-icon>
                             Seg • Qua • 20:00 - 21:30
-                        </span>
+                        </span> -->
                         <span>
                             <mat-icon class="menu-icon">group</mat-icon>
                             {{course.students.length === 1 ? '1 aluno' : course.students.length + ' alunos'}}
@@ -98,7 +98,6 @@
                 <h2>Nenhuma turma por aqui</h2>
                 <p>
                     Você ainda não possui turmas cadastradas.
-                    Que tal começar criando sua primeira turma?
                 </p>
             </div>
             }

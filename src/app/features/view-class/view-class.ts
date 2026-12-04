@@ -30,9 +30,7 @@ export class ViewClass implements OnInit {
 
     isActive = computed(() => {
         const endDate = this.course()?.endDate
-
-        if (!endDate) return false
-
+        if (!endDate) return true
         return new Date(endDate) >= new Date()
     })
 
