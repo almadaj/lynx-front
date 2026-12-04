@@ -18,6 +18,7 @@
         <app-new-class-modal [isOpen]="isModalNovaTurmaOpen()" (close)="closeModal()"
             [autorizedCompanies]="userCompanies()" />
         <div class="turmas-list">
+            @if (courses().length > 0) {
             @for (course of courses(); track course.id) {
             @if (isCourseActive(course.endDate)) {
             <div class="turma-card">
@@ -88,38 +89,19 @@
             </div>
             }
             }
-
-            <!-- Exemplo Inativa -->
-            <!-- <div class="turma-card inactive">
-                <div class="turma-info">
-                    <h2 class="turma-title">Espanhol Intermediário B1</h2>
-                    <span class="turma-code">ESPT004</span>
-
-                    <div class="turma-meta">
-                        <span>
-                            <mat-icon class="menu-icon">language</mat-icon>
-                            Espanhol
-                        </span>
-                        <span>
-                            <mat-icon class="menu-icon">badge</mat-icon>
-                            Prof. Maria
-                        </span>
-                        <span>
-                            <mat-icon class="menu-icon">schedule</mat-icon>
-                            Ter • Qui • 18:00 - 19:30
-                        </span>
-                        <span>
-                            <mat-icon class="menu-icon">group</mat-icon>
-                            Individual
-                        </span>
-                    </div>
+            }@else{
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <mat-icon>school</mat-icon>
                 </div>
 
-                <div class="turma-actions">
-                    <span class="status inactive">Inativa</span>
-                    <button class="action-btn">Ver</button>
-                </div>
-            </div> -->
+                <h2>Nenhuma turma por aqui</h2>
+                <p>
+                    Você ainda não possui turmas cadastradas.
+                    Que tal começar criando sua primeira turma?
+                </p>
+            </div>
+            }
         </div>
     </div>
 </div>
