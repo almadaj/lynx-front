@@ -266,11 +266,10 @@ export class Register {
 
     private finishProfileStep(): void {
         if (this.selectedUserType() === 'TEACHER') {
-            console.log('Direcionar para vínculo institucional')
-            return
+            this.router.navigate(['/company/register'])
+        } else {
+            this.router.navigate(['/dashboard'])
         }
-
-        this.router.navigate(['/dashboard'])
     }
 
     private validateField(fieldName: string): boolean {
