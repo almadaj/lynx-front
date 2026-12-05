@@ -29,6 +29,77 @@
     gap: 12px;
 }
 
+.wizard-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 0 4px;
+
+    .wizard-step {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #eef1f6;
+            color: #8993a4;
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .step-label {
+            font-size: 11px;
+            color: #8993a4;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        &.active {
+            .step-number {
+                background: #315fce;
+                color: #fff;
+            }
+
+            .step-label {
+                color: #315fce;
+                font-weight: 600;
+            }
+        }
+
+        &.completed {
+            .step-number {
+                background: #e7efff;
+                color: #315fce;
+            }
+
+            .step-label {
+                color: #315fce;
+            }
+        }
+    }
+
+    .step-line {
+        flex: 1;
+        height: 1px;
+        min-width: 10px;
+        background: #e5e9f0;
+
+        &.completed {
+            background: #315fce;
+        }
+    }
+}
+
 .label {
     font-size: 13px;
     color: #333;
@@ -81,11 +152,44 @@
     line-height: 1.6;
 }
 
+.first-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+
+    >div:first-child {
+        flex: 2;
+        min-width: 0;
+    }
+
+    .max-students-field {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
 .same-row {
     display: flex;
-    flex-direction: row;
-    //justify-content: space-between;
-    gap: 20px
+    gap: 12px;
+
+    >div {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+.max-students-field {
+    width: 60px;
+
+    .input {
+        width: 100%;
+        box-sizing: border-box;
+    }
 }
 
 @media (max-width: 480px) {
@@ -93,5 +197,50 @@
         width: 100%;
         height: 100%;
         border-radius: 0;
+    }
+}
+
+.field-message {
+    font-size: 13px;
+    color: #7b8798;
+    line-height: 1.5;
+    margin: 6px 0 0;
+
+    &.error {
+        color: #dc3545;
+    }
+}
+
+.input:disabled {
+    background: #f0f2f5;
+    color: #687386;
+    cursor: not-allowed;
+}
+
+.confirm-text {
+    h3 {
+        font-size: 18px;
+        color: #263449;
+        margin-bottom: 16px;
+    }
+
+    p {
+        font-size: 14px;
+        margin: 8px 0;
+        color: #687386;
+    }
+
+    strong {
+        color: #263449;
+    }
+}
+
+@media (max-width: 480px) {
+    .same-row {
+        flex-direction: column;
+    }
+
+    .max-students-field {
+        width: 100px;
     }
 }

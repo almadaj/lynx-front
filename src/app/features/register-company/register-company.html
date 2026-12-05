@@ -1,0 +1,68 @@
+<div class="registration-page">
+    <div class="registration-container">
+
+        <header class="registration-header">
+            <span class="eyebrow">PLOOMI · INSTITUIÇÃO</span>
+
+            <h1>Cadastre sua instituição</h1>
+
+            <p>
+                Vamos configurar seu espaço para que você possa
+                começar a utilizar o ploomi.
+            </p>
+        </header>
+
+        <div class="stepper">
+            <div class="step" [class.active]="currentStep() >= 1">
+                <span class="step-number">1</span>
+                <span>Dados institucionais</span>
+            </div>
+
+            <div class="step-line"></div>
+
+            <div class="step" [class.active]="currentStep() >= 2">
+                <span class="step-number">2</span>
+                <span>Informações complementares</span>
+            </div>
+        </div>
+
+        <main class="registration-content">
+            @if (currentStep() === 1) {
+            <div>
+                <h2>Sobre sua instituição</h2>
+                <app-company-data [form]="companyForm" />
+            </div>
+            }
+
+            @if (currentStep() === 2) {
+            <div>
+                <h2>Informações complementares</h2>
+                <p>Conte um pouco mais sobre sua instituição.</p>
+
+                @if (currentStep() === 2) {
+                <app-company-social [availableNetworks]="availableSocialNetworks()" [socialNetworks]="socialNetworks"
+                    (addNetwork)="addSocialNetwork($event)" (removeNetwork)="removeSocialNetwork($event)" />
+                }
+            </div>
+            }
+
+            @if (submitError()) {
+            <div class="submit-error">
+                {{ submitError() }}
+            </div>
+            }
+        </main>
+        <footer class="registration-footer">
+            @if (currentStep() > 1) {
+            <button type="button" class="secondary-button" (click)="previousStep()">
+                Voltar
+            </button>
+            }
+            <button mat-flat-button type="button" class="primary-button" [disabled]="isSubmitting()"
+                (click)="nextStep()">
+                {{ isSubmitting() ? 'Cadastrando...' : 'Finalizar cadastro' }}
+            </button>
+        </footer>
+
+    </div>
+</div>

@@ -1,9 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../../services/api-services/auth.service';
 import { Role } from '../../../shared/enum/role.enum';
-import { MatIcon, MatIconModule } from '@angular/material/icon';
+import { MatIconModule } from '@angular/material/icon';
 import { ReactiveFormsModule } from '@angular/forms';
 import { StudentDashboard } from './student-dashboard/student-dashboard';
+import { Router } from '@angular/router';
 
 type OnboardingAction = 'join' | 'create' | null
 
@@ -18,6 +19,7 @@ type OnboardingAction = 'join' | 'create' | null
 export class Dashboard {
   readonly Role = Role
   protected authService = inject(AuthService)
+  private router = inject(Router)
 
   readonly hasCompanies = computed(
     () => this.authService.companies().length > 0
@@ -41,7 +43,7 @@ export class Dashboard {
     this.errorMessage.set(null)
   }
 
-  linkInstitution(): void {
+  linkCompany(): void {
     if (!this.institutionCode().trim()) {
       this.errorMessage.set('Informe o código da instituição.')
       return
@@ -50,7 +52,7 @@ export class Dashboard {
     console.log('Código informado:', this.institutionCode())
   }
 
-  createInstitution(): void {
-    console.log('Iniciar criação de instituição')
+  createCompany(): void {
+    this.router.navigate(['/company/register']);
   }
 }

@@ -1,59 +1,191 @@
-# LynxFront
+# 🐾 Lynx Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.4.
+### Uma plataforma educacional conectando alunos, professores e instituições.
 
-## Development server
+Tecnologia, colaboração e inovação a serviço da educação.
 
-To start a local development server, run:
+![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Angular Material](https://img.shields.io/badge/Angular_Material-21-757575?logo=materialdesign&logoColor=white)
+![RxJS](https://img.shields.io/badge/RxJS-7.8-B7178C?logo=reactivex&logoColor=white)
+![SSR](https://img.shields.io/badge/SSR-Enabled-5C6BC0)
+![Status](https://img.shields.io/badge/Status-In_Development-orange)
 
-```bash
-ng serve
+---
+
+## 📖 Sobre o projeto
+
+O **Lynx** é uma plataforma educacional desenvolvida para conectar alunos, professores e instituições de ensino em um ambiente digital integrado.
+
+A aplicação centraliza recursos acadêmicos, gerenciamento de questões, avaliações e comunicação entre os diferentes perfis de usuários, buscando simplificar processos educacionais por meio da tecnologia.
+
+Este repositório contém a aplicação frontend do Lynx, desenvolvida com Angular e integrada a uma API REST construída com Spring Boot.
+
+## ✨ Funcionalidades
+
+- **Autenticação:** login, cadastro e gerenciamento de sessão.
+- **Controle de acesso:** interfaces adaptadas aos diferentes perfis e permissões.
+- **Gestão acadêmica:** recursos para alunos, professores e gestores.
+- **Banco de questões:** criação, edição, consulta e organização de questões.
+- **Avaliações:** gerenciamento de atividades e processos avaliativos.
+- **Notificações:** comunicação de eventos relevantes da plataforma.
+- **Onboarding:** fluxo de configuração inicial dos usuários.
+- **Inteligência Artificial:** integração com recursos de IA aplicados ao contexto educacional.
+
+## 🛠️ Stack tecnológica
+
+| Tecnologia | Versão | Finalidade |
+|---|---|---|
+| Angular | 21 | Framework frontend |
+| TypeScript | 5.9 | Linguagem principal |
+| Angular Material | 21.1 | Componentes de interface |
+| Angular CDK | 21.1 | Primitivos de interface |
+| RxJS | 7.8 | Programação reativa |
+| Angular SSR | 21 | Server-Side Rendering |
+| Express | 5 | Servidor SSR |
+| Vitest | 4 | Testes |
+| npm | 11.6.2 | Gerenciamento de dependências |
+
+## 🏗️ Arquitetura
+
+O frontend utiliza a arquitetura standalone do Angular, priorizando modularidade, reutilização de componentes e separação de responsabilidades.
+
+Principais conceitos adotados:
+
+- Standalone Components.
+- Lazy Loading de rotas.
+- Angular Signals para gerenciamento de estado reativo.
+- RxJS para operações assíncronas e fluxos de dados.
+- Services para comunicação com a API.
+- Guards e interceptors para autenticação e controle de acesso.
+- Server-Side Rendering (SSR).
+
+## 📁 Estrutura do projeto
+
+```text
+lynx-front/
+├── public/
+├── src/
+│   ├── app/
+│   │   ├── core/
+│   │   ├── shared/
+│   │   ├── features/
+│   │   ├── layouts/
+│   │   └── app.routes.ts
+│   ├── assets/
+│   ├── environments/
+│   ├── styles.scss
+│   └── main.ts
+├── angular.json
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+*Estrutura ilustrativa. Os diretórios podem variar conforme a organização atual do projeto.*
 
-## Code scaffolding
+## 🚀 Executando localmente
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Pré-requisitos
 
-```bash
-ng generate component component-name
-```
+- Node.js compatível com Angular 21.
+- npm 11.6.2.
+- Backend Lynx configurado e disponível.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+### 1. Clone o repositório
 
 ```bash
-ng build
+git clone <REPOSITORY_URL>
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+### 2. Acesse o diretório
 
 ```bash
-ng test
+cd lynx-front
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+### 3. Instale as dependências
 
 ```bash
-ng e2e
+npm install
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+### 4. Execute em desenvolvimento
 
-## Additional Resources
+```bash
+npm start
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+A aplicação estará disponível em:
+
+**http://localhost:4200**
+
+## 📦 Scripts disponíveis
+
+| Comando | Descrição |
+|---|---|
+| `npm start` | Inicia o servidor de desenvolvimento |
+| `npm run build` | Gera o build de produção |
+| `npm run watch` | Compila continuamente em modo desenvolvimento |
+| `npm test` | Executa os testes |
+| `npm run serve:ssr:lynx_front` | Inicia o servidor SSR após o build |
+
+### Executando com SSR
+
+Primeiro, gere o build:
+
+```bash
+npm run build
+```
+
+Depois, execute o servidor:
+
+```bash
+npm run serve:ssr:lynx_front
+```
+
+## 🔗 Integração com o Backend
+
+O frontend se comunica com a API REST do Lynx, desenvolvida com Spring Boot.
+
+A integração contempla:
+
+- Autenticação e gerenciamento de sessão.
+- Consumo de endpoints REST.
+- Upload de arquivos.
+- Gerenciamento de dados acadêmicos.
+- Recebimento de notificações em tempo real via Server-Sent Events (SSE).
+
+## 🔐 Autenticação e autorização
+
+A plataforma possui diferentes perfis de acesso:
+
+| Perfil | Descrição |
+|---|---|
+| `STUDENT` | Aluno |
+| `TEACHER` | Professor |
+| `HEADTEACHER` | Coordenador |
+| `PRINCIPAL` | Diretor |
+| `ADMIN` | Administrador |
+
+O controle de acesso respeita as permissões definidas pela aplicação e pelo backend.
+
+A autenticação utiliza cookies HttpOnly para gerenciamento dos tokens de acesso e renovação de sessão.
+
+## 🗺️ Roadmap
+
+- [x] Estrutura inicial do frontend.
+- [x] Fluxo de autenticação.
+- [x] Cadastro de usuários.
+- [x] Controle de acesso por perfil.
+- [x] Integração com notificações.
+- [ ] Evolução do módulo de avaliações.
+- [ ] Aprimoramento da experiência mobile.
+- [ ] Otimização de performance e SSR.
+- [ ] Ampliação dos recursos educacionais com IA.
+
+---
+
+### 🐾 Lynx
+
+*Tecnologia a serviço da educação.*

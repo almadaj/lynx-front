@@ -1,0 +1,68 @@
+<div class="company-data" [formGroup]="form()">
+
+    <div class="form-field">
+        <mat-form-field appearance="outline">
+            <mat-label>Nome público</mat-label>
+            <input matInput formControlName="publicName" placeholder="Ex: Ploomi Idiomas" />
+
+            @if (form().controls.publicName.hasError('required')
+            && form().controls.publicName.touched) {
+            <mat-error>O nome público é obrigatório</mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <div class="form-field">
+        <mat-form-field appearance="outline">
+            <mat-label>Razão social</mat-label>
+            <input matInput formControlName="companyName" placeholder="Razão social da instituição" />
+
+            @if (form().controls.companyName.hasError('required')
+            && form().controls.companyName.touched) {
+            <mat-error>A razão social é obrigatória</mat-error>
+            }
+        </mat-form-field>
+    </div>
+
+    <div class="form-row">
+        <mat-form-field appearance="outline">
+            <mat-label>Email institucional</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="contato@instituicao.com" />
+
+            @if (form().controls.email.hasError('required')
+            && form().controls.email.touched) {
+            <mat-error>O email é obrigatório</mat-error>
+            }
+
+            @if (form().controls.email.hasError('email')
+            && form().controls.email.touched) {
+            <mat-error>Informe um email válido</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Telefone</mat-label>
+            <input matInput formControlName="phone" placeholder="(85) 99999-9999" />
+        </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+        <mat-label>CNPJ</mat-label>
+        <input matInput formControlName="cnpj" placeholder="00.000.000/0000-00" />
+
+        @if (form().controls.cnpj.hasError('required')
+        && form().controls.cnpj.touched) {
+        <mat-error>O CNPJ é obrigatório</mat-error>
+        }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+        <mat-label>Endereço</mat-label>
+        <input matInput formControlName="address" placeholder="Endereço da instituição" />
+    </mat-form-field>
+
+    <mat-checkbox formControlName="hasOnlineClass">
+        A instituição oferece aulas online
+    </mat-checkbox>
+
+</div>

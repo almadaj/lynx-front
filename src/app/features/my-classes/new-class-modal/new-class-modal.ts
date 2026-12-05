@@ -42,39 +42,41 @@ export class NewClassModal {
 
     readonly principalCompanies = computed(() =>
         this.autorizedCompanies().filter(
-            company => company.role === Role.PRINCIPAL || Role.ADMIN
+            company =>
+                company.role === Role.PRINCIPAL ||
+                company.role === Role.ADMIN
         )
     );
 
-    selectedCompany = computed(() =>
-        this.autorizedCompanies().find(
-            c => c.companyId === this.company()!.toString()
-        )
-    );
+    readonly selectedCompany = computed(() => this.company());
 
     constructor() {
-        effect(() => {
-            const companies = this.principalCompanies();
-            if (companies.length > 0) {
-                this.company.set(companies[0]);
-            } else {
-                this.company.set(null);
-            }
-        });
-
         effect(() => {
             const companies = this.principalCompanies();
             const selectedCompany = companies[0] ?? null;
 
             untracked(() => {
                 this.company.set(selectedCompany);
+
                 if (selectedCompany) {
+                    this.updateClassField('companyId', selectedCompany.companyId);
                     this.loadTeachers(selectedCompany.companyId);
                 } else {
                     this.teacher.set([]);
+                    this.updateClassField('companyId', '');
                 }
             });
         });
+    }
+
+    private updateClassField<K extends keyof NewCourseClassDTO>(
+        field: K,
+        value: NewCourseClassDTO[K]
+    ): void {
+        this.newClass.update(current => ({
+            ...(current ?? {} as NewCourseClassDTO),
+            [field]: value
+        }));
     }
 
     private loadTeachers(companyId: string): void {
@@ -122,51 +124,53 @@ export class NewClassModal {
     nextStep(): void {
         switch (this.step()) {
             case 'form-one':
-                this.step.set('form-two')
-                break
+                if (!this.validateStepOne()) return;
+
+                this.step.set('form-two');
+                break;
 
             case 'form-two':
-                this.step.set('confirm')
-                break
+                if (!this.validateStepTwo()) return;
+
+                this.step.set('confirm');
+                break;
 
             case 'confirm':
-                this.confirmAssociation()
+                this.confirmAssociation();
+                break;
         }
     }
 
     confirmAssociation(): void {
-        const newClass = this.newClass()
-        if (
-            !newClass ||
-            !newClass.name?.trim() ||
-            !newClass.teacherId ||
-            !newClass.companyId ||
-            !newClass.startDate ||
-            newClass.maxStudents < 1
-        ) {
-            this.toast.error('Preencha o restante do formulário.')
-            return
+        const current = this.newClass();
+
+        if (!current || !this.validateStepOne() || !this.validateStepTwo()) {
+            return;
         }
 
-        const payload = {
-            ...newClass,
-            maxStudents: newClass.maxStudents ?? 1,
-            startDate: `${newClass.startDate}T00:00:00`,
-            endDate: `${newClass.endDate}T00:00:00`
-        }
+        const payload: NewCourseClassDTO = {
+            ...current,
+            companyId: this.company()!.companyId,
+            startDate: `${current.startDate}T00:00:00`,
+            endDate: `${current.endDate}T00:00:00`
+        };
 
-        this.courseClassService.create(payload).subscribe({
-            next: () => {
-                this.toast.success('Turma criada com sucesso.')
-                this.closeModal()
-            },
-            error: (err) => {
-                console.error(err)
-                this.toast.error('Não foi possível criar nova turma.')
-                this.closeModal()
-            },
-        })
+        this.courseClassService.create(payload)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: () => {
+                    this.toast.success('Turma criada com sucesso.');
+                    this.closeModal();
+                },
+                error: err => {
+                    console.error('Erro ao criar turma', err);
+                    this.errorMessage.set(
+                        err?.error?.message ?? 'Não foi possível criar a turma. Tente novamente.'
+                    );
+                }
+            });
     }
+
     onMaxStudentsChange(event: Event): void {
         const input = event.target as HTMLInputElement
         const maxStudents = Number(input.value)
@@ -176,5 +180,116 @@ export class NewClassModal {
                 ? { ...current, maxStudents }
                 : current
         )
+    }
+
+    onCompanyChange(companyId: string): void {
+        const selected = this.principalCompanies().find(
+            company => company.companyId === companyId
+        );
+
+        this.company.set(selected ?? null);
+
+        this.updateClassField('companyId', selected?.companyId ?? '');
+        this.updateClassField('teacherId', '');
+
+        this.selectedTeacher.set(null);
+
+        if (selected) {
+            this.loadTeachers(selected.companyId);
+        } else {
+            this.teacher.set([]);
+        }
+    }
+
+    onTeacherChange(teacherId: string): void {
+        this.updateClassField('teacherId', teacherId);
+
+        const selected = this.teacher().find(
+            item => item.id === teacherId
+        );
+
+        this.selectedTeacher.set(selected ?? null);
+    }
+
+    onLanguageChange(language: Language): void {
+        this.updateClassField('language', language);
+    }
+
+    onLevelChange(level: LanguageLevel): void {
+        this.updateClassField('level', level);
+    }
+
+    onNameChange(name: string): void {
+        this.updateClassField('name', name);
+    }
+
+    onStartDateChange(startDate: string): void {
+        this.updateClassField('startDate', startDate);
+    }
+
+    onEndDateChange(endDate: string): void {
+        this.updateClassField('endDate', endDate);
+    }
+
+    private validateStepOne(): boolean {
+        const current = this.newClass();
+
+        if (!current?.name?.trim()) {
+            this.errorMessage.set('Informe o nome da turma.');
+            return false;
+        }
+
+        if (!this.company()) {
+            this.errorMessage.set('Selecione uma instituição.');
+            return false;
+        }
+
+        if (!current.teacherId) {
+            this.errorMessage.set('Selecione um professor.');
+            return false;
+        }
+
+        this.errorMessage.set('');
+        return true;
+    }
+
+    private validateStepTwo(): boolean {
+        const current = this.newClass();
+
+        if (!current?.language) {
+            this.errorMessage.set('Selecione o idioma da turma.');
+            return false;
+        }
+
+        if (!current.level) {
+            this.errorMessage.set('Selecione o nível da turma.');
+            return false;
+        }
+
+        if (
+            !Number.isInteger(current.maxStudents) ||
+            current.maxStudents < 1
+        ) {
+            this.errorMessage.set('Informe um número válido de alunos.');
+            return false;
+        }
+
+        if (!current.startDate) {
+            this.errorMessage.set('Informe a data de início.');
+            return false;
+        }
+
+        if (!current.endDate) {
+            this.errorMessage.set('Informe a data de término.');
+            return false;
+        }
+
+        if (current.endDate <= current.startDate) {
+            this.errorMessage.set('A data de término deve ser posterior à data de início.');
+            return false;
+        }
+
+        this.errorMessage.set('');
+        return true;
     }
 }

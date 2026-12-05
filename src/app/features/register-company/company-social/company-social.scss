@@ -1,0 +1,179 @@
+.company-social {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    color: #1e293b;
+}
+
+.social-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.social-description {
+    h3 {
+        margin: 0;
+        color: #1e293b;
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 4px 0 0;
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+}
+
+/* Seleção e botão adicionar */
+.social-add {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+
+    mat-form-field {
+        width: 100%;
+    }
+
+    .add-button {
+        height: 46px;
+        padding: 0 20px;
+        border-radius: 9px;
+        background: #315fce;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: none;
+        white-space: nowrap;
+
+        &:hover:not(:disabled) {
+            background: #254eae;
+        }
+
+        &:disabled {
+            background: #e2e8f0;
+            color: #94a3b8;
+        }
+    }
+}
+
+/* Inputs Angular Material */
+:host ::ng-deep .mat-mdc-form-field {
+    --mdc-outlined-text-field-container-shape: 9px;
+    --mdc-outlined-text-field-outline-color: #dce2ec;
+    --mdc-outlined-text-field-hover-outline-color: #b8c5dc;
+    --mdc-outlined-text-field-focus-outline-color: #315fce;
+    --mdc-outlined-text-field-label-text-color: #64748b;
+    --mdc-outlined-text-field-focus-label-text-color: #315fce;
+    --mdc-outlined-text-field-input-text-color: #1e293b;
+    --mdc-outlined-text-field-caret-color: #315fce;
+
+    --mat-form-field-container-height: 46px;
+    --mat-form-field-container-vertical-padding: 10px;
+}
+
+:host ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    height: 18px;
+    font-size: 11px;
+}
+
+/* Estado vazio */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 12px;
+    border: 1px dashed #dce2ec;
+    border-radius: 12px;
+    background: #ffffff;
+    text-align: center;
+
+    p {
+        margin: 0;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    span {
+        margin-top: 4px;
+        color: #94a3b8;
+        font-size: 12px;
+    }
+}
+
+/* Lista de redes adicionadas */
+.social-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.social-item {
+    padding: 12px 14px 4px;
+    border: 1px solid #e5eaf2;
+    border-radius: 12px;
+    background: #ffffff;
+    transition:
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+
+    &:focus-within {
+        border-color: #b8c9f4;
+        box-shadow: 0 0 0 3px rgba(49, 95, 206, 0.06);
+    }
+
+    mat-form-field {
+        width: 100%;
+    }
+}
+
+.social-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+}
+
+.social-name {
+    color: #253c72;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.remove-button {
+    min-width: auto;
+    padding: 0 8px;
+    border-radius: 7px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+
+    &:hover {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+}
+
+@media (max-width: 600px) {
+    .company-social {
+        gap: 10px;
+    }
+
+    .social-add {
+        grid-template-columns: 1fr;
+
+        .add-button {
+            width: 100%;
+        }
+    }
+
+    .social-item {
+        padding: 10px 12px 2px;
+    }
+}

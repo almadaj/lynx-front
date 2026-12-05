@@ -11,7 +11,18 @@
         </select>
 
         <label class="label">URL:</label>
-        <input class="input" type="text" [value]="url()" (input)="url.set($any($event.target).value)"
-            placeholder="https://..." />
+        <input class="input" matInput [formControl]="urlControl" placeholder="https://..." />
+
+        @if (urlControl.hasError('invalidSocialNetworkUrl') && urlControl.touched) {
+        <mat-error>Informe uma URL HTTPS válida.</mat-error>
+        }
+
+        @if (urlControl.hasError('invalidSocialNetworkDomain') && urlControl.touched) {
+        <mat-error>O domínio não corresponde à rede social selecionada.</mat-error>
+        }
+
+        @if (urlControl.hasError('maxlength') && urlControl.touched) {
+        <mat-error>A URL deve ter no máximo 2048 caracteres.</mat-error>
+        }
     </div>
 </app-common-modal>

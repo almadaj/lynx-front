@@ -3,6 +3,7 @@ import { authGuard } from './core/guard/auth.guard';
 import { publicGuard } from './core/guard/public.guard';
 import { roleGuard } from './core/guard/role.guard';
 import { Role } from './shared/enum/role.enum';
+import { noCompanyGuard } from './core/guard/no-company.guard';
 
 export const routes: Routes = [
     {
@@ -31,6 +32,13 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import('./features/home/dashboard/dashboard')
                         .then(m => m.Dashboard)
+            },
+            {
+                path: 'company/register',
+                canActivate: [noCompanyGuard],
+                loadComponent: () =>
+                    import('./features/register-company/register-company')
+                        .then(m => m.RegisterCompanyComponent)
             },
             {
                 path: 'academy',

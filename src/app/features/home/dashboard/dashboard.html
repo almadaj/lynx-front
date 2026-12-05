@@ -1,8 +1,8 @@
 @if (hasCompanies()) {
-@if (authService.hasPermission(Role.STUDENT)) {
-<app-student-dashboard />
-} @else if(authService.hasPermission(Role.TEACHER)){
+@if (authService.hasPermission(Role.TEACHER)) {
 <p>Dashboard institucional</p>
+} @else if(authService.hasPermission(Role.STUDENT)){
+<app-student-dashboard />
 }
 } @else {
 <section class="onboarding">
@@ -47,7 +47,7 @@
         <p class="error-message">{{ errorMessage() }}</p>
         }
 
-        <button type="button" class="primary-button" (click)="linkInstitution()">
+        <button type="button" class="primary-button" (click)="linkCompany()">
             <mat-icon>vpn_key</mat-icon>
             Vincular à instituição
         </button>
@@ -62,7 +62,7 @@
             e convidar alunos e professores.
         </p>
 
-        <button type="button" class="primary-button" (click)="createInstitution()">
+        <button type="button" class="primary-button" (click)="createCompany()">
             <mat-icon>vpn_key</mat-icon>
             Continuar
         </button>
