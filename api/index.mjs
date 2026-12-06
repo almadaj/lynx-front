@@ -1,0 +1,1 @@
+export { reqHandler as default } from '../dist/lynx_front/server/server.mjs'
