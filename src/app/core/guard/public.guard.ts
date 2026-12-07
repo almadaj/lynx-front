@@ -11,8 +11,11 @@ export const publicGuard: CanActivateFn = () => {
         return router.createUrlTree(['/dashboard'])
     }
 
-    return authService.me().pipe(
-        map(() => router.createUrlTree(['/dashboard'])),
-        catchError(() => of(true))
+    return authService.initialize().pipe(
+        map(user =>
+            user
+                ? router.createUrlTree(['/dashboard'])
+                : true
+        )
     )
 }

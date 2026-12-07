@@ -153,13 +153,20 @@ export class AuthService {
         return this._user() !== null;
     }
 
+    private initialization$: Observable<AuthUser | null> | null = null
+
     initialize(): Observable<AuthUser | null> {
         if (!isPlatformBrowser(this.platformId)) {
             return of(null)
         }
 
-        return this.me().pipe(
-            catchError(() => of(null))
-        )
+        if (!this.initialization$) {
+            this.initialization$ = this.me().pipe(
+                catchError(() => of(null)),
+                shareReplay(1)
+            )
+        }
+
+        return this.initialization$
     }
 }
