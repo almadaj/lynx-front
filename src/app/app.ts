@@ -10,12 +10,6 @@ import { AuthService } from './services/api-services/auth.service';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App implements OnInit {
-  protected readonly title = signal('ploomi');
-  private readonly authService = inject(AuthService);
-  private readonly platformId = inject(PLATFORM_ID);
-
-  ngOnInit(): void {
-    this.authService.initialize()
-  }
+export class App {
+  protected readonly title = signal('ploomi')
 }
