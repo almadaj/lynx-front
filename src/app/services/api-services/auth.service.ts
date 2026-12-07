@@ -72,13 +72,11 @@ export class AuthService {
             .post<void>(
                 `${this.apiUrl}/login`,
                 login,
-                {
-                    withCredentials: true
-                }
+                { withCredentials: true }
             )
             .pipe(
                 switchMap(() => this.me())
-            );
+            )
     }
 
     logout(): void {
@@ -157,14 +155,11 @@ export class AuthService {
 
     initialize(): Observable<AuthUser | null> {
         if (!isPlatformBrowser(this.platformId)) {
-            return of(null);
+            return of(null)
         }
 
         return this.me().pipe(
-            tap(),
-            catchError(error => {
-                return of(null);
-            })
-        );
+            catchError(() => of(null))
+        )
     }
 }
