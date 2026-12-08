@@ -39,6 +39,10 @@ export class CompanyService {
         return this.http.post<UserCompanyResponse>(`${this.apiUrl}/${companyId}/students`, email)
     }
 
+    addNewMemberByCode(accessCode: string): Observable<UserCompanyResponse> {
+        return this.http.post<UserCompanyResponse>(`${this.apiUrl}/add-member`, accessCode)
+    }
+
     getMemberById(companyId: string, userCompanyId: string): Observable<UserResponseDTO> {
         return this.http.get<UserResponseDTO>(`${this.apiUrl}/${companyId}/member/${userCompanyId}`)
     }

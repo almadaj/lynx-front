@@ -5,6 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { ReactiveFormsModule } from '@angular/forms';
 import { StudentDashboard } from './student-dashboard/student-dashboard';
 import { Router } from '@angular/router';
+import { CompanyService } from '../../../services/api-services/company.service';
+import { ToastService } from '../../../shared/toaster/toast.service';
 
 type OnboardingAction = 'join' | 'create' | null
 
@@ -19,7 +21,10 @@ type OnboardingAction = 'join' | 'create' | null
 export class Dashboard {
   readonly Role = Role
   protected authService = inject(AuthService)
+  private companyService = inject(CompanyService)
+  private toastService = inject(ToastService)
   private router = inject(Router)
+  readonly linking = signal(false)
 
   readonly hasCompanies = computed(
     () => this.authService.companies().length > 0
@@ -29,6 +34,7 @@ export class Dashboard {
 
   institutionCode = signal('')
   errorMessage = signal<string | null>(null)
+
 
   toggleAction(action: Exclude<OnboardingAction, null>): void {
     this.activeAction.update(current =>
@@ -44,12 +50,46 @@ export class Dashboard {
   }
 
   linkCompany(): void {
-    if (!this.institutionCode().trim()) {
+    const code = this.institutionCode().trim().toUpperCase()
+
+    if (!code) {
       this.errorMessage.set('Informe o código da instituição.')
       return
     }
 
-    console.log('Código informado:', this.institutionCode())
+    if (this.linking()) return
+
+    this.linking.set(true)
+    this.errorMessage.set('')
+
+    this.companyService.addNewMemberByCode(code).subscribe({
+      next: (userCompany) => {
+        this.authService.addCompanyToUser(userCompany)
+        this.linking.set(false)
+        this.router.navigate(['/dashboard'])
+        this.toastService.success(`Você entrou em ${userCompany.publicName}`)
+      },
+      error: (error) => {
+        this.linking.set(false)
+
+        if (error.status === 404) {
+          this.errorMessage.set('Código de acesso inválido ou não encontrado.')
+          return
+        }
+
+        if (error.status === 410) {
+          this.errorMessage.set('Este código de acesso expirou.')
+          return
+        }
+
+        if (error.status === 409) {
+          this.errorMessage.set('Você já pertence a esta instituição.')
+          return
+        }
+
+        this.errorMessage.set('Não foi possível entrar na instituição. Tente novamente.')
+      }
+    })
   }
 
   createCompany(): void {

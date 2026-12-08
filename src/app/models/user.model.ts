@@ -29,7 +29,6 @@ export interface UserCompanyResponse {
     publicName: string;
     active: boolean;
     role: Role;
-
 }
 
 export interface UserCompany {

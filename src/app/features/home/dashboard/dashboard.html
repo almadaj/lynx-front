@@ -47,9 +47,8 @@
         <p class="error-message">{{ errorMessage() }}</p>
         }
 
-        <button type="button" class="primary-button" (click)="linkCompany()">
-            <mat-icon>vpn_key</mat-icon>
-            Vincular à instituição
+        <button mat-flat-button class="primary-button" [disabled]="linking()" (click)="linkCompany()">
+            {{ linking() ? 'Entrando...' : 'Entrar na instituição' }}
         </button>
     </div>
     }

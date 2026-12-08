@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { AuthUser } from '../../models/user.model';
 import { Role, RoleHelper } from '../../shared/enum/role.enum';
 import { isPlatformBrowser } from '@angular/common';
+import { UserCompanyResponse } from '../../models/company.model';
 
 @Injectable({
     providedIn: 'root'
@@ -154,6 +155,23 @@ export class AuthService {
 
     isAuthenticated(): boolean {
         return this._user() !== null;
+    }
+
+    addCompanyToUser(company: UserCompanyResponse): void {
+        this._user.update(user => {
+            if (!user) return user
+
+            return {
+                ...user,
+                companies: [
+                    ...user.companies.filter(
+                        item => item.companyId !== company.companyId
+                    ),
+                    company
+                ]
+            }
+        })
+        this._currentCompanyId.set(company.companyId)
     }
 
     private initialization$: Observable<AuthUser | null> | null = null
