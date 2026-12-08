@@ -41,6 +41,12 @@ export const routes: Routes = [
                         .then(m => m.RegisterCompanyComponent)
             },
             {
+                path: 'access-code',
+                canActivate: [roleGuard([Role.HEADTEACHER])],
+                loadComponent: () => import('./features/access-code/access-code')
+                    .then(m => m.AccessCodeComponent)
+            },
+            {
                 path: 'academy',
                 canActivate: [roleGuard([Role.STUDENT])],
                 loadComponent: () =>

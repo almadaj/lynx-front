@@ -1,0 +1,120 @@
+<div class="page-container">
+    <header class="page-header">
+        <div>
+            <h1>Códigos de acesso</h1>
+            <p>Gerencie os códigos de entrada da sua instituição.</p>
+        </div>
+
+        <button mat-flat-button color="primary">
+            <mat-icon>add</mat-icon>
+            Novo código
+        </button>
+    </header>
+
+    <section class="summary">
+        <mat-card class="summary-card">
+            <span>Total de códigos</span>
+            <strong>{{ codes().length }}</strong>
+        </mat-card>
+
+        <mat-card class="summary-card">
+            <span>Códigos ativos</span>
+            <strong>{{ activeCount }}</strong>
+        </mat-card>
+    </section>
+
+    <section class="codes-section">
+        <div class="section-header">
+            <h2>Seus códigos</h2>
+            <span>{{ codes().length }} registros</span>
+        </div>
+
+        @if (loading()) {
+        <div class="loading-state">
+            <mat-spinner diameter="36"></mat-spinner>
+            <p>Carregando códigos...</p>
+        </div>
+        }
+
+        @else if (error()) {
+        <div class="empty-state">
+            <mat-icon>error_outline</mat-icon>
+            <h3>Não foi possível carregar os códigos</h3>
+            <p>Tente novamente em alguns instantes.</p>
+
+            <button mat-stroked-button (click)="loadCodes()">
+                Tentar novamente
+            </button>
+        </div>
+        }
+
+        @else if (codes().length === 0) {
+        <div class="empty-state">
+            <mat-icon>vpn_key</mat-icon>
+            <h3>Nenhum código criado</h3>
+            <p>Crie seu primeiro código para permitir que usuários entrem na instituição.</p>
+
+            <button mat-flat-button color="primary">
+                <mat-icon>add</mat-icon>
+                Criar primeiro código
+            </button>
+        </div>
+        }
+
+        @else {
+        <div class="codes-list">
+            @for (code of codes(); track code.id) {
+            <mat-card class="code-card">
+
+                <div class="code-top">
+                    <span class="role-badge" [class.student]="code.role === AccessCodeRole.STUDENT"
+                        [class.teacher]="code.role === AccessCodeRole.TEACHER">
+                        {{ getRoleLabel(code.role) }}
+                    </span>
+                    <span class="status-badge" [class]="getStatusClass(code)">
+                        {{ getStatus(code) }}
+                    </span>
+                </div>
+
+                <div class="code-content">
+                    <strong>{{ code.code }}</strong>
+
+                    <button mat-icon-button matTooltip="Copiar código" (click)="copyCode(code.code)">
+                        <mat-icon>content_copy</mat-icon>
+                    </button>
+                </div>
+
+                <div class="code-info">
+                    <span>
+                        Criado em {{ code.createdAt | date:'dd/MM/yyyy' }}
+                    </span>
+
+                    <span>
+                        @if (code.expiresAt) {
+                        Expira em {{ code.expiresAt | date:'dd/MM/yyyy' }}
+                        } @else {
+                        Sem expiração
+                        }
+                    </span>
+                </div>
+                <mat-divider />
+                @if (code.active) {
+                <div class="code-actions">
+                    <button mat-button color="warn" [disabled]="revokingId() === code.id" (click)="revokeCode(code.id)">
+                        @if (revokingId() === code.id) {
+                        Revogando...
+                        } @else {
+                        <span class="button-content">
+                            <mat-icon>block</mat-icon>
+                            Revogar código
+                        </span>
+                        }
+                    </button>
+                </div>
+                }
+            </mat-card>
+            }
+        </div>
+        }
+    </section>
+</div>
