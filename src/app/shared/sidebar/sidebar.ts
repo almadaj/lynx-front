@@ -5,7 +5,6 @@ import { AuthService } from '../../services/api-services/auth.service';
 import { NotificationService } from '../../services/api-services/notification.service';
 import { Role } from '../enum/role.enum';
 
-
 interface MenuItem {
   label: string
   icon?: string
@@ -84,7 +83,7 @@ export class Sidebar {
     },
     {
       label: "Acessos",
-      route: "/acces-code",
+      route: "/access-code",
       icon: 'fingerprint',
       role: [Role.HEADTEACHER]
     },

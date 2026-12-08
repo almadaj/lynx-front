@@ -1,0 +1,78 @@
+<h2 mat-dialog-title>
+    {{ createdCode() ? 'Código gerado!' : 'Gerar código de acesso' }}
+</h2>
+
+<mat-dialog-content>
+    @if (!createdCode()) {
+    <div class="dialog-description">
+        Configure as permissões e a validade do novo código.
+    </div>
+
+    <section class="form-section">
+        <h3>Tipo de acesso</h3>
+
+        <mat-radio-group class="role-options" [value]="role()" (change)="role.set($event.value)">
+            <mat-radio-button [value]="AccessCodeRole.STUDENT">
+                Aluno
+            </mat-radio-button>
+
+            <mat-radio-button [value]="AccessCodeRole.TEACHER">
+                Professor
+            </mat-radio-button>
+        </mat-radio-group>
+    </section>
+
+    <section class="form-section">
+        <h3>Validade do código</h3>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Data de validade</mat-label>
+
+            <input matInput type="date" [min]="today" [value]="expiresAt()" [disabled]="noExpiration()"
+                (input)="onDateChange($event)" />
+        </mat-form-field>
+
+        <mat-checkbox [checked]="noExpiration()" (change)="noExpiration.set($event.checked); errorMessage.set('')">
+            Sem prazo de validade
+        </mat-checkbox>
+    </section>
+
+    @if (errorMessage()) {
+    <p class="error-message">{{ errorMessage() }}</p>
+    }
+    } @else {
+    <div class="success-content">
+        <mat-icon class="success-icon">check_circle</mat-icon>
+
+        <p>Seu código de acesso foi criado com sucesso.</p>
+
+        <div class="generated-code">
+            <span>{{ createdCode()?.code }}</span>
+
+            <button mat-icon-button type="button" aria-label="Copiar código" (click)="copyCode()">
+                <mat-icon>content_copy</mat-icon>
+            </button>
+        </div>
+
+        <p class="code-hint">
+            Compartilhe esse código com as pessoas que deseja vincular à instituição.
+        </p>
+    </div>
+    }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    @if (!createdCode()) {
+    <button mat-button type="button" [disabled]="loading()" (click)="close()">
+        Cancelar
+    </button>
+
+    <button mat-flat-button color="primary" type="button" [disabled]="loading()" (click)="createCode()">
+        {{ loading() ? 'Gerando...' : 'Gerar código' }}
+    </button>
+    } @else {
+    <button mat-flat-button color="primary" type="button" (click)="close()">
+        Concluir
+    </button>
+    }
+</mat-dialog-actions>

@@ -12,6 +12,8 @@ import { AccessCodeResponseDTO } from '../../models/accessCode.model'
 import { AccessCodeRole } from '../../shared/enum/access-code-role.enum'
 import { AccessCodeService } from '../../services/api-services/access-code.service'
 import { MatTooltipModule } from '@angular/material/tooltip'
+import { MatDialog } from '@angular/material/dialog'
+import { CreateAccessCodeDialog } from './create-access-code-dialog/create-access-code-dialog'
 
 @Component({
     selector: 'app-access-code',
@@ -33,7 +35,7 @@ import { MatTooltipModule } from '@angular/material/tooltip'
     styleUrl: './access-code.scss'
 })
 export class AccessCodeComponent {
-
+    private readonly dialog = inject(MatDialog)
     private readonly accessCodeService = inject(AccessCodeService)
     private readonly clipboard = inject(Clipboard)
     private readonly snackBar = inject(MatSnackBar)
@@ -133,5 +135,20 @@ export class AccessCodeComponent {
 
     get activeCount(): number {
         return this.codes().filter(code => this.getStatus(code) === 'Ativo').length
+    }
+
+    openCreateDialog(): void {
+        const dialogRef = this.dialog.open(CreateAccessCodeDialog, {
+            width: '480px',
+            maxWidth: 'calc(100vw - 32px)',
+            disableClose: true,
+            autoFocus: false
+        })
+
+        dialogRef.afterClosed().subscribe(createdCode => {
+            if (!createdCode) return
+
+            this.codes.update(codes => [createdCode, ...codes])
+        })
     }
 }
