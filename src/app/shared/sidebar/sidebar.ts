@@ -82,6 +82,12 @@ export class Sidebar {
       icon: 'poll',
       role: [Role.TEACHER]
     },
+    {
+      label: "Acessos",
+      route: "/acces-code",
+      icon: 'fingerprint',
+      role: [Role.HEADTEACHER]
+    },
   ]);
 
   hasAccess(roles?: Role[]): boolean {
