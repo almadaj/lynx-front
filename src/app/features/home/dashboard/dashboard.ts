@@ -25,6 +25,8 @@ export class Dashboard {
   private toastService = inject(ToastService)
   private router = inject(Router)
   readonly linking = signal(false)
+  readonly codePositions = Array.from({ length: 8 }, (_, index) => index)
+  readonly codeInputFocused = signal(false)
 
   readonly hasCompanies = computed(
     () => this.authService.companies().length > 0
@@ -40,13 +42,17 @@ export class Dashboard {
     this.activeAction.update(current =>
       current === action ? null : action
     )
-
     this.errorMessage.set(null)
   }
 
   onInstitutionCodeChange(value: string): void {
-    this.institutionCode.set(value.toUpperCase().trim())
-    this.errorMessage.set(null)
+    const code = value
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 8)
+
+    this.institutionCode.set(code)
+    this.errorMessage.set('')
   }
 
   linkCompany(): void {

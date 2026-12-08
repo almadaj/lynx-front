@@ -40,8 +40,24 @@
         <h2>Código de acesso</h2>
         <p>Insira o código disponibilizado pela instituição.</p>
 
-        <input type="text" placeholder="Ex.: LYNX-8F2A91" [value]="institutionCode()"
-            (input)="onInstitutionCodeChange($any($event.target).value)" />
+        <div class="code-input-container">
+            <div class="code-input-boxes">
+                @for (index of codePositions; track index) {
+                <div class="code-box" [class.filled]="institutionCode().length > index" [class.current]="
+                    codeInputFocused() &&
+                    institutionCode().length === index &&
+                    index < 8
+                ">
+                    {{ institutionCode()[index] || '' }}
+                </div>
+                }
+            </div>
+
+            <input class="code-hidden-input" type="text" maxlength="8" autocomplete="off" autocapitalize="characters"
+                spellcheck="false" aria-label="Código da instituição" [value]="institutionCode()"
+                (input)="onInstitutionCodeChange($any($event.target).value)" (focus)="codeInputFocused.set(true)"
+                (blur)="codeInputFocused.set(false)" />
+        </div>
 
         @if (errorMessage()) {
         <p class="error-message">{{ errorMessage() }}</p>
