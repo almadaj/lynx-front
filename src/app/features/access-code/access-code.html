@@ -1,26 +1,37 @@
 <div class="page-container">
     <header class="page-header">
-        <div>
+        <div class="page-heading">
+            <span>Instituição</span>
             <h1>Códigos de acesso</h1>
             <p>Gerencie os códigos de entrada da sua instituição.</p>
         </div>
 
-        <button mat-flat-button color="primary" (click)="openCreateDialog()">
+        <button mat-flat-button (click)="openCreateDialog()">
             <mat-icon>add</mat-icon>
             Novo código
         </button>
     </header>
 
     <section class="summary">
-        <mat-card class="summary-card">
-            <span>Total de códigos</span>
-            <strong>{{ codes().length }}</strong>
-        </mat-card>
+        <div class="summary-card">
+            <div class="summary-icon">
+                <mat-icon>vpn_key</mat-icon>
+            </div>
+            <div class="summary-content">
+                <span>Total de códigos</span>
+                <strong>{{ codes().length }}</strong>
+            </div>
+        </div>
 
-        <mat-card class="summary-card">
-            <span>Códigos ativos</span>
-            <strong>{{ activeCount }}</strong>
-        </mat-card>
+        <div class="summary-card">
+            <div class="summary-icon">
+                <mat-icon>task_alt</mat-icon>
+            </div>
+            <div class="summary-content">
+                <span>Códigos ativos</span>
+                <strong>{{ activeCount }}</strong>
+            </div>
+        </div>
     </section>
 
     <section class="codes-section">
@@ -54,7 +65,7 @@
             <h3>Nenhum código criado</h3>
             <p>Crie seu primeiro código para permitir que usuários entrem na instituição.</p>
 
-            <button mat-flat-button color="primary">
+            <button mat-flat-button>
                 <mat-icon>add</mat-icon>
                 Criar primeiro código
             </button>
@@ -64,7 +75,7 @@
         @else {
         <div class="codes-list">
             @for (code of codes(); track code.id) {
-            <mat-card class="code-card">
+            <div class="code-card">
 
                 <div class="code-top">
                     <span class="role-badge" [class.student]="code.role === AccessCodeRole.STUDENT"
@@ -112,7 +123,7 @@
                     </button>
                 </div>
                 }
-            </mat-card>
+            </div>
             }
         </div>
         }

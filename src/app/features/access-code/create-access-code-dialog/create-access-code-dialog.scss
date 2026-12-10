@@ -1,17 +1,26 @@
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
 .dialog-description {
-    color: #666;
     margin-bottom: 24px;
+    color: $text-secondary;
+    font-size: 14px;
 }
 
 .form-section {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
+    padding: 16px;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background: $surface-soft;
 
     h3 {
-        font-size: 15px;
-        font-weight: 600;
+        @include eyebrow;
+
         margin: 0;
     }
 }
@@ -26,29 +35,30 @@
 }
 
 .error-message {
-    color: #d32f2f;
-    font-size: 13px;
     margin: 0 0 12px;
+    color: $danger;
+    font-size: 13px;
 }
 
 .success-content {
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
     padding: 16px 0;
-
-    .success-icon {
-        color: #2e7d32;
-        font-size: 48px;
-        width: 48px;
-        height: 48px;
-        margin-bottom: 12px;
-    }
+    text-align: center;
 
     p {
-        color: #555;
+        color: $text-secondary;
     }
+}
+
+.success-icon {
+    @include icon-blob(72px, 40px, 50%);
+
+    margin-bottom: 14px;
+    background: map.get($tones, green, background);
+    color: $success;
+    font-size: 40px;
 }
 
 .generated-code {
@@ -57,17 +67,21 @@
     justify-content: center;
     gap: 12px;
     width: 100%;
+    margin: 14px 0;
     padding: 16px;
-    margin: 12px 0;
-    box-sizing: border-box;
-    background: #f0efff;
-    border-radius: 12px;
+    border: 1.5px dashed $primary;
+    border-radius: $radius-md;
+    background: $lavender;
 
     span {
+        color: $primary;
         font-size: 28px;
-        font-weight: 700;
+        font-weight: 800;
         letter-spacing: 4px;
-        color: #6663d9;
+    }
+
+    button {
+        color: $primary;
     }
 }
 

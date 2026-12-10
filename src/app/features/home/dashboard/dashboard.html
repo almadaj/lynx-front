@@ -7,6 +7,7 @@
 } @else {
 <section class="onboarding">
     <div class="onboarding-header">
+        <span>Primeiros passos</span>
         <h1>Vamos começar?</h1>
         <p>
             Escolha como deseja começar a utilizar o ploomi.
@@ -63,7 +64,7 @@
         <p class="error-message">{{ errorMessage() }}</p>
         }
 
-        <button mat-flat-button class="primary-button" [disabled]="linking()" (click)="linkCompany()">
+        <button type="button" class="primary-button" [disabled]="linking()" (click)="linkCompany()">
             {{ linking() ? 'Entrando...' : 'Entrar na instituição' }}
         </button>
     </div>

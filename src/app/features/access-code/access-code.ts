@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard'
 import { MatButtonModule } from '@angular/material/button'
-import { MatCardModule } from '@angular/material/card'
 import { MatChipsModule } from '@angular/material/chips'
 import { MatDividerModule } from '@angular/material/divider'
 import { MatIcon, MatIconModule } from '@angular/material/icon'
@@ -22,7 +21,6 @@ import { CreateAccessCodeDialog } from './create-access-code-dialog/create-acces
         DatePipe,
         ClipboardModule,
         MatButtonModule,
-        MatCardModule,
         MatChipsModule,
         MatDividerModule,
         MatIconModule,
