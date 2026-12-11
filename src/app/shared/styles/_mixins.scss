@@ -1,0 +1,126 @@
+// Padrões visuais reutilizáveis da identidade ploomi.
+// Uso nos componentes: `@use 'mixins' as *;`
+
+@use 'sass:map';
+@use 'tokens' as *;
+
+// Card branco com borda lavanda
+@mixin card($padding: 24px) {
+    padding: $padding;
+    border: 1px solid $border;
+    border-radius: $radius-lg;
+    background: $surface;
+}
+
+// Elevação suave no hover
+@mixin hover-lift {
+    transition: transform $transition, box-shadow $transition, border-color $transition;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: $shadow-hover;
+    }
+}
+
+// Rótulo pequeno em caixa alta acima de títulos
+@mixin eyebrow {
+    color: $primary;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+// Cabeçalho de página: eyebrow + h1 + subtítulo
+@mixin page-heading {
+    > span {
+        @include eyebrow;
+    }
+
+    h1 {
+        margin: 7px 0;
+        color: $text-primary;
+        font-size: 30px;
+        font-weight: 750;
+    }
+
+    p {
+        margin: 0;
+        color: $text-secondary;
+        font-size: 14px;
+    }
+}
+
+// Ícone dentro de um blob arredondado
+@mixin icon-blob($size: 54px, $icon-size: 30px, $radius: $radius-lg) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: $size;
+    height: $size;
+    border-radius: $radius;
+    background: $icon-blob;
+    color: $icon-color;
+
+    mat-icon {
+        width: $icon-size;
+        height: $icon-size;
+        font-size: $icon-size;
+    }
+}
+
+// Botão principal em pílula
+@mixin pill-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: $radius-pill;
+    background: $primary;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background $transition, box-shadow $transition;
+
+    &:hover:not(:disabled) {
+        background: $primary-hover;
+        box-shadow: $shadow-hover;
+    }
+
+    &:disabled {
+        background: $primary-disabled;
+        cursor: not-allowed;
+    }
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+}
+
+// Cores de um tom pastel (fundo + texto)
+@mixin tone($tone) {
+    background: map.get($tones, $tone, background);
+    color: map.get($tones, $tone, text);
+}
+
+// Badge/chip em pílula com tom pastel
+// Para várias variantes, aplique `badge` uma vez na base e `tone` em cada variante
+@mixin badge($tone: purple) {
+    @include tone($tone);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    border-radius: $radius-pill;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+}

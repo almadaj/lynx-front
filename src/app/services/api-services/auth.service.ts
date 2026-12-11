@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { AuthUser } from '../../models/user.model';
 import { Role, RoleHelper } from '../../shared/enum/role.enum';
 import { isPlatformBrowser } from '@angular/common';
+import { UserCompanyResponse } from '../../models/company.model';
 
 @Injectable({
     providedIn: 'root'
@@ -15,6 +16,7 @@ export class AuthService {
     private readonly _user = signal<AuthUser | null>(null);
     readonly user = this._user.asReadonly();
     private readonly platformId = inject(PLATFORM_ID);
+    private authVersion = 0
 
     private apiUrl = `${environment.apiUrl}/auth`;
 
@@ -84,18 +86,16 @@ export class AuthService {
             `${this.apiUrl}/refresh/logout`,
             {},
             { withCredentials: true }
-        )
-            .subscribe({
-                next: () => {
-                    this._user.set(null);
-                    this._currentCompanyId.set(null);
-                    this.router.navigate(['/']);
-                },
-                error: (error) => {
-                    this.clearAuthState();
-                    this.router.navigate(['/']);
-                }
-            });
+        ).subscribe({
+            next: () => {
+                this.clearAuthState()
+                this.router.navigate(['/'])
+            },
+            error: () => {
+                this.clearAuthState()
+                this.router.navigate(['/'])
+            }
+        })
     }
 
     register(data: RegisterRequestDTO): Observable<AuthUser> {
@@ -109,21 +109,25 @@ export class AuthService {
     }
 
     me(): Observable<AuthUser> {
-        return this.http.get<AuthUser>(`${this.apiUrl}/me`,
-            {
-                withCredentials: true
-            }
+        const requestVersion = this.authVersion
+
+        return this.http.get<AuthUser>(
+            `${this.apiUrl}/me`,
+            { withCredentials: true }
+        ).pipe(
+            tap(user => {
+                if (requestVersion === this.authVersion) {
+                    this._user.set(user)
+                }
+            })
         )
-            .pipe(
-                tap(user => {
-                    this._user.set(user);
-                })
-            );
     }
 
     clearAuthState(): void {
-        this._user.set(null);
-        this._currentCompanyId.set(null);
+        this.authVersion++
+        this._user.set(null)
+        this._currentCompanyId.set(null)
+        this.initialization$ = of(null)
     }
 
     private refreshInProgress$: Observable<void> | null = null;
@@ -151,6 +155,23 @@ export class AuthService {
 
     isAuthenticated(): boolean {
         return this._user() !== null;
+    }
+
+    addCompanyToUser(company: UserCompanyResponse): void {
+        this._user.update(user => {
+            if (!user) return user
+
+            return {
+                ...user,
+                companies: [
+                    ...user.companies.filter(
+                        item => item.companyId !== company.companyId
+                    ),
+                    company
+                ]
+            }
+        })
+        this._currentCompanyId.set(company.companyId)
     }
 
     private initialization$: Observable<AuthUser | null> | null = null

@@ -1,12 +1,19 @@
 @use '@angular/material' as mat;
+@use 'theme-colors';
+@use 'tokens';
 
 html {
   height: 100%;
-  @include mat.theme((color: (primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+  @include mat.theme((color: (primary: theme-colors.$primary-palette,
+        tertiary: theme-colors.$tertiary-palette,
       ),
       typography: Roboto,
       density: 0,
+    ));
+
+  // O tom 40 gerado (#524ec4) é mais escuro que a marca; fixa o primary no roxo oficial
+  @include mat.theme-overrides((primary: tokens.$primary,
+      on-primary: #fff,
     ));
 }
 

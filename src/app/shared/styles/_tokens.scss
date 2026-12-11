@@ -1,0 +1,52 @@
+// Design tokens da identidade ploomi.
+// Valores extraídos do student-dashboard, que é a referência visual do app.
+// Uso nos componentes: `@use 'tokens' as *;`
+
+// Marca
+$primary: #6663d9;
+$primary-hover: #5550df;
+$primary-disabled: #b9b8ec;
+$navy: #20234a;
+$lavender: #f0efff;
+
+// Superfícies
+$surface: #fff;
+$surface-soft: #f5f4ff;
+$surface-hover: #edebff;
+$icon-blob: #e3e5ff;
+$icon-color: #6264e9;
+$tag-background: #e6e6ff;
+
+// Texto
+$text-primary: $navy;
+$text-secondary: #737995;
+$text-tertiary: #9a9fb8;
+
+// Bordas e linhas
+$border: #e4e5f8;
+$border-strong: #d6d6f0;
+
+// Paleta pastel (categorias, badges e status)
+$tones: (
+    blue: (background: #dcecff, border: #c5ddff, text: #3566b5),
+    green: (background: #d9f6e9, border: #c3ebd8, text: #328365),
+    yellow: (background: #fff0d4, border: #f5dfb8, text: #a87b32),
+    pink: (background: #ffe1eb, border: #f5cada, text: #bb527b),
+    purple: (background: #e6e6ff, border: #d6d6f7, text: #5553d5),
+    red: (background: #ffeded, border: #f8d4d4, text: #b54747)
+);
+
+$danger: #c94a4a;
+$success: #328365;
+
+// Forma
+$radius-sm: 10px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$radius-xl: 20px;
+$radius-pill: 999px;
+
+// Sombra e movimento
+$shadow-hover: 0 8px 20px rgba(60, 65, 120, 0.12);
+$focus-ring: 0 0 0 3px rgba(102, 99, 217, 0.15);
+$transition: 0.2s ease;

@@ -1,0 +1,218 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.page-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px;
+    border-radius: $radius-xl;
+    background: $lavender;
+    color: $text-primary;
+}
+
+.button-content {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 4px 4px 0;
+}
+
+.page-heading {
+    @include page-heading;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.summary-card {
+    @include card(22px 24px);
+
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.summary-icon {
+    @include icon-blob(58px, 30px, 50%);
+}
+
+.summary-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    span {
+        color: $text-secondary;
+        font-size: 13px;
+    }
+
+    strong {
+        color: $text-primary;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.15;
+    }
+}
+
+.codes-section {
+    @include card;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+
+    h2 {
+        margin: 0;
+        color: $text-primary;
+        font-size: 22px;
+    }
+
+    span {
+        @include badge(purple);
+    }
+}
+
+.codes-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.code-card {
+    @include hover-lift;
+
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    border: 1px solid $border;
+    border-radius: $radius-lg;
+    background: $surface-soft;
+}
+
+.code-top,
+.code-content,
+.code-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.role-badge,
+.status-badge {
+    @include badge;
+}
+
+.role-badge.teacher {
+    @include tone(blue);
+}
+
+.status-active {
+    @include tone(green);
+}
+
+.status-expired {
+    @include tone(yellow);
+}
+
+.status-revoked {
+    @include tone(red);
+}
+
+.code-content {
+    margin: 18px 0 10px;
+
+    strong {
+        color: $text-primary;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: 3px;
+    }
+
+    button {
+        color: $primary;
+    }
+}
+
+.code-info {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    color: $text-secondary;
+    font-size: 12px;
+}
+
+mat-divider {
+    border-top-color: $border;
+}
+
+.code-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 8px;
+
+    button {
+        color: $danger;
+    }
+}
+
+.loading-state,
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 240px;
+    text-align: center;
+
+    > mat-icon {
+        @include icon-blob(72px, 38px, 50%);
+        // o próprio mat-icon é o blob, então o tamanho do glifo vai direto nele
+        font-size: 38px;
+    }
+
+    h3 {
+        margin: 0;
+        color: $text-primary;
+        font-size: 17px;
+    }
+
+    p {
+        max-width: 360px;
+        margin: 0 0 8px;
+        color: $text-secondary;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 700px) {
+    .page-container {
+        padding: 20px 16px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .summary,
+    .codes-list {
+        grid-template-columns: 1fr;
+    }
+}

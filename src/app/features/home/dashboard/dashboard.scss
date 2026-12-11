@@ -1,3 +1,6 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
 :host {
     display: block;
     width: 100%;
@@ -5,182 +8,176 @@
     box-sizing: border-box;
 }
 
-.dashboard {
-    display: flex;
-    min-height: 100vh;
-}
-
-.content {
-    flex: 1;
-    min-width: 0;
-    padding: 24px;
-    background: #f5f6fa;
-}
-
 .onboarding {
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: 24px;
     width: 100%;
-    max-width: 850px;
+    max-width: 900px;
     margin: 0 auto;
-    padding: 32px 24px;
+    padding: 28px;
+    border-radius: $radius-xl;
+    background: $lavender;
+    color: $text-primary;
 }
 
 .onboarding-header {
-    width: 100%;
-    text-align: left;
+    padding: 4px 4px 0;
 
-    h1 {
-        margin: 0 0 8px;
-        color: #1f2937;
-        font-size: 26px;
-        font-weight: 700;
-    }
-
-    p {
-        margin: 0;
-        color: #6b7280;
-        font-size: 14px;
-    }
+    @include page-heading;
 }
 
 .onboarding-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
-    width: 100%;
-}
-
-.action-content {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
 }
 
 .action-card {
+    @include card(28px);
+    @include hover-lift;
+
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: space-between;
     gap: 24px;
-    min-height: 230px;
-    padding: 28px;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    background: #fff;
+    min-height: 220px;
     text-align: left;
     cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
 
-    mat-icon {
+    > mat-icon {
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 54px;
-        height: 54px;
-        border-radius: 10px;
-        background: #edf2ff;
-        color: #315fce;
+        width: 58px;
+        height: 58px;
+        border-radius: $radius-lg;
+        background: $icon-blob;
+        color: $icon-color;
         font-size: 30px;
-    }
-
-    strong {
-        color: #1f2937;
-        font-size: 17px;
-        font-weight: 700;
-    }
-
-    small {
-        color: #6b7280;
-        font-size: 13px;
+        transition: background $transition, color $transition;
     }
 
     &:hover,
     &.active {
-        border-color: #315fce;
-        background: #f8faff;
+        border-color: $primary;
     }
 
-    &.active mat-icon {
-        background: #315fce;
-        color: #fff;
-    }
-}
+    &.active {
+        background: $surface-soft;
 
-.action-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-    padding: 28px;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    background: #fff;
-
-    h2 {
-        margin: 0;
-        font-size: 19px;
-        color: #1f2937;
-    }
-
-    p {
-        margin: 0;
-        color: #6b7280;
-        font-size: 14px;
-    }
-
-    input {
-        width: 100%;
-        padding: 15px;
-        border: 1px solid #d1d5db;
-        border-radius: 8px;
-        outline: none;
-
-        &:focus {
-            border-color: #315fce;
+        > mat-icon {
+            background: $primary;
+            color: #fff;
         }
     }
 }
 
+.action-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    strong {
+        color: $text-primary;
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    small {
+        color: $text-secondary;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+}
+
+.action-panel {
+    @include card(32px 24px);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    h2 {
+        margin: 0 0 6px;
+        color: $text-primary;
+        font-size: 22px;
+        font-weight: 750;
+    }
+
+    p {
+        margin: 0 0 24px;
+        color: $text-secondary;
+        font-size: 14px;
+    }
+
+    .error-message {
+        margin: -8px 0 20px;
+        color: $danger;
+        font-size: 13px;
+    }
+}
+
 .primary-button {
+    @include pill-button;
+
+    width: 100%;
+    max-width: 440px;
+}
+
+.code-input-container {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto 24px;
+    cursor: text;
+}
+
+.code-input-boxes {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.code-box {
     display: flex;
     align-items: center;
-    align-self: center;
     justify-content: center;
-    gap: 8px;
-    width: fit-content;
-    min-height: 46px;
-    padding: 0 24px;
-    border: none;
-    border-radius: 8px;
-    background: #315fce;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s;
+    aspect-ratio: 1;
+    border: 1.5px solid $border-strong;
+    border-radius: $radius-sm;
+    background: $surface;
+    color: $text-primary;
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: uppercase;
+    transition: border-color $transition, background $transition, box-shadow $transition;
 
-    &:hover {
-        background: #254eae;
+    &.filled {
+        border-color: $primary;
+        background: $surface-soft;
     }
 
-    &:disabled {
-        background: #a5b4d4;
-        cursor: not-allowed;
+    &.current {
+        border-color: $primary;
+        box-shadow: $focus-ring;
     }
+}
 
-    mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-    }
+.code-hidden-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: text;
 }
 
 @media (max-width: 600px) {
     .onboarding {
-        padding: 24px 16px;
+        padding: 20px 16px;
     }
 
     .onboarding-actions {
@@ -189,5 +186,13 @@
 
     .action-card {
         min-height: 170px;
+    }
+
+    .code-input-boxes {
+        gap: 6px;
+    }
+
+    .code-box {
+        font-size: 18px;
     }
 }
