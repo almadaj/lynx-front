@@ -5,11 +5,6 @@
             <p>Gerencie os membros da instituição.</p>
         </div>
 
-        @if (authService.hasPermission(Role.HEADTEACHER)) {
-        <button class="add-button">
-            + Adicionar membro
-        </button>
-        }
     </header>
     <nav class="tabs">
         <button class="tab" [class.active]="selectedTab() === 'teachers'" (click)="selectedTab.set('teachers')">
@@ -85,7 +80,7 @@
         @if(displayedMembers().length === 0) {
         <div class="empty-state">
             <h3>Nenhum membro encontrado</h3>
-            <p>Adicione um novo membro para começar.</p>
+            <p>Compartilhe um código de acesso para que novos membros entrem na instituição.</p>
         </div>
         }
 

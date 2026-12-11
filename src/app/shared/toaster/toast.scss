@@ -1,29 +1,21 @@
+@use 'sass:map';
+@use 'tokens' as *;
+
 .toast {
     position: fixed;
-
     right: 24px;
     top: 24px;
-
     min-width: 320px;
     max-width: 450px;
-
     display: flex;
     align-items: center;
     gap: 14px;
-
     padding: 16px 20px;
-
-    border-radius: 12px;
-
-    color: white;
-
+    border: 1px solid transparent;
+    border-radius: $radius-md;
     font-weight: 500;
-
     z-index: 9999;
-
-    box-shadow:
-        0 10px 30px rgba(0, 0, 0, .2);
-
+    box-shadow: $shadow-hover;
     animation: slideIn .25s ease;
 }
 
@@ -32,21 +24,15 @@
     align-items: center;
 }
 
-.success {
-    background: #16a34a;
-}
-
-.warning {
-    background: #eab308;
-    color: #222;
-}
-
-.error {
-    background: #dc2626;
+@each $type, $tone in (success: green, warning: yellow, error: red) {
+    .#{$type} {
+        border-color: map.get($tones, $tone, border);
+        background: map.get($tones, $tone, background);
+        color: map.get($tones, $tone, text);
+    }
 }
 
 @keyframes slideIn {
-
     from {
         opacity: 0;
         transform: translateX(40px);
@@ -56,5 +42,4 @@
         opacity: 1;
         transform: translateX(0);
     }
-
 }

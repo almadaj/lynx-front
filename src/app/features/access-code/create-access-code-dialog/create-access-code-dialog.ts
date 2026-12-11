@@ -6,11 +6,11 @@ import { MatFormFieldModule } from '@angular/material/form-field'
 import { MatInputModule } from '@angular/material/input'
 import { MatRadioModule } from '@angular/material/radio'
 import { MatIconModule } from '@angular/material/icon'
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard'
 import { AccessCodeResponseDTO, CreateCodeDTO } from '../../../models/accessCode.model'
 import { AccessCodeRole } from '../../../shared/enum/access-code-role.enum'
 import { AccessCodeService } from '../../../services/api-services/access-code.service'
+import { ToastService } from '../../../shared/toaster/toast.service'
 
 @Component({
     selector: 'app-create-access-code-dialog',
@@ -23,7 +23,6 @@ import { AccessCodeService } from '../../../services/api-services/access-code.se
         MatInputModule,
         MatRadioModule,
         MatIconModule,
-        MatSnackBarModule,
         ClipboardModule
     ],
     templateUrl: './create-access-code-dialog.html',
@@ -33,7 +32,7 @@ export class CreateAccessCodeDialog {
     private readonly dialogRef = inject(MatDialogRef<CreateAccessCodeDialog>)
     private readonly accessCodeService = inject(AccessCodeService)
     private readonly clipboard = inject(Clipboard)
-    private readonly snackBar = inject(MatSnackBar)
+    private readonly toastService = inject(ToastService)
 
     readonly AccessCodeRole = AccessCodeRole
 
@@ -104,9 +103,7 @@ export class CreateAccessCodeDialog {
         if (!code) return
 
         if (this.clipboard.copy(code)) {
-            this.snackBar.open('Código copiado!', 'Fechar', {
-                duration: 2500
-            })
+            this.toastService.success('Código copiado!', 2500)
         }
     }
 

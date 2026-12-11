@@ -1,4 +1,4 @@
-<div class="page-container">
+<div class="access-page">
     <header class="page-header">
         <div class="page-heading">
             <span>Instituição</span>
@@ -6,7 +6,7 @@
             <p>Gerencie os códigos de entrada da sua instituição.</p>
         </div>
 
-        <button mat-flat-button (click)="openCreateDialog()">
+        <button class="primary-button" type="button" (click)="openCreateDialog()">
             <mat-icon>add</mat-icon>
             Novo código
         </button>
@@ -36,36 +36,38 @@
 
     <section class="codes-section">
         <div class="section-header">
-            <h2>Seus códigos</h2>
-            <span>{{ codes().length }} registros</span>
+            <div>
+                <h2>Seus códigos</h2>
+                <p>{{ codes().length }} registros</p>
+            </div>
         </div>
 
         @if (loading()) {
-        <div class="loading-state">
+        <div class="feedback-state">
             <mat-spinner diameter="36"></mat-spinner>
             <p>Carregando códigos...</p>
         </div>
         }
 
         @else if (error()) {
-        <div class="empty-state">
+        <div class="feedback-state">
             <mat-icon>error_outline</mat-icon>
             <h3>Não foi possível carregar os códigos</h3>
             <p>Tente novamente em alguns instantes.</p>
 
-            <button mat-stroked-button (click)="loadCodes()">
+            <button class="secondary-button" type="button" (click)="loadCodes()">
                 Tentar novamente
             </button>
         </div>
         }
 
         @else if (codes().length === 0) {
-        <div class="empty-state">
+        <div class="feedback-state">
             <mat-icon>vpn_key</mat-icon>
             <h3>Nenhum código criado</h3>
             <p>Crie seu primeiro código para permitir que usuários entrem na instituição.</p>
 
-            <button mat-flat-button>
+            <button class="primary-button" type="button" (click)="openCreateDialog()">
                 <mat-icon>add</mat-icon>
                 Criar primeiro código
             </button>
@@ -75,55 +77,51 @@
         @else {
         <div class="codes-list">
             @for (code of codes(); track code.id) {
-            <div class="code-card">
+            <article class="code-card">
+                <div class="code-main">
+                    <div class="code-tags">
+                        <span class="badge" [class.teacher]="code.role === AccessCodeRole.TEACHER">
+                            {{ getRoleLabel(code.role) }}
+                        </span>
+                        <span class="badge" [class]="getStatusClass(code)">
+                            {{ getStatus(code) }}
+                        </span>
+                    </div>
 
-                <div class="code-top">
-                    <span class="role-badge" [class.student]="code.role === AccessCodeRole.STUDENT"
-                        [class.teacher]="code.role === AccessCodeRole.TEACHER">
-                        {{ getRoleLabel(code.role) }}
-                    </span>
-                    <span class="status-badge" [class]="getStatusClass(code)">
-                        {{ getStatus(code) }}
-                    </span>
+                    <strong class="code-value">{{ code.code }}</strong>
+
+                    <div class="code-info">
+                        <span>
+                            <mat-icon>event</mat-icon>
+                            Criado em {{ code.createdAt | date:'dd/MM/yyyy' }}
+                        </span>
+
+                        <span>
+                            <mat-icon>schedule</mat-icon>
+                            @if (code.expiresAt) {
+                            Expira em {{ code.expiresAt | date:'dd/MM/yyyy' }}
+                            } @else {
+                            Sem expiração
+                            }
+                        </span>
+                    </div>
                 </div>
 
-                <div class="code-content">
-                    <strong>{{ code.code }}</strong>
-
-                    <button mat-icon-button matTooltip="Copiar código" (click)="copyCode(code.code)">
+                <div class="code-actions">
+                    <button mat-icon-button type="button" matTooltip="Copiar código" aria-label="Copiar código"
+                        (click)="copyCode(code.code)">
                         <mat-icon>content_copy</mat-icon>
                     </button>
-                </div>
 
-                <div class="code-info">
-                    <span>
-                        Criado em {{ code.createdAt | date:'dd/MM/yyyy' }}
-                    </span>
-
-                    <span>
-                        @if (code.expiresAt) {
-                        Expira em {{ code.expiresAt | date:'dd/MM/yyyy' }}
-                        } @else {
-                        Sem expiração
-                        }
-                    </span>
-                </div>
-                <mat-divider />
-                @if (code.active) {
-                <div class="code-actions">
-                    <button mat-button color="warn" [disabled]="revokingId() === code.id" (click)="revokeCode(code.id)">
-                        @if (revokingId() === code.id) {
-                        Revogando...
-                        } @else {
-                        <span class="button-content">
-                            <mat-icon>block</mat-icon>
-                            Revogar código
-                        </span>
-                        }
+                    @if (code.active) {
+                    <button mat-icon-button type="button" class="revoke-action" matTooltip="Revogar código"
+                        aria-label="Revogar código" [disabled]="revokingId() === code.id"
+                        (click)="revokeCode(code.id)">
+                        <mat-icon>block</mat-icon>
                     </button>
+                    }
                 </div>
-                }
-            </div>
+            </article>
             }
         </div>
         }

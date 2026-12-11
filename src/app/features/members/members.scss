@@ -22,22 +22,6 @@
     }
 }
 
-.add-button {
-    border: none;
-    background: #3f51b5;
-    color: white;
-    padding: 12px 20px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: .95rem;
-    font-weight: 600;
-    transition: .2s;
-
-    &:hover {
-        background: #32408f;
-    }
-}
-
 .toolbar {
     display: flex;
     justify-content: space-between;

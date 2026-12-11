@@ -1,3 +1,11 @@
+@use 'tokens' as *;
+
+// Tons claros sobre o fundo navy da sidebar
+$sidebar-text: rgba($lavender, 0.72);
+$sidebar-text-hover: $lavender;
+$sidebar-hover-background: rgba($lavender, 0.08);
+$sidebar-divider: rgba($lavender, 0.14);
+
 .layout {
     display: flex;
     height: 100vh;
@@ -22,8 +30,6 @@
     align-items: center;
     justify-content: center;
     flex: 1;
-    margin-top: 30px;
-
 }
 
 .menu-link {
@@ -34,16 +40,13 @@
     text-decoration: none;
 }
 
-.toggle-button {
-    display: flex;
-}
-
 .menu-label {
-    color: #cfd2dc;
+    color: $sidebar-text;
+    transition: color $transition;
 }
 
 .menu-label:hover {
-    color: #07d2d2;
+    color: $sidebar-text-hover;
 }
 
 .menu-icon {
@@ -53,17 +56,16 @@
     line-height: 24px;
 }
 
-
 .sidebar {
     display: flex;
     flex-direction: column;
     flex: 1;
     width: 240px;
     height: 100%;
-    background: #1e1e2f;
-    color: #fff;
+    background: $navy;
+    color: $surface;
     padding: 1rem;
-    border-radius: 0 15px 15px 0;
+    border-radius: 0 $radius-lg $radius-lg 0;
     transition: width 0.25s ease, opacity 0.25s ease;
 
     li {
@@ -78,28 +80,24 @@
 }
 
 .sidebar.closed {
-    height: 100%;
-    background: #1e1e2f;
-    color: #fff;
     width: 70px;
 }
 
 .sidebar a,
 .sidebar a:visited {
-    color: #cfd2dc;
+    color: $sidebar-text;
     text-decoration: none;
 }
 
 .content {
     flex: 1;
-    background: #f5f6fa;
+    background: $surface;
     padding: 20px 25px;
-    flex: 1;
     overflow-y: auto;
 }
 
 .toggle-button {
-    color: #cfd2dc;
+    color: $sidebar-text;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -120,14 +118,13 @@
     width: 100%;
     display: flex;
     align-items: center;
-    color: #fff;
-
+    color: $surface;
     background: none;
     border: none;
     cursor: pointer;
-
     padding: 5px;
-    border-radius: 6px;
+    border-radius: $radius-sm;
+    transition: background $transition, color $transition;
 }
 
 .logoff-button mat-icon {
@@ -135,8 +132,8 @@
 }
 
 .logoff-button:hover {
-    background-color: #cfd2dc;
-    color: #1e1e2f;
+    background-color: $sidebar-hover-background;
+    color: $sidebar-text-hover;
 }
 
 .sidebar-footer {
@@ -154,36 +151,42 @@
     width: 100%;
     min-height: 44px;
     padding: 10px;
-    color: #cfd2dc;
+    color: $sidebar-text;
     background: transparent;
     border: none;
-    border-radius: 8px;
+    border-radius: $radius-sm;
     cursor: pointer;
     text-align: left;
-
-    &:hover {
-        background: #303047;
-        color: #07d2d2;
-    }
+    transition: background $transition, color $transition;
 
     mat-icon {
         flex-shrink: 0;
     }
+
+    &:hover {
+        background: $sidebar-hover-background;
+        color: $sidebar-text-hover;
+    }
 }
 
 .notification-badge {
+    position: absolute;
+    top: 2px;
+    left: 26px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
-    margin-left: auto;
-    border-radius: 999px;
-    background: #dc4545;
-    color: #fff;
-    font-size: 11px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 2px solid $navy;
+    border-radius: $radius-pill;
+    background: $danger;
+    color: $surface;
+    font-size: 10px;
     font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .profile-card {
@@ -192,8 +195,8 @@
     gap: 10px;
     min-width: 0;
     padding: 10px;
-    border: 1px solid #38384c;
-    border-radius: 10px;
+    border: 1px solid $sidebar-divider;
+    border-radius: $radius-sm;
 }
 
 .avatar {
@@ -206,8 +209,8 @@
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: 50%;
-    background: #315fce;
-    color: #fff;
+    background: $primary;
+    color: $surface;
     font-weight: 700;
 
     img {
@@ -238,13 +241,13 @@
 }
 
 .profile-name {
-    color: #fff;
+    color: $surface;
     font-size: 13px;
     font-weight: 600;
 }
 
 .profile-email {
-    color: #a7aabd;
+    color: $text-tertiary;
     font-size: 11px;
 }
 
@@ -257,49 +260,4 @@
 .sidebar.closed .notification-button {
     justify-content: center;
     padding: 10px 0;
-}
-
-.notification-button {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 44px;
-    padding: 10px;
-    color: #cfd2dc;
-    background: transparent;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    text-align: left;
-
-    mat-icon {
-        flex-shrink: 0;
-    }
-
-    &:hover {
-        background: #303047;
-        color: #07d2d2;
-    }
-}
-
-.notification-badge {
-    position: absolute;
-    top: 2px;
-    left: 26px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    border: 2px solid #1e1e2f;
-    border-radius: 999px;
-    background: #dc4545;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
 }

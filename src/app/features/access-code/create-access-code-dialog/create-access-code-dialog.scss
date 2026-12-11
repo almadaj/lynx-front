@@ -69,23 +69,45 @@
     width: 100%;
     margin: 14px 0;
     padding: 16px;
-    border: 1.5px dashed $primary;
+    border: 1.5px dashed $border-strong;
     border-radius: $radius-md;
-    background: $lavender;
+    background: $surface-soft;
 
     span {
-        color: $primary;
+        color: $navy;
         font-size: 28px;
         font-weight: 800;
         letter-spacing: 4px;
     }
 
     button {
-        color: $primary;
+        color: $navy;
     }
 }
 
 .code-hint {
     font-size: 13px;
     line-height: 1.5;
+}
+
+.primary-button {
+    @include pill-button;
+}
+
+.secondary-button {
+    @include pill-button;
+
+    background: transparent;
+    color: $text-secondary;
+
+    &:hover:not(:disabled) {
+        background: $surface-soft;
+        box-shadow: none;
+        color: $navy;
+    }
+}
+
+mat-dialog-actions {
+    gap: 8px;
+    padding: 0 24px 20px;
 }

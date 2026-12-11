@@ -63,15 +63,15 @@
 
 <mat-dialog-actions align="end">
     @if (!createdCode()) {
-    <button mat-button type="button" [disabled]="loading()" (click)="close()">
+    <button class="secondary-button" type="button" [disabled]="loading()" (click)="close()">
         Cancelar
     </button>
 
-    <button mat-flat-button color="primary" type="button" [disabled]="loading()" (click)="createCode()">
+    <button class="primary-button" type="button" [disabled]="loading()" (click)="createCode()">
         {{ loading() ? 'Gerando...' : 'Gerar código' }}
     </button>
     } @else {
-    <button mat-flat-button color="primary" type="button" (click)="close()">
+    <button class="primary-button" type="button" (click)="close()">
         Concluir
     </button>
     }

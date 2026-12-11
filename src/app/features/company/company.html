@@ -90,11 +90,6 @@
                     <h2 class="section-title">Corpo Docente</h2>
                     <button class="see-all-button" (click)="seeAllMembers(company()?.id!)">Ver tudo</button>
                 </div>
-                @if (authService.hasPermission(Role.PRINCIPAL)) {
-                <button class="add-button" (click)="openTeacherModal()">
-                    <mat-icon class="menu-icon">add</mat-icon>
-                </button>
-                }
             </div>
             <div class="teachers-list">
                 <div class="teachers-column">
@@ -118,8 +113,6 @@
         </div>
 
         <app-social-network-modal [isOpen]="isModalOpen()" (close)="closeModal()" />
-        <app-teacher-modal [isOpen]="isTeacherModalOpen()" (close)="closeModal()"
-            [autorizedCompanies]="userCompanies()" />
         <div class="info-card">
             <div class="header" style="justify-content: space-between;">
                 <h2 class="section-title">Redes Sociais</h2>

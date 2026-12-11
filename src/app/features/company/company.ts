@@ -6,20 +6,17 @@ import { UserCompanyResponse, UserResponseDTO } from '../../models/user.model';
 import { UserService } from '../../services/api-services/user.service';
 import { SocialNetworkModal } from './social-network-modal/social-network-modal';
 import { CnpjFormatter } from '../../shared/common-functions/shared.functions';
-import { TeacherModal } from './teacher-modal/teacher-modal';
 import { Role, RoleHelper } from '../../shared/enum/role.enum';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../services/api-services/auth.service';
 
 @Component({
   selector: 'app-company',
-  imports: [MatIcon, SocialNetworkModal, TeacherModal, MatIcon,
+  imports: [MatIcon,
     SocialNetworkModal,
-    TeacherModal,
     FormsModule,
     MatFormFieldModule,
     MatSelectModule,],
@@ -27,10 +24,9 @@ import { AuthService } from '../../services/api-services/auth.service';
   styleUrls: ['./company.scss'],
 })
 export class Company implements OnInit {
-  protected readonly authService = inject(AuthService);
   protected readonly Role = Role;
   protected readonly CnpjFormatter = CnpjFormatter;
-  readonly modalAction = signal<'social' | 'teacher' | null>(null);
+  readonly modalAction = signal<'social' | null>(null);
   company = signal<CompanyResponseDTO | null>(null);
   principal = signal<UserResponseDTO | null>(null);
   staff = signal<UserResponseDTO[]>([]);
@@ -38,7 +34,6 @@ export class Company implements OnInit {
   loading = signal(false);
   error = signal<string | null>(null);
   isModalOpen = signal(false);
-  isTeacherModalOpen = signal(false);
   userCompanies = signal<UserCompanyResponse[]>([])
   readonly selectedCompany = signal<UserCompanyResponse | null>(null);
   modalTitle = signal('Adicionar');
@@ -152,17 +147,12 @@ export class Company implements OnInit {
     }
   }
 
-  openTeacherModal(): void {
-    this.isTeacherModalOpen.set(true);
-  }
-
   openSocialModal(): void {
     this.isModalOpen.set(true);
   }
 
   closeModal(): void {
     this.isModalOpen.set(false)
-    this.isTeacherModalOpen.set(false);
   }
 
   handleSaveSocial(): void {
