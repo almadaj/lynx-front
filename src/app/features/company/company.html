@@ -4,11 +4,12 @@
     } @else {
     <div class="main-content">
         <div class="header">
-            <div style="display: flex; flex-direction: row;">
+            <div class="title-row">
                 <h1 class="main-title">Minha Instituição</h1>
                 @if (isPrincipal()) {
-                <button class="button">
-                    <mat-icon class="menu-icon">edit_document</mat-icon>
+                <button class="edit-button" type="button" aria-label="Editar dados da instituição">
+                    <mat-icon>edit</mat-icon>
+                    Editar
                 </button>
                 }
             </div>

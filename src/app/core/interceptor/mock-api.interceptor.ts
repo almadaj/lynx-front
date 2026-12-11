@@ -1,8 +1,24 @@
 import { HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http'
 import { of } from 'rxjs'
 import { environment } from '../../environments/environment'
+import { CreateCodeDTO } from '../../models/accessCode.model'
 import { AuthUser } from '../../models/user.model'
 import { Role } from '../../shared/enum/role.enum'
+import {
+    MOCK_ACCESS_CODES,
+    MOCK_COMPANY,
+    MOCK_COMPANY_ID,
+    MOCK_COURSES,
+    MOCK_MEMBERS,
+    MOCK_NOTIFICATIONS,
+    MOCK_QUESTIONS,
+    MOCK_SOCIAL_NETWORKS,
+    MOCK_STUDENTS,
+    MOCK_TEACHERS,
+    mockCourseStudents,
+    mockNewAccessCode,
+    mockQuestionPage
+} from './mock-api.data'
 
 // Only active with `npm run start:mock`. Answers every API call locally so the
 // front can run without the backend. Change MOCK_ROLE to preview other profiles.
@@ -15,38 +31,16 @@ const MOCK_USER: AuthUser = {
     profilePhoto: '',
     companies: [
         {
-            companyId: 'mock-company',
-            companyName: 'Escola Mock LTDA',
-            publicName: 'Escola Mock',
+            companyId: MOCK_COMPANY_ID,
+            companyName: MOCK_COMPANY.companyName,
+            publicName: MOCK_COMPANY.publicName,
             role: MOCK_ROLE
         }
     ]
 }
 
-const EMPTY_PAGE = {
-    content: [],
-    totalElements: 0,
-    totalPages: 0,
-    size: 0,
-    number: 0,
-    first: true,
-    last: true,
-    empty: true
-}
-
-const LIST_PATHS = ['/api/access', '/api/social-network', '/api/notifications']
-const LIST_SUFFIXES = ['/teachers', '/students', '/alternatives', '/my', '/all']
-
-function mockBody(req: HttpRequest<unknown>): unknown {
-    if (req.method !== 'GET') {
-        return null
-    }
-
-    const path = new URL(req.url, environment.apiUrl).pathname
-
-    if (path === '/auth/me') {
-        return MOCK_USER
-    }
+function mockGet(path: string, params: URLSearchParams): unknown {
+    if (path === '/auth/me') return MOCK_USER
 
     if (path === '/api/user/me') {
         return {
@@ -58,15 +52,62 @@ function mockBody(req: HttpRequest<unknown>): unknown {
         }
     }
 
-    if (path === '/api/question') {
-        return EMPTY_PAGE
-    }
+    if (path === '/api/access') return MOCK_ACCESS_CODES
+    if (path === '/api/social-network') return MOCK_SOCIAL_NETWORKS
+    if (path === '/api/notifications') return MOCK_NOTIFICATIONS
+    if (path === '/api/question') return mockQuestionPage(params)
+    if (path === '/api/course/my' || path === '/api/course/all') return MOCK_COURSES
 
-    if (LIST_PATHS.includes(path) || LIST_SUFFIXES.some(suffix => path.endsWith(suffix))) {
-        return []
+    const [, , resource, id, child, childId] = path.split('/')
+
+    switch (resource) {
+        case 'company':
+            if (child === 'teachers') return MOCK_TEACHERS
+            if (child === 'students') return MOCK_STUDENTS
+            if (child === 'member') return MOCK_MEMBERS.find(item => item.userCompanyId === childId) ?? null
+            return MOCK_COMPANY
+
+        case 'course':
+            if (child === 'students') return mockCourseStudents(id)
+            return MOCK_COURSES.find(item => item.id === id) ?? null
+
+        case 'question': {
+            const question = MOCK_QUESTIONS.find(item => item.id === id)
+            if (child === 'alternatives') return question?.alternatives ?? []
+            return question ?? null
+        }
+
+        case 'access':
+            return MOCK_ACCESS_CODES.find(item => item.id === id) ?? null
+
+        case 'user':
+            return MOCK_MEMBERS.find(item => item.id === id) ?? null
     }
 
     return null
+}
+
+function mockWrite(req: HttpRequest<unknown>, path: string): unknown {
+    if (req.method === 'POST' && path === '/api/access') {
+        const dto = req.body as CreateCodeDTO
+        return mockNewAccessCode(dto.role, dto.expiresAt)
+    }
+
+    const revokeMatch = req.method === 'PUT' && path.match(/^\/api\/access\/([^/]+)$/)
+    if (revokeMatch) {
+        const code = MOCK_ACCESS_CODES.find(item => item.id === revokeMatch[1])
+        return code ? { ...code, active: false } : null
+    }
+
+    return null
+}
+
+function mockBody(req: HttpRequest<unknown>): unknown {
+    const url = new URL(req.urlWithParams, environment.apiUrl)
+
+    return req.method === 'GET'
+        ? mockGet(url.pathname, url.searchParams)
+        : mockWrite(req, url.pathname)
 }
 
 export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {

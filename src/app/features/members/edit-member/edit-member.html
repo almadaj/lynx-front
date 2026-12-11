@@ -2,10 +2,10 @@
     <!-- TODO: Refact futuro -->
     <app-common-modal [isOpen]="isModalOpen()" [title]="'Alterar status de usuário'" [cancelButtonText]="'Fechar'"
         [confirmButtonText]="'Continuar'" (close)="toggleModalStatus()" (cancel)="toggleModalStatus()"
-        (confirm)="changeUserStatus(this.user()!.companies[0].active)">
+        (confirm)="changeUserStatus(isActive())">
         <p class="confirm-text">Você tem certeza que deseja
-            <strong>{{ this.user()!.companies[0].active ? 'DESATIVAR' : 'ATIVAR' }}</strong>
-            o usuário <strong>{{user()?.name}}</strong>?
+            <strong>{{ isActive() ? 'DESATIVAR' : 'ATIVAR' }}</strong>
+            o usuário <strong>{{ user()?.name }}</strong>?
         </p>
     </app-common-modal>
 
@@ -16,29 +16,33 @@
             @for (role of availableRoles; track role) {
             <button type="button" class="role-option" [class.selected]="selectedRole === role"
                 (click)="selectedRole = role">
-                <span>
-                    {{ RoleHelper.translate(role) }}
-                </span>
+                <span>{{ RoleHelper.translate(role) }}</span>
 
                 @if (selectedRole === role) {
-                <span>✓</span>
+                <mat-icon>check_circle</mat-icon>
                 }
             </button>
             }
         </div>
     </app-common-modal>
 
-    <div class="header">
-        <div style="display: flex; flex-direction: row;">
-            <button class="back-button" (click)="handleBackButton()">
-                ←
+    <header class="page-header">
+        <div class="heading-group">
+            <button class="icon-button" type="button" aria-label="Voltar" (click)="handleBackButton()">
+                <mat-icon>arrow_back</mat-icon>
             </button>
-            <h1>Editar membro</h1>
+
+            <div class="page-heading">
+                <span>Membros</span>
+                <h1>Editar membro</h1>
+                <p>Gerencie a função, o status e as turmas deste membro.</p>
+            </div>
         </div>
+
         <!-- TODO: finalizar esse componente, está próximo bem próximo -->
         <!-- A ideia é montar o modal com somente os cargos possíveis para aquele user,
          lembrando de não poder trocar o Principal (proprietario da instituição) -->
-        <button class="menu-button" type="button" [matMenuTriggerFor]="memberMenu" aria-label="Opções do membro">
+        <button class="icon-button" type="button" [matMenuTriggerFor]="memberMenu" aria-label="Opções do membro">
             <mat-icon>more_vert</mat-icon>
         </button>
         <mat-menu #memberMenu="matMenu">
@@ -48,70 +52,85 @@
             </button>
 
             <button mat-menu-item (click)="toggleModalStatus()">
-                <mat-icon>
-                    {{ this.user()!.companies[0].active ? 'person_off': 'person_on' }}
-                </mat-icon>
-                <span>
-                    {{ this.user()!.companies[0].active ? 'Desativar Usuário' : 'Ativar Usuário' }}
-                </span>
+                <mat-icon>{{ isActive() ? 'person_off' : 'person' }}</mat-icon>
+                <span>{{ isActive() ? 'Desativar usuário' : 'Ativar usuário' }}</span>
             </button>
         </mat-menu>
-    </div>
+    </header>
 
-    <div class="profile-card">
-        @if (this.user()?.profilePhoto) {
-        <img [src]="this.user()?.profilePhoto" class="avatar">
-        } @else {
-        <img src="https://i.pravatar.cc/180" class="avatar">
-        }
-        <div class="info">
-            <h2>{{ user()?.name || '-' }}</h2>
-            <p>{{ user()?.email || '-' }}</p>
-            <p>{{ DateFormatter.formatDate(user()?.birth ?? null) }}</p>
-            <p>{{ this.user() ? (this.user()!.companies && this.user()!.companies[0] && this.user()!.companies[0].role ?
-                RoleHelper.translate(this.user()!.companies[0].role) : '-') : '-' }}</p>
-            <p>{{ this.user()?.companies?.[0]?.companyName || '-' }}</p>
-            <p>{{ this.user()!.companies[0].active ? 'Ativo' : 'Inativo' }}</p>
+    <section class="profile-card">
+        <div class="avatar">
+            @if (user()?.profilePhoto) {
+            <img [src]="user()?.profilePhoto" alt="Foto de perfil" />
+            } @else {
+            <span>{{ initials() }}</span>
+            }
         </div>
-    </div>
 
-    <div class="section">
+        <div class="profile-main">
+            <h2>{{ user()?.name || '-' }}</h2>
+
+            <div class="badges">
+                <span class="badge">{{ membership() ? RoleHelper.translate(membership()!.role) : '-' }}</span>
+                <span class="badge status" [class.inactive]="!isActive()">{{ isActive() ? 'Ativo' : 'Inativo' }}</span>
+            </div>
+
+            <dl class="details">
+                <div>
+                    <dt>E-mail</dt>
+                    <dd>{{ user()?.email || '-' }}</dd>
+                </div>
+                <div>
+                    <dt>Nascimento</dt>
+                    <dd>{{ DateFormatter.formatDate(user()?.birth ?? null) }}</dd>
+                </div>
+                <div>
+                    <dt>Instituição</dt>
+                    <dd>{{ membership()?.companyName || '-' }}</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <section class="section">
         <div class="section-header">
             <h2>Turmas</h2>
-            <button>
-                + Alocar em turma
+            <button class="secondary-button" type="button">
+                <mat-icon>add</mat-icon>
+                Alocar em turma
             </button>
         </div>
 
         <div class="class-list">
             <div class="class-card">
-                <div>
+                <div class="class-icon">
+                    <mat-icon>school</mat-icon>
+                </div>
+                <div class="class-info">
                     <h3>3º Ano A</h3>
                     <span>28 alunos</span>
                 </div>
-                <button class="remove">
-                    Remover
-                </button>
+                <button class="remove-button" type="button">Remover</button>
             </div>
 
             <div class="class-card">
-                <div>
+                <div class="class-icon">
+                    <mat-icon>school</mat-icon>
+                </div>
+                <div class="class-info">
                     <h3>2º Ano B</h3>
                     <span>31 alunos</span>
                 </div>
-
-                <button class="remove">
-                    Remover
-                </button>
+                <button class="remove-button" type="button">Remover</button>
             </div>
         </div>
-    </div>
+    </section>
 
     <div class="actions">
-        <button class="cancel" (click)="handleBackButton()">
+        <button class="ghost-button" type="button" (click)="handleBackButton()">
             Cancelar
         </button>
-        <button class="save">
+        <button class="primary-button" type="button">
             Salvar alterações
         </button>
     </div>
