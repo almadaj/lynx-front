@@ -6,6 +6,7 @@ import { provideHttpClient, withFetch, withInterceptors } from "@angular/common/
 import { credentialsInterceptor } from "./core/interceptor/credentials.interceptor";
 import { authErrorInterceptor } from "./core/interceptor/auth-error.interceptor";
 import { authInterceptor } from "./core/interceptor/auth.interceptor";
+import { mockApiInterceptor } from "./core/interceptor/mock-api.interceptor";
 import { AuthService } from "./services/api-services/auth.service";
 
 
@@ -22,7 +23,8 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([
         credentialsInterceptor,
         authErrorInterceptor,
-        authInterceptor
+        authInterceptor,
+        mockApiInterceptor
       ])
     )
   ]
