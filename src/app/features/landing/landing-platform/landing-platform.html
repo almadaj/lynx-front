@@ -1,0 +1,35 @@
+<section id="plataforma" class="platform">
+    <div class="text">
+        <span class="eyebrow">A plataforma</span>
+
+        <h2>Estudo com <em>direção</em>, do primeiro dia ao dia da prova.</h2>
+
+        <p class="lead">
+            A ploomi reúne alunos, professores e instituições em torno de um objetivo claro:
+            conquistar a certificação que leva você para o próximo destino.
+        </p>
+
+        <ul class="highlights">
+            @for (highlight of highlights; track highlight.title) {
+            <li>
+                <span class="icon">
+                    <mat-icon>{{ highlight.icon }}</mat-icon>
+                </span>
+                <div>
+                    <h3>{{ highlight.title }}</h3>
+                    <p>{{ highlight.description }}</p>
+                </div>
+            </li>
+            }
+        </ul>
+    </div>
+
+    <figure class="visual">
+        <img src="/landing/platform-window.jpg" alt="Pessoa olhando pela janela do avião em um voo"
+            loading="lazy" width="1100" height="1647" />
+        <figcaption class="chip">
+            <span>Níveis</span>
+            <strong>A1 → C2</strong>
+        </figcaption>
+    </figure>
+</section>

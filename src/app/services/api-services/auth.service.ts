@@ -89,11 +89,11 @@ export class AuthService {
         ).subscribe({
             next: () => {
                 this.clearAuthState()
-                this.router.navigate(['/'])
+                this.router.navigate(['/login'])
             },
             error: () => {
                 this.clearAuthState()
-                this.router.navigate(['/'])
+                this.router.navigate(['/login'])
             }
         })
     }

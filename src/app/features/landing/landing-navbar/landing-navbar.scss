@@ -1,0 +1,73 @@
+@use '../landing-tokens' as *;
+
+.navbar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px $page-gutter;
+    color: $on-dark;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: $wine;
+    font-size: 16px;
+}
+
+.links {
+    display: flex;
+    gap: 32px;
+
+    a {
+        color: $on-dark-muted;
+        font-size: 14px;
+        text-decoration: none;
+        transition: color $transition;
+
+        &:hover {
+            color: $on-dark;
+        }
+    }
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.login {
+    @include landing-button(transparent, $on-dark, rgba(255, 255, 255, 0.12));
+    border-color: rgba(255, 255, 255, 0.4);
+    min-height: 42px;
+}
+
+.signup {
+    @include landing-button;
+    min-height: 42px;
+}
+
+@media (max-width: 760px) {
+    .links,
+    .signup {
+        display: none;
+    }
+}

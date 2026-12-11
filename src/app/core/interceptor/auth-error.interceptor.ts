@@ -25,7 +25,7 @@ export const authErrorInterceptor: HttpInterceptorFn = (req, next) => {
                 switchMap(() => next(req)),
                 catchError(refreshError => {
                     authService.clearAuthState()
-                    router.navigate(['/'])
+                    router.navigate(['/login'])
                     return throwError(() => refreshError)
                 })
             )

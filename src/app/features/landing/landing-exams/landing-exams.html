@@ -1,0 +1,23 @@
+<section id="exames" class="exams">
+    <header class="heading">
+        <div>
+            <span class="eyebrow">Exames</span>
+            <h2>Começando pelo <em>francês.</em></h2>
+        </div>
+        <p>
+            Os primeiros destinos da ploomi são os exames oficiais de francês.
+            Outros idiomas já estão a caminho.
+        </p>
+    </header>
+
+    <ul class="grid">
+        @for (exam of exams; track exam.code) {
+        <li class="exam" [class.is-soon]="exam.comingSoon">
+            <span class="levels">{{ exam.levels }}</span>
+            <h3>{{ exam.code }}</h3>
+            <span class="name">{{ exam.name }}</span>
+            <p>{{ exam.description }}</p>
+        </li>
+        }
+    </ul>
+</section>
