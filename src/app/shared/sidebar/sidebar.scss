@@ -197,6 +197,13 @@ $sidebar-divider: rgba($lavender, 0.14);
     padding: 10px;
     border: 1px solid $sidebar-divider;
     border-radius: $radius-sm;
+    text-decoration: none;
+    transition: background $transition;
+
+    &:hover,
+    &.active {
+        background: $sidebar-hover-background;
+    }
 }
 
 .avatar {

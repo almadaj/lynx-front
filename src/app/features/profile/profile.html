@@ -1,0 +1,102 @@
+<section class="profile-page">
+    <header class="page-title">
+        <span>Meu perfil</span>
+        <h1>Suas informações</h1>
+        <p>Veja seus dados pessoais e as instituições das quais você faz parte.</p>
+    </header>
+
+    @if (loading()) {
+    <div class="card state">Carregando perfil...</div>
+    } @else if (error()) {
+    <div class="card state">
+        <p>{{ error() }}</p>
+        <button type="button" class="pill-button" (click)="loadProfile()">Tentar novamente</button>
+    </div>
+    } @else if (user(); as user) {
+    <div class="card identity">
+        <div class="avatar-wrapper">
+            <div class="avatar">
+                @if (user.profilePhoto) {
+                <img [src]="user.profilePhoto" alt="Foto de perfil" />
+                } @else {
+                <span>{{ initials() }}</span>
+                }
+            </div>
+
+            <label class="edit-photo" [class.disabled]="photoBusy()"
+                [attr.aria-label]="uploadingPhoto() ? 'Enviando foto' : 'Alterar foto'"
+                [title]="uploadingPhoto() ? 'Enviando...' : 'Alterar foto'">
+                <mat-icon>{{ uploadingPhoto() ? 'hourglass_empty' : 'edit' }}</mat-icon>
+                <input type="file" accept="image/*" hidden [disabled]="photoBusy()"
+                    (change)="onPhotoSelected($event)" />
+            </label>
+        </div>
+
+        <div class="identity-info">
+            <h2>{{ user.name }}</h2>
+            <p>{{ user.email }}</p>
+            <span class="badge" [class.inactive]="!user.active">
+                {{ user.active ? 'Conta ativa' : 'Conta inativa' }}
+            </span>
+        </div>
+
+        @if (user.profilePhoto) {
+        <button type="button" class="outline-button" [disabled]="photoBusy()" (click)="openRemovePhotoModal()">
+            <mat-icon>delete</mat-icon>
+            {{ removingPhoto() ? 'Removendo...' : 'Remover foto' }}
+        </button>
+        }
+    </div>
+
+    <app-common-modal [isOpen]="removePhotoModalOpen()" title="Remover foto de perfil"
+        content="Tem certeza que deseja remover sua foto de perfil?" confirmButtonText="Remover foto"
+        (close)="closeRemovePhotoModal()" (cancel)="closeRemovePhotoModal()" (confirm)="confirmRemovePhoto()" />
+
+    <div class="grid">
+        <div class="card">
+            <div class="section-heading">
+                <h2>Dados pessoais</h2>
+                <div class="icon-blob"><mat-icon>person</mat-icon></div>
+            </div>
+
+            <dl class="info-list">
+                <div>
+                    <dt>Nome</dt>
+                    <dd>{{ user.name }}</dd>
+                </div>
+                <div>
+                    <dt>E-mail</dt>
+                    <dd>{{ user.email }}</dd>
+                </div>
+                <div>
+                    <dt>Data de nascimento</dt>
+                    <dd>{{ user.birth ? (user.birth | date: 'dd/MM/yyyy') : '-' }}</dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="card">
+            <div class="section-heading">
+                <h2>Instituições</h2>
+                <div class="icon-blob"><mat-icon>store</mat-icon></div>
+            </div>
+
+            @if (user.companies.length) {
+            <ul class="company-list">
+                @for (company of user.companies; track company.companyId) {
+                <li>
+                    <div>
+                        <strong>{{ company.publicName || company.companyName }}</strong>
+                        <small>{{ company.companyName }}</small>
+                    </div>
+                    <span class="badge">{{ RoleHelper.translate(company.role) }}</span>
+                </li>
+                }
+            </ul>
+            } @else {
+            <p class="empty">Você ainda não faz parte de nenhuma instituição.</p>
+            }
+        </div>
+    </div>
+    }
+</section>

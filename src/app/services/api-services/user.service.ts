@@ -38,6 +38,6 @@ export class UserService {
     }
 
     deleteProfilePhoto(id: string): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/${id}/photo`);
+        return this.http.delete<void>(`${this.apiUrl}/user/${id}/photo`);
     }
 }

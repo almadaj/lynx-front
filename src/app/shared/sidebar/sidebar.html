@@ -67,7 +67,7 @@
             }
         </button>
 
-        <div class="profile-card">
+        <a class="profile-card" routerLink="/profile" routerLinkActive="active" aria-label="Meu perfil">
             <div class="avatar">
                 @if (user()?.profilePhoto; as photoUrl) {
                 <img [src]="photoUrl" alt="Foto de perfil" />
@@ -84,7 +84,7 @@
                 <span class="profile-email">{{ user()?.email }}</span>
             </div>
             }
-        </div>
+        </a>
 
         <div class="logoff-container">
             <button class="logoff-button" (click)="logout()">

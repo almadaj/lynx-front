@@ -88,6 +88,12 @@ export const routes: Routes = [
                         .then(m => m.ViewClass)
             },
             {
+                path: 'profile',
+                loadComponent: () =>
+                    import('./features/profile/profile')
+                        .then(m => m.Profile)
+            },
+            {
                 path: 'notifications',
                 loadComponent: () =>
                     import('./features/notification/notifications-page')
