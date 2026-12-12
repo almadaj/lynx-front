@@ -1,34 +1,43 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
 
-.page-container {
+:host {
+    display: block;
+    width: 100%;
+}
+
+.access-page {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 28px;
-    border-radius: $radius-xl;
-    background: $lavender;
+    padding: 32px;
     color: $text-primary;
-}
-
-.button-content {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
 }
 
 .page-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    padding: 4px 4px 0;
+    gap: 24px;
 }
 
 .page-heading {
     @include page-heading;
+}
+
+.primary-button,
+.secondary-button {
+    @include pill-button;
+}
+
+.secondary-button {
+    border: 1px solid $border-strong;
+    background: $surface;
+    color: $navy;
+
+    &:hover:not(:disabled) {
+        background: $surface-soft;
+    }
 }
 
 .summary {
@@ -38,7 +47,7 @@
 }
 
 .summary-card {
-    @include card(22px 24px);
+    @include card(20px 24px);
 
     display: flex;
     align-items: center;
@@ -46,7 +55,7 @@
 }
 
 .summary-icon {
-    @include icon-blob(58px, 30px, 50%);
+    @include icon-blob(52px, 26px);
 }
 
 .summary-content {
@@ -60,137 +69,141 @@
     }
 
     strong {
-        color: $text-primary;
-        font-size: 30px;
+        font-size: 28px;
         font-weight: 800;
         line-height: 1.15;
     }
 }
 
-.codes-section {
-    @include card;
-}
-
 .section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 
     h2 {
-        margin: 0;
-        color: $text-primary;
-        font-size: 22px;
+        margin: 0 0 4px;
+        font-size: 17px;
+        font-weight: 700;
     }
 
-    span {
-        @include badge(purple);
+    p {
+        margin: 0;
+        color: $text-tertiary;
+        font-size: 12px;
     }
 }
 
 .codes-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .code-card {
-    @include hover-lift;
+    @include card(20px);
 
-    display: flex;
-    flex-direction: column;
-    padding: 18px 20px;
-    border: 1px solid $border;
-    border-radius: $radius-lg;
-    background: $surface-soft;
-}
-
-.code-top,
-.code-content,
-.code-info {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 20px;
+    transition: border-color $transition, box-shadow $transition;
+
+    &:hover {
+        border-color: $border-strong;
+        box-shadow: $shadow-hover;
+    }
 }
 
-.role-badge,
-.status-badge {
+.code-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.code-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.badge {
     @include badge;
-}
 
-.role-badge.teacher {
-    @include tone(blue);
-}
-
-.status-active {
-    @include tone(green);
-}
-
-.status-expired {
-    @include tone(yellow);
-}
-
-.status-revoked {
-    @include tone(red);
-}
-
-.code-content {
-    margin: 18px 0 10px;
-
-    strong {
-        color: $text-primary;
-        font-size: 24px;
-        font-weight: 800;
-        letter-spacing: 3px;
+    &.teacher {
+        @include tone(blue);
     }
 
-    button {
-        color: $primary;
+    &.status-active {
+        @include tone(green);
     }
+
+    &.status-expired {
+        @include tone(yellow);
+    }
+
+    &.status-revoked {
+        @include tone(red);
+    }
+}
+
+.code-value {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 3px;
 }
 
 .code-info {
+    display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 14px;
+    gap: 16px;
     color: $text-secondary;
     font-size: 12px;
-}
 
-mat-divider {
-    border-top-color: $border;
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        color: $text-tertiary;
+        font-size: 16px;
+    }
 }
 
 .code-actions {
     display: flex;
-    justify-content: flex-end;
-    padding-top: 8px;
+    gap: 4px;
+    color: $text-secondary;
 
-    button {
+    .revoke-action:hover {
         color: $danger;
     }
 }
 
-.loading-state,
-.empty-state {
+.feedback-state {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    min-height: 240px;
+    gap: 10px;
+    min-height: 260px;
+    padding: 32px;
+    border: 1px dashed $border-strong;
+    border-radius: $radius-lg;
+    background: $surface;
     text-align: center;
 
     > mat-icon {
-        @include icon-blob(72px, 38px, 50%);
+        @include icon-blob(64px, 32px, 50%);
         // o próprio mat-icon é o blob, então o tamanho do glifo vai direto nele
-        font-size: 38px;
+        font-size: 32px;
     }
 
     h3 {
-        margin: 0;
-        color: $text-primary;
-        font-size: 17px;
+        margin: 6px 0 0;
+        font-size: 16px;
     }
 
     p {
@@ -202,8 +215,8 @@ mat-divider {
 }
 
 @media (max-width: 700px) {
-    .page-container {
-        padding: 20px 16px;
+    .access-page {
+        padding: 20px 0;
     }
 
     .page-header {
@@ -211,8 +224,8 @@ mat-divider {
         flex-direction: column;
     }
 
-    .summary,
-    .codes-list {
+    .summary {
         grid-template-columns: 1fr;
     }
+
 }

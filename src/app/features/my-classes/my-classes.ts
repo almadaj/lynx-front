@@ -3,7 +3,6 @@ import { MatIcon } from '@angular/material/icon';
 import { CourseClassResponseDTO } from '../../models/courseClass.model';
 import { CourseClassService } from '../../services/api-services/courseClass.service';
 import { UserCompanyResponse } from '../../models/user.model';
-import { StudentModal } from './student-modal/student-modal';
 import { UserService } from '../../services/api-services/user.service';
 import { Role, RoleHelper } from '../../shared/enum/role.enum';
 import { NewClassModal } from './new-class-modal/new-class-modal';
@@ -11,16 +10,15 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-my-classes',
-  imports: [MatIcon, StudentModal, NewClassModal],
+  imports: [MatIcon, NewClassModal],
   templateUrl: './my-classes.html',
   styleUrl: './my-classes.scss',
 })
 export class MyClasses implements OnInit {
   isModalNovaTurmaOpen = signal(false)
-  isModalNovoAlunoOpen = signal(false)
   isPrincipal = signal<boolean>(false)
   userCompanies = signal<UserCompanyResponse[]>([])
-  readonly modalAction = signal<'student' | 'class' | null>(null);
+  readonly modalAction = signal<'class' | null>(null);
   readonly selectedCompany = signal<UserCompanyResponse | null>(null);
   isLoading = signal(false)
   currentDate = signal<number>(0)
@@ -63,14 +61,6 @@ export class MyClasses implements OnInit {
     this.modalAction.set('class');
   }
 
-  handleModalNovoAluno(): void {
-    this.modalAction.set('student');
-  }
-
-  openStudentModal(): void {
-    this.isModalNovoAlunoOpen.set(true);
-  }
-
   openClassModal(): void {
     this.isModalNovaTurmaOpen.set(true);
   }
@@ -81,7 +71,6 @@ export class MyClasses implements OnInit {
 
   closeModal(): void {
     this.isModalNovaTurmaOpen.set(false)
-    this.isModalNovoAlunoOpen.set(false);
   }
 
   fetchCompanyInfo(): void {

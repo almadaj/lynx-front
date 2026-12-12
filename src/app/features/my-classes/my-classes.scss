@@ -1,161 +1,129 @@
-.main-content {
-    flex: 1;
-    flex-direction: column;
-    min-width: 100%;
-    padding-top: 15px;
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+    width: 100%;
 }
 
-.header {
-    display: flex;
-    justify-content: space-between;
+.classes-page {
+    padding: 32px;
+    color: $text-primary;
 }
 
-.main-container {
-    min-height: 100vh;
-    background-color: #f5f7fa;
-    padding: 24px;
-}
-
-.main-content {
+.classes-content {
     max-width: 1100px;
     margin: 0 auto;
 }
 
-.header {
+.page-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 24px;
     margin-bottom: 24px;
 }
 
-.main-title {
-    font-size: 28px;
-    font-weight: 600;
+.page-heading {
+    @include page-heading;
 }
 
-.add-button {
-    padding: 10px 16px;
-    border-radius: 10px;
-    border: 2px solid #07d2d2;
-    background: #07d2d2;
-    color: #fff;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-
-.add-button.student {
-    padding: 10px 16px;
-    border-radius: 10px;
-    border: 2px solid #07d2d2;
-    background: none;
-    color: #07d2d2;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    margin-right: 10px;
-}
-
-.add-button:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 12px rgba(7, 210, 210, 0.35);
+.primary-button {
+    @include pill-button;
 }
 
 .turmas-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
 }
 
 .turma-card {
-    background: #fff;
-    border-radius: 14px;
-    padding: 20px;
+    @include card(20px);
+
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-    transition: transform 0.15s ease;
+    gap: 20px;
+    transition: border-color $transition, box-shadow $transition;
+
+    &:hover {
+        border-color: $border-strong;
+        box-shadow: $shadow-hover;
+    }
+
+    &.inactive {
+        opacity: 0.7;
+    }
 }
 
-.turma-card:hover {
-    transform: translateY(-2px);
-}
-
-.turma-card.inactive {
-    opacity: 0.7;
-}
-
-/* Info */
 .turma-title {
-    font-size: 18px;
-    margin-bottom: 4px;
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 700;
 }
 
 .turma-code {
+    color: $text-tertiary;
     font-size: 13px;
-    color: #777;
 }
 
 .menu-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-    line-height: 18px;
-
-    color: #07d2d2;
+    width: 16px;
+    height: 16px;
+    color: $icon-color;
+    font-size: 16px;
+    line-height: 16px;
 }
 
 .turma-meta {
-    margin-top: 10px;
     display: flex;
-    gap: 16px;
-    font-size: 14px;
-    color: #444;
-    align-items: center;
-
-}
-
-.turma-meta span {
-    display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    background: #f6f8fb;
-    padding: 6px 12px;
-    border-radius: 10px;
-    line-height: 1;
+    margin-top: 10px;
+    color: $text-secondary;
+    font-size: 13px;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: $radius-pill;
+        background: $surface-soft;
+        line-height: 1;
+    }
 }
 
 .turma-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
 }
 
 .status {
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 500;
-}
+    @include badge(green);
 
-.status.active {
-    background: #e0f7f7;
-    color: #0aa;
-}
-
-.status.inactive {
-    background: #f0f0f0;
-    color: #666;
+    &.inactive {
+        background: $surface-soft;
+        color: $text-secondary;
+    }
 }
 
 .action-btn {
-    background: transparent;
+    padding: 8px 14px;
     border: none;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $navy;
+    font-weight: 600;
     cursor: pointer;
-    font-weight: 500;
-    color: #07d2d2;
+    transition: background $transition;
+
+    &:hover {
+        background: $surface-soft;
+    }
 }
 
 .empty-state {
@@ -163,43 +131,42 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    padding: 64px 24px;
-    background: #fff;
-    border: 1px dashed #dce2ec;
-    border-radius: 12px;
     min-height: 260px;
+    padding: 32px;
+    border: 1px dashed $border-strong;
+    border-radius: $radius-lg;
+    background: $surface;
+    text-align: center;
 
     .empty-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background: #eef3ff;
-        margin-bottom: 20px;
+        @include icon-blob(64px, 32px, 50%);
 
-        mat-icon {
-            font-size: 32px;
-            width: 32px;
-            height: 32px;
-            color: #315fce;
-        }
+        margin-bottom: 16px;
     }
 
     h2 {
-        font-size: 18px;
-        font-weight: 600;
-        color: #263449;
         margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 700;
     }
 
     p {
         max-width: 360px;
-        font-size: 14px;
-        line-height: 1.6;
-        color: #7b8798;
         margin: 0;
+        color: $text-secondary;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+}
+
+@media (max-width: 700px) {
+    .classes-page {
+        padding: 20px 0;
+    }
+
+    .page-header,
+    .turma-card {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }

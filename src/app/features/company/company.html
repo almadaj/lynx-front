@@ -4,11 +4,12 @@
     } @else {
     <div class="main-content">
         <div class="header">
-            <div style="display: flex; flex-direction: row;">
+            <div class="title-row">
                 <h1 class="main-title">Minha Instituição</h1>
                 @if (isPrincipal()) {
-                <button class="button">
-                    <mat-icon class="menu-icon">edit_document</mat-icon>
+                <button class="edit-button" type="button" aria-label="Editar dados da instituição">
+                    <mat-icon>edit</mat-icon>
+                    Editar
                 </button>
                 }
             </div>
@@ -90,11 +91,6 @@
                     <h2 class="section-title">Corpo Docente</h2>
                     <button class="see-all-button" (click)="seeAllMembers(company()?.id!)">Ver tudo</button>
                 </div>
-                @if (authService.hasPermission(Role.PRINCIPAL)) {
-                <button class="add-button" (click)="openTeacherModal()">
-                    <mat-icon class="menu-icon">add</mat-icon>
-                </button>
-                }
             </div>
             <div class="teachers-list">
                 <div class="teachers-column">
@@ -118,8 +114,6 @@
         </div>
 
         <app-social-network-modal [isOpen]="isModalOpen()" (close)="closeModal()" />
-        <app-teacher-modal [isOpen]="isTeacherModalOpen()" (close)="closeModal()"
-            [autorizedCompanies]="userCompanies()" />
         <div class="info-card">
             <div class="header" style="justify-content: space-between;">
                 <h2 class="section-title">Redes Sociais</h2>

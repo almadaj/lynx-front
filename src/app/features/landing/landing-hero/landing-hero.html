@@ -1,0 +1,58 @@
+<section class="hero" [style.--slide-duration]="slideDurationMs + 'ms'">
+    <div class="backdrops" aria-hidden="true">
+        @for (slide of slides; track slide.id; let index = $index) {
+        <div class="backdrop" [class.is-active]="index === activeIndex()" [style.background-image]="slide.background">
+        </div>
+        }
+    </div>
+
+    <div class="content">
+        <span class="eyebrow">Exames de proficiência em idiomas</span>
+
+        <h1>Sua próxima vida fala <em>outra língua.</em></h1>
+
+        <p>
+            Prepare-se para os exames que abrem portas para estudar, trabalhar e viver
+            no exterior, com uma plataforma feita para levar você mais longe.
+        </p>
+
+        <div class="ctas">
+            <a routerLink="/register" class="primary">
+                Começar agora
+                <mat-icon>arrow_forward</mat-icon>
+            </a>
+            <a href="#plataforma" class="secondary">Conhecer a plataforma</a>
+        </div>
+    </div>
+
+    <div class="slider">
+        <div class="status">
+            <p class="caption" aria-live="polite">
+                <span class="counter">0{{ activeIndex() + 1 }}</span>
+                {{ activeSlide().title }}
+            </p>
+
+            <div class="progress" [class.is-static]="!autoplay()">
+                @for (slide of slides; track slide.id; let index = $index) {
+                <button type="button" class="segment" [class.is-active]="index === activeIndex()"
+                    [class.is-done]="index < activeIndex()" [attr.aria-label]="'Mostrar ' + slide.title"
+                    [attr.aria-current]="index === activeIndex()" (click)="selectSlide(slide.id)">
+                    <span></span>
+                </button>
+                }
+            </div>
+        </div>
+
+        <ul class="cards">
+            @for (slide of upcomingSlides(); track slide.id) {
+            <li animate.enter="card-enter">
+                <button type="button" class="card" [style.background-image]="slide.background"
+                    (click)="selectSlide(slide.id)">
+                    <strong>{{ slide.title }}</strong>
+                    <span>{{ slide.description }}</span>
+                </button>
+            </li>
+            }
+        </ul>
+    </div>
+</section>

@@ -1,0 +1,10 @@
+@use 'landing-tokens' as *;
+
+.landing {
+    position: relative;
+    min-height: 100%;
+    background: $cream;
+    color: $ink;
+    // O body herda line-height fixo (20px) do Material; aqui fica proporcional à fonte
+    line-height: 1.5;
+}

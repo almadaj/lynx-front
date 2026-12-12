@@ -15,7 +15,7 @@ export const authGuard: CanActivateFn = () => {
     return authService.me().pipe(
         map(() => true),
         catchError(() => {
-            return of(router.createUrlTree(['/']));
+            return of(router.createUrlTree(['/login']));
         })
     );
 };

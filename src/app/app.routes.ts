@@ -8,6 +8,14 @@ import { noCompanyGuard } from './core/guard/no-company.guard';
 export const routes: Routes = [
     {
         path: '',
+        pathMatch: 'full',
+        canActivate: [publicGuard],
+        loadComponent: () =>
+            import('./features/landing/landing-page')
+                .then(m => m.LandingPage)
+    },
+    {
+        path: 'login',
         canActivate: [publicGuard],
         loadComponent: () =>
             import('./features/home/login-page/login-page')
@@ -78,6 +86,12 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import('./features/view-class/view-class')
                         .then(m => m.ViewClass)
+            },
+            {
+                path: 'profile',
+                loadComponent: () =>
+                    import('./features/profile/profile')
+                        .then(m => m.Profile)
             },
             {
                 path: 'notifications',

@@ -23,7 +23,7 @@ export class NotificationStreamService {
 
     private apiUrl = `${environment.apiUrl}/api/notifications/stream`;
     start(): void {
-        if (this.eventSource) {
+        if (this.eventSource || environment.mockApi) {
             return
         }
 

@@ -1,5 +1,6 @@
 import {
     Component,
+    computed,
     inject,
     OnInit,
     signal,
@@ -42,6 +43,17 @@ export class EditMember implements OnInit {
     isRoleModalOpen = signal<boolean>(false);
     readonly loading = signal<boolean>(false);
     readonly user = signal<UserResponseDTO | null>(null);
+    readonly membership = computed(() => this.user()?.companies?.[0] ?? null);
+    readonly isActive = computed(() => this.membership()?.active ?? false);
+    readonly initials = computed(() =>
+        (this.user()?.name ?? '')
+            .split(' ')
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(part => part[0])
+            .join('')
+            .toUpperCase()
+    );
     readonly DateFormatter = DateFormatter;
     selectedRole: Role = Role.TEACHER; //TODO: retornar a role correta do usuário
 

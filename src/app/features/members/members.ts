@@ -31,7 +31,6 @@ export class Members implements OnInit {
     readonly selectedTab = signal<'teachers' | 'students'>('teachers');
     readonly loading = signal(false);
     readonly search = signal('');
-    readonly isAddModalOpen = signal(false);
     readonly teachers = signal<UserResponseDTO[]>([]);
     readonly students = signal<UserResponseDTO[]>([]);
     readonly error = signal('')
@@ -102,14 +101,6 @@ export class Members implements OnInit {
 
     onSearch(value: string): void {
         this.search.set(value);
-    }
-
-    openAddMemberModal(): void {
-        this.isAddModalOpen.set(true);
-    }
-
-    closeAddMemberModal(): void {
-        this.isAddModalOpen.set(false);
     }
 
     editMember(member: UserResponseDTO): void {

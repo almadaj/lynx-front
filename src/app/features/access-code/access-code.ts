@@ -2,17 +2,15 @@ import { Component, inject, signal } from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard'
 import { MatButtonModule } from '@angular/material/button'
-import { MatChipsModule } from '@angular/material/chips'
-import { MatDividerModule } from '@angular/material/divider'
 import { MatIcon, MatIconModule } from '@angular/material/icon'
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'
 import { AccessCodeResponseDTO } from '../../models/accessCode.model'
 import { AccessCodeRole } from '../../shared/enum/access-code-role.enum'
 import { AccessCodeService } from '../../services/api-services/access-code.service'
 import { MatTooltipModule } from '@angular/material/tooltip'
 import { MatDialog } from '@angular/material/dialog'
 import { CreateAccessCodeDialog } from './create-access-code-dialog/create-access-code-dialog'
+import { ToastService } from '../../shared/toaster/toast.service'
 
 @Component({
     selector: 'app-access-code',
@@ -21,13 +19,10 @@ import { CreateAccessCodeDialog } from './create-access-code-dialog/create-acces
         DatePipe,
         ClipboardModule,
         MatButtonModule,
-        MatChipsModule,
-        MatDividerModule,
         MatIconModule,
         MatIcon,
         MatTooltipModule,
-        MatProgressSpinnerModule,
-        MatSnackBarModule
+        MatProgressSpinnerModule
     ],
     templateUrl: './access-code.html',
     styleUrl: './access-code.scss'
@@ -36,7 +31,7 @@ export class AccessCodeComponent {
     private readonly dialog = inject(MatDialog)
     private readonly accessCodeService = inject(AccessCodeService)
     private readonly clipboard = inject(Clipboard)
-    private readonly snackBar = inject(MatSnackBar)
+    private readonly toastService = inject(ToastService)
 
     readonly codes = signal<AccessCodeResponseDTO[]>([])
     readonly loading = signal(false)
@@ -69,11 +64,7 @@ export class AccessCodeComponent {
         const copied = this.clipboard.copy(code)
 
         if (copied) {
-            this.snackBar.open(
-                'Código copiado!',
-                'Fechar',
-                { duration: 2500 }
-            )
+            this.toastService.success('Código copiado!', 2500)
         }
     }
 
@@ -90,20 +81,12 @@ export class AccessCodeComponent {
 
                 this.revokingId.set(null)
 
-                this.snackBar.open(
-                    'Código revogado com sucesso!',
-                    'Fechar',
-                    { duration: 3000 }
-                )
+                this.toastService.success('Código revogado com sucesso!', 3000)
             },
             error: () => {
                 this.revokingId.set(null)
 
-                this.snackBar.open(
-                    'Não foi possível revogar o código.',
-                    'Fechar',
-                    { duration: 3000 }
-                )
+                this.toastService.error('Não foi possível revogar o código.', 3000)
             }
         })
     }

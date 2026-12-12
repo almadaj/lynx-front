@@ -1,20 +1,19 @@
-<div class="main-container">
-    <div class="main-content">
-        <div class="header">
-            <h1 class="main-title">Minhas Turmas</h1>
-            @if (this.isPrincipal()) {
-            <div style="gap: 10px;">
-                <button class="add-button student" style="margin-left: 10px;" (click)="openStudentModal()">
-                    + Novo Aluno
-                </button>
-                <button class="add-button" (click)="openClassModal()">
-                    + Nova Turma
-                </button>
+<div class="classes-page">
+    <div class="classes-content">
+        <header class="page-header">
+            <div class="page-heading">
+                <span>Acadêmico</span>
+                <h1>Minhas turmas</h1>
+                <p>Acompanhe as turmas da sua instituição.</p>
             </div>
+
+            @if (isPrincipal()) {
+            <button class="primary-button" type="button" (click)="openClassModal()">
+                <mat-icon>add</mat-icon>
+                Nova turma
+            </button>
             }
-        </div>
-        <app-student-modal [isOpen]="isModalNovoAlunoOpen()" (close)="closeModal()"
-            [autorizedCompanies]="userCompanies()" />
+        </header>
         <app-new-class-modal [isOpen]="isModalNovaTurmaOpen()" (close)="closeModal()"
             [autorizedCompanies]="userCompanies()" />
         <div class="turmas-list">
@@ -51,7 +50,7 @@
                         Ativa
                     </span>
 
-                    <button class="action-btn" (click)="viewClass(course.id)">Ver</button>
+                    <button class="action-btn" type="button" (click)="viewClass(course.id)">Ver</button>
                     <button class="action-btn">Editar</button>
                 </div>}
 

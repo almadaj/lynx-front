@@ -1,3 +1,5 @@
+@use 'tokens' as *;
+
 .main-content {
     flex: 1;
     flex-direction: column;
@@ -49,19 +51,42 @@
     }
 }
 
-.button {
-    margin-left: 10px;
-    color: #1d1d1d;
+.title-row {
     display: flex;
-    flex-direction: row;
-    justify-content: center;
-    background: transparent;
-    border: none;
-    cursor: pointer;
+    align-items: center;
+    gap: 14px;
+}
 
-    :hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 12px rgba(7, 210, 210, 0.35);
+.edit-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px 0 10px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $navy;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background $transition, border-color $transition, box-shadow $transition;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+
+    &:hover {
+        border-color: $navy;
+        background: $surface-soft;
+        box-shadow: $shadow-hover;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
     }
 }
 
