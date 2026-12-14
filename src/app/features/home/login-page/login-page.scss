@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 :host {
     display: block;
     min-height: 100%;
@@ -43,8 +45,9 @@
         height: 34px;
         border-radius: 10px;
         background: #315fce;
+        @include brand-letter;
         color: white;
-        font-size: 20px;
+        font-size: 24px;
     }
 
     h1 {

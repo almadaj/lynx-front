@@ -28,6 +28,31 @@ export const routes: Routes = [
             import('./features/register/register')
                 .then(m => m.Register)
     },
+    // Documentos legais ficam sem guard: precisam ser acessíveis com ou sem login
+    {
+        path: 'privacy-policy',
+        title: 'Política de Privacidade | ploomi',
+        data: { document: 'privacy' },
+        loadComponent: () =>
+            import('./features/legal/legal-page')
+                .then(m => m.LegalPage)
+    },
+    {
+        path: 'terms-of-use',
+        title: 'Termos de Uso | ploomi',
+        data: { document: 'terms' },
+        loadComponent: () =>
+            import('./features/legal/legal-page')
+                .then(m => m.LegalPage)
+    },
+    {
+        path: 'cookie-policy',
+        title: 'Política de Cookies | ploomi',
+        data: { document: 'cookies' },
+        loadComponent: () =>
+            import('./features/legal/legal-page')
+                .then(m => m.LegalPage)
+    },
     {
         path: '',
         canActivate: [authGuard, roleGuard],

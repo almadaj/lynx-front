@@ -1,4 +1,5 @@
 @use '../landing-tokens' as *;
+@use 'mixins' as *;
 
 .navbar {
     position: absolute;
@@ -29,7 +30,11 @@
     height: 34px;
     border-radius: 10px;
     background: $wine;
-    font-size: 16px;
+    @include brand-letter;
+    // Ajuste fino: aqui o "p" ficava levemente baixo em relação ao do login
+    padding-bottom: 0.45em;
+    color: $on-dark;
+    font-size: 24px;
 }
 
 .links {

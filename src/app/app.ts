@@ -1,12 +1,11 @@
-import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ToastComponent } from './shared/toaster/toast';
-import { isPlatformBrowser } from '@angular/common';
-import { AuthService } from './services/api-services/auth.service';
+import { CookieBanner } from './shared/cookie-banner/cookie-banner'
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, ToastComponent],
+  imports: [RouterOutlet, ToastComponent, CookieBanner],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
