@@ -1,0 +1,21 @@
+@if (isVisible()) {
+<section class="cookie-banner" role="region" aria-labelledby="cookie-banner-title">
+    <div class="text">
+        <strong id="cookie-banner-title">Sua privacidade importa</strong>
+        <p>
+            Usamos cookies essenciais para manter sua sessão segura e, com sua permissão, cookies
+            opcionais para entender como a plataforma é usada. Saiba mais na
+            <a routerLink="/cookie-policy">Política de Cookies</a>.
+        </p>
+    </div>
+
+    <div class="actions">
+        <button type="button" class="secondary" (click)="saveChoice('essential')">
+            Apenas essenciais
+        </button>
+        <button type="button" class="primary" (click)="saveChoice('all')">
+            Aceitar todos
+        </button>
+    </div>
+</section>
+}

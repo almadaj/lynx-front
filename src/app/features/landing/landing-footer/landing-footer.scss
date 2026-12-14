@@ -1,4 +1,5 @@
 @use '../landing-tokens' as *;
+@use 'mixins' as *;
 
 .footer {
     padding: clamp(64px, 9vw, 112px) $page-gutter 32px;
@@ -37,8 +38,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 24px;
+    gap: 32px;
     padding: 40px 0;
 }
 
@@ -58,22 +60,37 @@
     }
 }
 
-.brand-icon {
+// Seletor composto para vencer o `.brand span`, que reduzia a letra para 13px
+.brand .brand-icon {
     display: grid;
     place-items: center;
     width: 38px;
     height: 38px;
     border-radius: 10px;
     background: $wine;
-    font-weight: 700;
+    @include brand-letter;
+    color: $on-dark;
+    font-size: 26px;
 }
 
-.links {
+.column {
     display: flex;
-    flex-wrap: wrap;
-    gap: 28px;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 160px;
+
+    h3 {
+        margin: 0 0 4px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+    }
 
     a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         color: $on-dark-muted;
         font-size: 14px;
         text-decoration: none;
@@ -81,6 +98,19 @@
         &:hover {
             color: $on-dark;
         }
+    }
+}
+
+.instagram-icon {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+
+    circle:last-child {
+        fill: currentColor;
+        stroke: none;
     }
 }
 

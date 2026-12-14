@@ -1,0 +1,154 @@
+@use '../landing/landing-tokens' as *;
+@use 'mixins' as *;
+
+.legal-page {
+    min-height: 100%;
+    background: $cream;
+    color: $ink;
+    line-height: 1.6;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px $page-gutter;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: $wine;
+    @include brand-letter;
+    color: $on-dark;
+    font-size: 24px;
+}
+
+.back {
+    color: $ink-muted;
+    font-size: 14px;
+    text-decoration: none;
+
+    &:hover {
+        color: $wine;
+    }
+}
+
+.content {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px $page-gutter clamp(64px, 8vw, 96px);
+}
+
+.eyebrow {
+    @include eyebrow-line;
+}
+
+h1 {
+    margin: 12px 0 8px;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.updated {
+    margin: 0;
+    color: $ink-muted;
+    font-size: 14px;
+}
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 32px 0;
+
+    a {
+        padding: 8px 16px;
+        border: 1px solid $line;
+        border-radius: $radius-pill;
+        color: $ink-muted;
+        font-size: 14px;
+        text-decoration: none;
+        transition: background $transition, color $transition;
+
+        &:hover,
+        &.active {
+            border-color: $wine;
+            background: $wine;
+            color: $on-dark;
+        }
+    }
+}
+
+.document {
+    padding: clamp(24px, 5vw, 48px);
+    border: 1px solid $line;
+    border-radius: $radius;
+    background: #fff;
+
+    h2 {
+        margin: 32px 0 8px;
+        font-size: 20px;
+        font-weight: 600;
+
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+
+    p,
+    li {
+        color: $ink-muted;
+        font-size: 15px;
+    }
+
+    strong {
+        color: $ink;
+    }
+
+    a {
+        color: $wine;
+    }
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+
+    th,
+    td {
+        padding: 10px 12px;
+        border-bottom: 1px solid $line;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    th {
+        background: $cream;
+    }
+
+    td {
+        color: $ink-muted;
+    }
+}

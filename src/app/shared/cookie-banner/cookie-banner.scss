@@ -1,0 +1,71 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.cookie-banner {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 24px;
+    border-radius: $radius-lg;
+    background: $navy;
+    color: $surface;
+    box-shadow: $shadow-hover;
+}
+
+.text {
+    flex: 1 1 360px;
+
+    strong {
+        font-size: 15px;
+    }
+
+    p {
+        margin: 4px 0 0;
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    a {
+        color: $surface;
+    }
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+// Os dois botões têm o mesmo peso visual: recusar deve ser tão fácil quanto aceitar
+.primary,
+.secondary {
+    @include pill-button;
+    min-height: 40px;
+}
+
+.primary {
+    background: $primary;
+
+    &:hover:not(:disabled) {
+        background: $primary-hover;
+    }
+}
+
+.secondary {
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: transparent;
+
+    &:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.12);
+    }
+}

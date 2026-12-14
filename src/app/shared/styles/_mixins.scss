@@ -124,3 +124,15 @@
     font-weight: 800;
     letter-spacing: 0.4px;
 }
+
+// Letra "p" do logo em Instrument Serif itálica, centralizada opticamente.
+// O "p" tem descendente e inclinação, então o centro geométrico do glifo fica
+// 0.15em abaixo e 0.055em à esquerda do centro da caixa; o padding compensa.
+@mixin brand-letter {
+    box-sizing: border-box;
+    padding: 0 0 0.3em 0.11em;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
+}

@@ -1,0 +1,276 @@
+<div class="legal-page">
+    <header class="header">
+        <a routerLink="/" class="brand" aria-label="ploomi, página inicial">
+            <span class="brand-icon">p</span>
+            <span>ploomi</span>
+        </a>
+
+        <a routerLink="/" class="back">← Voltar ao início</a>
+    </header>
+
+    <main class="content">
+        <span class="eyebrow">Transparência</span>
+        <h1>{{ currentTitle }}</h1>
+        <p class="updated">Última atualização: {{ company.legalDocumentsUpdatedAt }}</p>
+
+        <nav class="tabs" aria-label="Documentos legais">
+            @for (item of documents; track item.id) {
+            <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+                {{ item.label }}
+            </a>
+            }
+        </nav>
+
+        <article class="document">
+            @switch (document) {
+
+            @case ('privacy') {
+            <h2>1. Quem somos</h2>
+            <p>
+                O ploomi é uma plataforma de preparação para exames de proficiência e de gestão
+                institucional, operada por <strong>{{ company.legalName }}</strong>, inscrita no CNPJ
+                sob o nº {{ company.cnpj }}. Para os fins da Lei
+                Geral de Proteção de Dados (Lei nº 13.709/2018 – LGPD), somos a controladora dos
+                dados pessoais tratados na plataforma.
+            </p>
+
+            <h2>2. Dados que coletamos</h2>
+            <ul>
+                <li><strong>Dados de cadastro:</strong> nome completo, e-mail, data de nascimento e senha (armazenada de
+                    forma criptografada).</li>
+                <li><strong>Dados de perfil:</strong> foto de perfil e demais informações que você optar por incluir.
+                </li>
+                <li><strong>Dados institucionais:</strong> instituição, turmas, papel (aluno, professor, coordenador ou
+                    diretor) e códigos de acesso utilizados.</li>
+                <li><strong>Dados de uso educacional:</strong> questões criadas, respostas, avaliações, materiais e
+                    desempenho.</li>
+                <li><strong>Dados técnicos:</strong> endereço IP, tipo de navegador, data e hora de acesso e cookies
+                    essenciais de sessão.</li>
+            </ul>
+
+            <h2>3. Para que usamos seus dados</h2>
+            <ul>
+                <li>Criar e manter sua conta e autenticar seu acesso (execução de contrato).</li>
+                <li>Vincular você a instituições e turmas e permitir a gestão pelos responsáveis (execução de contrato).
+                </li>
+                <li>Oferecer recursos pedagógicos, como questões, avaliações e acompanhamento de desempenho (execução de
+                    contrato).</li>
+                <li>Enviar notificações relacionadas ao uso da plataforma (execução de contrato).</li>
+                <li>Garantir a segurança, prevenir fraudes e cumprir obrigações legais (legítimo interesse e obrigação
+                    legal).</li>
+                <li>Melhorar a plataforma por meio de estatísticas de uso, somente quando houver o seu consentimento.
+                </li>
+            </ul>
+
+            <h2>4. Crianças e adolescentes</h2>
+            <p>
+                O tratamento de dados de crianças e adolescentes é realizado no seu melhor interesse,
+                conforme o art. 14 da LGPD. O cadastro de menores de 18 anos deve contar com a
+                ciência e autorização de pelo menos um dos pais ou responsável legal, ou ser
+                realizado no contexto de uma instituição de ensino responsável pelo estudante.
+            </p>
+
+            <h2>5. Compartilhamento de dados</h2>
+            <p>Não vendemos seus dados pessoais. Podemos compartilhá-los apenas com:</p>
+            <ul>
+                <li>A instituição de ensino à qual você está vinculado, na medida necessária para a gestão de turmas e
+                    membros.</li>
+                <li>Fornecedores que nos ajudam a operar a plataforma, como hospedagem, envio de e-mails e serviços de
+                    inteligência artificial usados na classificação de questões.</li>
+                <li>Autoridades públicas, quando exigido por lei ou ordem judicial.</li>
+            </ul>
+
+            <h2>6. Armazenamento, segurança e retenção</h2>
+            <p>
+                Adotamos medidas técnicas e administrativas para proteger seus dados contra acessos não
+                autorizados, perda ou alteração. Mantemos os dados enquanto sua conta estiver ativa ou
+                pelo tempo necessário para cumprir obrigações legais. Após esse período, os dados são
+                excluídos ou anonimizados.
+            </p>
+
+            <h2>7. Transferência internacional</h2>
+            <p>
+                Alguns fornecedores podem armazenar ou processar dados fora do Brasil. Nesses casos,
+                adotamos as salvaguardas previstas nos arts. 33 a 36 da LGPD.
+            </p>
+
+            <h2>8. Seus direitos</h2>
+            <p>Nos termos do art. 18 da LGPD, você pode solicitar a qualquer momento:</p>
+            <ul>
+                <li>Confirmação da existência de tratamento e acesso aos seus dados.</li>
+                <li>Correção de dados incompletos, inexatos ou desatualizados.</li>
+                <li>Anonimização, bloqueio ou eliminação de dados desnecessários ou excessivos.</li>
+                <li>Portabilidade dos dados a outro fornecedor.</li>
+                <li>Eliminação dos dados tratados com base no consentimento e revogação desse consentimento.</li>
+                <li>Informação sobre as entidades com as quais compartilhamos seus dados.</li>
+            </ul>
+            <p>
+                Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).
+            </p>
+
+            <h2>9. Encarregado de dados (DPO)</h2>
+            <p>
+                Para exercer seus direitos ou tirar dúvidas sobre esta política, entre em contato com
+                nosso encarregado, {{ company.dataProtectionOfficer }}, pelo e-mail
+                <strong>{{ company.privacyEmail }}</strong>.
+            </p>
+
+            <h2>10. Alterações</h2>
+            <p>
+                Esta política pode ser atualizada periodicamente. Mudanças relevantes serão comunicadas
+                pela plataforma ou por e-mail.
+            </p>
+            }
+
+            @case ('terms') {
+            <h2>1. Aceitação</h2>
+            <p>
+                Ao criar uma conta ou utilizar o ploomi, você declara ter lido e concordado com estes
+                Termos de Uso e com a <a routerLink="/privacy-policy">Política de Privacidade</a>.
+                Se não concordar, não utilize a plataforma.
+            </p>
+
+            <h2>2. Sobre a plataforma</h2>
+            <p>
+                O ploomi oferece recursos de preparação para exames de proficiência e de gestão de
+                instituições de ensino, incluindo turmas, questões, avaliações, materiais e controle
+                de membros. A plataforma é operada por {{ company.legalName }}, CNPJ {{ company.cnpj }}.
+            </p>
+
+            <h2>3. Cadastro e conta</h2>
+            <ul>
+                <li>Você deve fornecer informações verdadeiras e mantê-las atualizadas.</li>
+                <li>Menores de 18 anos devem utilizar a plataforma com autorização de seus pais ou responsáveis legais.
+                </li>
+                <li>Você é responsável por manter sua senha em sigilo e por todas as atividades realizadas na sua conta.
+                </li>
+                <li>Em caso de uso não autorizado, avise-nos imediatamente.</li>
+            </ul>
+
+            <h2>4. Instituições e perfis</h2>
+            <p>
+                Diretores e coordenadores que cadastram uma instituição são responsáveis pela gestão de
+                seus membros, pela distribuição de códigos de acesso e pela adequação do conteúdo
+                publicado em suas turmas.
+            </p>
+
+            <h2>5. Uso adequado</h2>
+            <p>Ao usar o ploomi, você se compromete a não:</p>
+            <ul>
+                <li>Publicar conteúdo ilegal, ofensivo, discriminatório ou que viole direitos de terceiros.</li>
+                <li>Compartilhar materiais protegidos por direitos autorais sem autorização.</li>
+                <li>Tentar acessar contas, dados ou áreas da plataforma sem permissão.</li>
+                <li>Interferir no funcionamento da plataforma ou utilizá-la para fins diferentes dos educacionais.</li>
+            </ul>
+
+            <h2>6. Conteúdo e propriedade intelectual</h2>
+            <p>
+                A marca, o design e o software do ploomi pertencem a {{ company.legalName }}. O conteúdo
+                que você cria continua sendo seu, mas você nos concede uma licença não exclusiva para
+                armazená-lo e exibi-lo na plataforma, apenas para viabilizar o serviço.
+            </p>
+
+            <h2>7. Recursos de inteligência artificial</h2>
+            <p>
+                Alguns recursos, como a classificação automática de questões, utilizam inteligência
+                artificial. Os resultados são sugestões e podem conter imprecisões, devendo ser revisados
+                pelo usuário.
+            </p>
+
+            <h2>8. Disponibilidade e responsabilidade</h2>
+            <p>
+                Buscamos manter a plataforma disponível e segura, mas não garantimos funcionamento
+                ininterrupto. O ploomi é uma ferramenta de apoio ao estudo e não garante aprovação ou
+                resultados específicos em exames de proficiência.
+            </p>
+
+            <h2>9. Suspensão e encerramento</h2>
+            <p>
+                Podemos suspender ou encerrar contas que violem estes termos. Você pode solicitar o
+                encerramento da sua conta a qualquer momento pelo e-mail {{ company.contactEmail }}.
+            </p>
+
+            <h2>10. Alterações</h2>
+            <p>
+                Estes termos podem ser atualizados. Mudanças relevantes serão comunicadas com
+                antecedência, e o uso continuado da plataforma após a atualização indica concordância.
+            </p>
+
+            <h2>11. Lei aplicável e foro</h2>
+            <p>
+                Estes termos são regidos pelas leis brasileiras. Fica eleito o foro da comarca de
+                {{ company.jurisdiction }}, ressalvado o direito do consumidor de ajuizar ações no foro
+                de seu domicílio.
+            </p>
+
+            <h2>12. Contato</h2>
+            <p>Dúvidas sobre estes termos podem ser enviadas para {{ company.contactEmail }}.</p>
+            }
+
+            @case ('cookies') {
+            <h2>1. O que são cookies</h2>
+            <p>
+                Cookies são pequenos arquivos armazenados no seu navegador que permitem reconhecer seu
+                dispositivo e lembrar informações entre acessos. Tecnologias semelhantes, como o
+                armazenamento local do navegador, também são abordadas nesta política.
+            </p>
+
+            <h2>2. Cookies que utilizamos</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Finalidade</th>
+                            <th scope="col">Duração</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Essencial</strong> – sessão de autenticação</td>
+                            <td>Mantém você conectado com segurança enquanto usa a plataforma.</td>
+                            <td>Até o fim da sessão ou logout</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Essencial</strong> – preferência de cookies</td>
+                            <td>Guarda a escolha feita no aviso de cookies para não exibi-lo novamente.</td>
+                            <td>Até ser apagada no navegador</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Terceiros</strong> – Google Fonts</td>
+                            <td>Carrega as fontes e ícones da interface. O Google pode registrar dados técnicos, como o
+                                endereço IP.</td>
+                            <td>Definida pelo Google</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>3. Cookies opcionais</h2>
+            <p>
+                Atualmente não utilizamos cookies de publicidade. Caso passemos a utilizar cookies de
+                análise ou desempenho, eles só serão ativados com o seu consentimento, que pode ser
+                revogado a qualquer momento.
+            </p>
+
+            <h2>4. Como gerenciar</h2>
+            <p>
+                Você pode escolher entre aceitar todos os cookies ou apenas os essenciais no aviso
+                exibido no seu primeiro acesso. Também é possível bloquear ou apagar cookies nas
+                configurações do seu navegador, mas os cookies essenciais são necessários para o login
+                funcionar.
+            </p>
+
+            <h2>5. Contato</h2>
+            <p>
+                Dúvidas sobre esta política podem ser enviadas para {{ company.privacyEmail }}. Saiba
+                mais sobre como tratamos seus dados na
+                <a routerLink="/privacy-policy">Política de Privacidade</a>.
+            </p>
+            }
+            }
+        </article>
+    </main>
+
+    <app-landing-footer />
+</div>
