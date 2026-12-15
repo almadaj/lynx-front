@@ -4,7 +4,6 @@ import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { SocialNetworkRequestDTO } from "../../models/socialNetwork";
 import { CompanySocialNetworkResponseDTO } from "../../models/company.model";
-import { dot } from "node:test/reporters";
 
 @Injectable({
     providedIn: 'root'

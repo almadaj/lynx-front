@@ -235,6 +235,43 @@
 }
 
 
+.social-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.social-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $text-tertiary;
+    cursor: pointer;
+    transition: background $transition, color $transition;
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+    }
+
+    &:hover {
+        background: $surface-hover;
+        color: $primary;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+}
+
 .social-container {
     display: flex;
     flex-wrap: wrap;

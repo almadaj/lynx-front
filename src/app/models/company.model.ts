@@ -37,6 +37,16 @@ export interface CreateCompanyDTO {
     }[];
 }
 
+export interface UpdateCompanyDTO {
+    publicName: string
+    companyName: string
+    email: string
+    phone: string
+    cnpj: string
+    address: string
+    hasOnlineClass: boolean
+}
+
 export interface UserCompanyResponse {
     companyId: string;
     companyName: string;
