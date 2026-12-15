@@ -69,6 +69,24 @@ export class AuthService {
         return RoleHelper.hasPermission(role, requiredRole);
     }
 
+    roleInCompany(companyId: string | null): Role | null {
+        if (!companyId) {
+            return null
+        }
+
+        return this.companies().find(company => company.companyId === companyId)?.role ?? null
+    }
+
+    hasPermissionInCompany(companyId: string | null, requiredRole: Role): boolean {
+        const role = this.roleInCompany(companyId)
+
+        if (!role) {
+            return false
+        }
+
+        return RoleHelper.hasPermission(role, requiredRole)
+    }
+
     login(login: LoginRequestDTO): Observable<AuthUser> {
         return this.http
             .post<void>(

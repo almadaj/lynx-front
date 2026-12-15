@@ -19,7 +19,7 @@ export class UserService {
     }
 
     findByEmail(email: string): Observable<UserResponseDTO> {
-        return this.http.get<UserResponseDTO>(`${this.apiUrl}/user/email=${email}`);
+        return this.http.get<UserResponseDTO>(`${this.apiUrl}/user/email=${encodeURIComponent(email)}`);
     }
 
     findMyInfo(): Observable<UserResponseDTO> {

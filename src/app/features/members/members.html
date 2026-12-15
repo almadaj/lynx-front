@@ -71,7 +71,7 @@
                         <td>
                             <div class="actions">
                                 <button type="button" class="action-button">Ver</button>
-                                @if (authService.hasPermission(Role.HEADTEACHER)) {
+                                @if (authService.hasPermissionInCompany(companyId(), Role.HEADTEACHER)) {
                                 @if (selectedTab() === 'teachers') {
                                 <button type="button" class="action-button" (click)="editMember(item)">Editar</button>
                                 } @else {

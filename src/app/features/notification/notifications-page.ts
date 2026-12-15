@@ -56,13 +56,11 @@ export class NotificationsPage implements OnInit {
             .find(item => item.id === id)
 
         if (!notification || notification.readAt !== null) {
-            console.log('Notificação não encontrada ou já lida')
             return
         }
 
         this.notificationService.markNotificationAsRead(id).subscribe({
             next: () => {
-                console.log('Backend confirmou a leitura')
                 this.notificationService.markAsRead(id)
             },
             error: error => {

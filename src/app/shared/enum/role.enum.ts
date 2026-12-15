@@ -27,6 +27,10 @@ export class RoleHelper {
         return this.levels[current] >= this.levels[required];
     }
 
+    static isBelow(role: Role, reference: Role): boolean {
+        return this.levels[role] < this.levels[reference];
+    }
+
     static translate(role: Role): string {
         return ROLE_LABELS[role];
     }
