@@ -177,6 +177,35 @@
     @include icon-blob(40px, 22px, $radius-md);
 }
 
+.heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.edit-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $navy;
+    cursor: pointer;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+
+    &:hover {
+        border-color: $navy;
+        background: $surface-soft;
+    }
+}
+
 .info-list {
     display: flex;
     flex-direction: column;

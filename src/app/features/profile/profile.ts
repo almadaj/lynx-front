@@ -8,12 +8,13 @@ import { AuthService } from '../../services/api-services/auth.service'
 import { ToastService } from '../../shared/toaster/toast.service'
 import { RoleHelper } from '../../shared/enum/role.enum'
 import { CommonModal } from '../../shared/common-modal/common-modal'
+import { ProfileEditModal } from './profile-edit-modal/profile-edit-modal'
 
 const MAX_PHOTO_SIZE_IN_BYTES = 5 * 1024 * 1024
 
 @Component({
   selector: 'app-profile',
-  imports: [MatIcon, DatePipe, CommonModal],
+  imports: [MatIcon, DatePipe, CommonModal, ProfileEditModal],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
@@ -30,6 +31,7 @@ export class Profile implements OnInit {
   readonly uploadingPhoto = signal<boolean>(false)
   readonly removingPhoto = signal<boolean>(false)
   readonly removePhotoModalOpen = signal<boolean>(false)
+  readonly editModalOpen = signal<boolean>(false)
   readonly photoBusy = computed(() => this.uploadingPhoto() || this.removingPhoto())
 
   readonly initials = computed(() => {
@@ -102,6 +104,14 @@ export class Profile implements OnInit {
         this.toastService.error('Não foi possível atualizar a foto de perfil.')
       }
     })
+  }
+
+  openEditModal(): void {
+    this.editModalOpen.set(true)
+  }
+
+  closeEditModal(): void {
+    this.editModalOpen.set(false)
   }
 
   openRemovePhotoModal(): void {
