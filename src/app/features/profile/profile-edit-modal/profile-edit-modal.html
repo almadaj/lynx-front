@@ -1,4 +1,4 @@
-<app-common-modal [isOpen]="isOpen" [title]="'Editar dados pessoais'" [confirmButtonText]="'Salvar'"
+<app-common-modal [isOpen]="isOpen" [title]="'Editar dados pessoais'" [confirmButtonText]="isSubmitting() ? 'Salvando...' : 'Salvar'"
     (close)="closeModal()" (cancel)="closeModal()" (confirm)="save()">
 
     <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">

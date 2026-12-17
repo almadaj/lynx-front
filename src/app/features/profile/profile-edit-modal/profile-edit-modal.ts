@@ -1,8 +1,10 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core'
+import { Component, EventEmitter, inject, Input, OnChanges, Output, signal, SimpleChanges } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms'
 import { CommonModal } from '../../../shared/common-modal/common-modal'
-import { UserResponseDTO } from '../../../models/user.model'
+import { UserResponseDTO, UserUpdateRequestDTO } from '../../../models/user.model'
+import { UserService } from '../../../services/api-services/user.service'
+import { ToastService } from '../../../shared/toaster/toast.service'
 
 type ProfileFormControlName = 'name' | 'email' | 'birth' | 'currentPassword'
 
@@ -30,9 +32,15 @@ const ERROR_MESSAGES: Record<ProfileFormControlName, Record<string, string>> = {
   styleUrl: './profile-edit-modal.scss',
 })
 export class ProfileEditModal implements OnChanges {
+  private readonly userService = inject(UserService)
+  private readonly toastService = inject(ToastService)
+
   @Input() isOpen = false
   @Input() user: UserResponseDTO | null = null
   @Output() close = new EventEmitter<void>()
+  @Output() saved = new EventEmitter<UserResponseDTO>()
+
+  readonly isSubmitting = signal<boolean>(false)
 
   readonly maxBirthDate = new Date().toISOString().split('T')[0]
 
@@ -68,8 +76,9 @@ export class ProfileEditModal implements OnChanges {
   }
 
   emailChanged(): boolean {
-    const currentEmail = this.user?.email?.trim().toLowerCase() ?? ''
-    const newEmail = this.form.controls.email.value.trim().toLowerCase()
+    // Mirrors the backend, which compares the trimmed e-mail case-sensitively
+    const currentEmail = this.user?.email?.trim() ?? ''
+    const newEmail = this.form.controls.email.value.trim()
 
     return newEmail !== currentEmail
   }
@@ -90,13 +99,38 @@ export class ProfileEditModal implements OnChanges {
   }
 
   save(): void {
+    if (!this.user || this.isSubmitting()) {
+      return
+    }
+
     this.form.markAllAsTouched()
 
     if (this.form.invalid) {
       return
     }
 
-    // TODO: chamar o endpoint de atualização do usuário quando o backend for refatorado
+    const value = this.form.getRawValue()
+
+    const dto: UserUpdateRequestDTO = {
+      name: value.name.trim(),
+      email: value.email.trim(),
+      birth: value.birth,
+      ...(this.emailChanged() && { currentPassword: value.currentPassword })
+    }
+
+    this.isSubmitting.set(true)
+
+    this.userService.updateOwnInfo(dto).subscribe({
+      next: updatedUser => {
+        this.isSubmitting.set(false)
+        this.toastService.success('Dados pessoais atualizados.')
+        this.saved.emit(updatedUser)
+      },
+      error: err => {
+        this.isSubmitting.set(false)
+        this.toastService.error(err?.error?.message ?? 'Não foi possível atualizar seus dados.')
+      }
+    })
   }
 
   private updatePasswordRequirement(): void {

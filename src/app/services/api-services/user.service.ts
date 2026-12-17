@@ -1,5 +1,5 @@
 import { Observable } from "rxjs";
-import { UserResponseDTO } from "../../models/user.model";
+import { UserResponseDTO, UserUpdateRequestDTO } from "../../models/user.model";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../environments/environment";
 import { Injectable } from "@angular/core";
@@ -35,6 +35,10 @@ export class UserService {
             formData,
             { withCredentials: true }
         )
+    }
+
+    updateOwnInfo(dto: UserUpdateRequestDTO): Observable<UserResponseDTO> {
+        return this.http.put<UserResponseDTO>(`${this.apiUrl}/user/me`, dto)
     }
 
     deleteProfilePhoto(id: string): Observable<void> {

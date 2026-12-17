@@ -114,6 +114,18 @@ export class Profile implements OnInit {
     this.editModalOpen.set(false)
   }
 
+  onProfileSaved(updatedUser: UserResponseDTO): void {
+    // The update response does not include companies, so only the edited fields are merged
+    this.user.update(user => user && {
+      ...user,
+      name: updatedUser.name,
+      email: updatedUser.email,
+      birth: updatedUser.birth
+    })
+    this.closeEditModal()
+    this.authService.me().subscribe()
+  }
+
   openRemovePhotoModal(): void {
     this.removePhotoModalOpen.set(true)
   }

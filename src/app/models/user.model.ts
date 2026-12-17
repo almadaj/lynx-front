@@ -31,6 +31,13 @@ export interface UserCompanyResponse {
     role: Role;
 }
 
+export interface UserUpdateRequestDTO {
+    name: string;
+    email: string;
+    birth: string;
+    currentPassword?: string;
+}
+
 export interface UserCompany {
     companyId: string;
     companyName: string;
