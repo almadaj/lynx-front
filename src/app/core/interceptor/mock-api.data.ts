@@ -1,6 +1,7 @@
 import { AccessCodeResponseDTO } from '../../models/accessCode.model'
 import { CompanyResponseDTO } from '../../models/company.model'
 import { CourseClassResponseDTO, StudentDTO } from '../../models/courseClass.model'
+import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
 import { Language, LanguageLevel } from '../../models/language.model'
 import { NotificationResponse } from '../../models/notification.model'
 import { Page, QuestionAlternativeResponseDTO, QuestionResponseDTO } from '../../models/question.model'
@@ -77,6 +78,17 @@ export const MOCK_STUDENTS: UserResponseDTO[] = [
 export const MOCK_MEMBERS: UserResponseDTO[] = [...MOCK_TEACHERS, ...MOCK_STUDENTS]
 
 // Redes sociais
+
+export const MOCK_CURRICULUM: CompanyCurriculumDTO = {
+    languages: [
+        {
+            language: Language.FRENCH,
+            levels: [LanguageLevel.A2, LanguageLevel.B1, LanguageLevel.C1],
+            certifications: [Certification.DELF, Certification.DALF]
+        }
+    ],
+    targetAudiences: [TargetAudience.TEENAGERS, TargetAudience.ADULTS]
+}
 
 export const MOCK_SOCIAL_NETWORKS: SocialNetworkResponseDTO[] = [
     { id: 'sn-instagram', name: 'Instagram', icon: 'instagram' },

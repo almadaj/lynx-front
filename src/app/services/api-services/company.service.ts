@@ -3,6 +3,7 @@ import { environment } from "../../environments/environment";
 import { HttpClient } from "@angular/common/http";
 import { CompanyResponseDTO, CreateCompanyDTO, NewTeacherDTO, UpdateCompanyDTO, UserCompanyResponse } from "../../models/company.model";
 import { Observable } from "rxjs";
+import { CompanyCurriculumDTO } from "../../models/curriculum.model";
 import { ChangeUserStatusDTO, PromoteUserDTO, UserResponseDTO } from "../../models/user.model";
 
 @Injectable({
@@ -57,5 +58,13 @@ export class CompanyService {
 
     promoteUser(companyId: string, dto: PromoteUserDTO): Observable<UserCompanyResponse> {
         return this.http.put<UserCompanyResponse>(`${this.apiUrl}/${companyId}/promote`, dto)
+    }
+
+    getCurriculum(companyId: string): Observable<CompanyCurriculumDTO> {
+        return this.http.get<CompanyCurriculumDTO>(`${this.apiUrl}/${companyId}/curriculum`)
+    }
+
+    updateCurriculum(companyId: string, dto: CompanyCurriculumDTO): Observable<CompanyCurriculumDTO> {
+        return this.http.put<CompanyCurriculumDTO>(`${this.apiUrl}/${companyId}/curriculum`, dto)
     }
 }

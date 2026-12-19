@@ -13,7 +13,9 @@ export enum Language {
     FRENCH = 'FRENCH',
     GERMAN = 'GERMAN',
     ITALIAN = 'ITALIAN',
-    PORTUGUESE = 'PORTUGUESE'
+    PORTUGUESE = 'PORTUGUESE',
+    DUTCH = 'DUTCH',
+    ARABIC = 'ARABIC'
 }
 
 export const LanguageLevelDescription: Record<LanguageLevel, string> = {

@@ -1,0 +1,84 @@
+<app-common-modal [isOpen]="isOpen" [title]="'Editar matriz curricular'"
+    [confirmButtonText]="isSubmitting() ? 'Salvando...' : 'Salvar'" (close)="closeModal()" (cancel)="closeModal()"
+    (confirm)="save()">
+
+    <div class="curriculum-form">
+        <section class="section">
+            <h3 class="section-title">Idiomas</h3>
+            <p class="section-hint">Selecione os idiomas ofertados pela instituição.</p>
+            <div class="chip-list">
+                @for (language of allLanguages; track language) {
+                <button type="button" class="chip" [class.selected]="isLanguageSelected(language)"
+                    [attr.aria-pressed]="isLanguageSelected(language)" (click)="toggleLanguage(language)">
+                    {{ LanguageDescription[language] }}
+                </button>
+                }
+            </div>
+        </section>
+
+        @if (languages().length > 0) {
+        <div class="accordion">
+            @for (item of languages(); track item.language) {
+            <section class="language-card" [class.expanded]="expandedLanguage() === item.language"
+                [class.incomplete]="item.levels.length === 0">
+                <button type="button" class="language-header" [attr.aria-expanded]="expandedLanguage() === item.language"
+                    [attr.aria-controls]="'curriculum-' + item.language" (click)="toggleExpanded(item.language)">
+                    <span class="language-heading">
+                        <span class="language-title">{{ LanguageDescription[item.language] }}</span>
+                        <span class="language-summary">{{ languageSummary(item) }}</span>
+                    </span>
+                    <mat-icon class="chevron">expand_more</mat-icon>
+                </button>
+
+                @if (expandedLanguage() === item.language) {
+                <div class="language-body" [id]="'curriculum-' + item.language">
+                    <span class="label">Níveis</span>
+                    <div class="chip-list">
+                        @for (level of allLevels; track level) {
+                        <button type="button" class="chip" [class.selected]="item.levels.includes(level)"
+                            [attr.aria-pressed]="item.levels.includes(level)" (click)="toggleLevel(item.language, level)">
+                            {{ level }}
+                        </button>
+                        }
+                    </div>
+
+                    <span class="label">Certificações</span>
+                    <div class="chip-list">
+                        @for (certification of CertificationsByLanguage[item.language]; track certification) {
+                        <button type="button" class="chip" [class.selected]="item.certifications.includes(certification)"
+                            [attr.aria-pressed]="item.certifications.includes(certification)"
+                            [disabled]="!isCertificationAvailable(item, certification)"
+                            [attr.title]="'Abrange os níveis ' + certificationRange(certification)"
+                            (click)="toggleCertification(item.language, certification)">
+                            {{ CertificationDescription[certification] }}
+                            <span class="chip-range">{{ certificationRange(certification) }}</span>
+                        </button>
+                        } @empty {
+                        <p class="section-hint">Nenhuma certificação cadastrada para este idioma.</p>
+                        }
+                    </div>
+                </div>
+                }
+            </section>
+            }
+        </div>
+        }
+
+        <section class="section">
+            <h3 class="section-title">Público-alvo</h3>
+            <div class="chip-list">
+                @for (targetAudience of allTargetAudiences; track targetAudience) {
+                <button type="button" class="chip" [class.selected]="targetAudiences().includes(targetAudience)"
+                    [attr.aria-pressed]="targetAudiences().includes(targetAudience)"
+                    (click)="toggleTargetAudience(targetAudience)">
+                    {{ TargetAudienceDescription[targetAudience] }}
+                </button>
+                }
+            </div>
+        </section>
+
+        @if (submitted() && validationError(); as message) {
+        <p class="field-message error">{{ message }}</p>
+        }
+    </div>
+</app-common-modal>

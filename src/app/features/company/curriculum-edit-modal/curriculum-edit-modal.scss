@@ -1,0 +1,162 @@
+@use 'tokens' as *;
+
+.curriculum-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: min(460px, 100%);
+}
+
+.section-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: $text-primary;
+}
+
+.section-hint {
+    margin: 4px 0 10px;
+    font-size: 13px;
+    color: $text-secondary;
+}
+
+.section-title + .chip-list {
+    margin-top: 10px;
+}
+
+.accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.language-card {
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background: $surface-soft;
+    transition: border-color $transition;
+
+    &.expanded {
+        border-color: $border-strong;
+    }
+
+    &.incomplete .language-summary {
+        color: $danger;
+    }
+}
+
+.language-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    border-radius: $radius-md;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+}
+
+.language-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.language-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: $text-primary;
+}
+
+.language-summary {
+    font-size: 12px;
+    color: $text-secondary;
+}
+
+.chevron {
+    flex-shrink: 0;
+    color: $text-tertiary;
+    transition: transform $transition;
+
+    .expanded & {
+        transform: rotate(180deg);
+    }
+}
+
+.language-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 14px 14px;
+}
+
+.label {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-secondary;
+}
+
+.chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-primary;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background $transition, border-color $transition, color $transition;
+
+    &:hover {
+        background: $surface-hover;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+
+    &.selected {
+        border-color: $primary;
+        background: $primary;
+        color: $surface;
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        background: $surface;
+    }
+}
+
+.chip-range {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.field-message {
+    margin: 0;
+    font-size: 13px;
+
+    &.error {
+        color: $danger;
+    }
+}

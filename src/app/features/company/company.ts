@@ -1,4 +1,4 @@
-import { Component, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { MatIcon } from "@angular/material/icon";
 import { CompanyService } from '../../services/api-services/company.service';
 import { CompanyResponseDTO, CompanySocialNetworkResponseDTO } from '../../models/company.model';
@@ -6,6 +6,9 @@ import { UserCompanyResponse, UserResponseDTO } from '../../models/user.model';
 import { UserService } from '../../services/api-services/user.service';
 import { SocialNetworkModal } from './social-network-modal/social-network-modal';
 import { CompanyEditModal } from './company-edit-modal/company-edit-modal';
+import { CurriculumEditModal } from './curriculum-edit-modal/curriculum-edit-modal';
+import { CertificationDescription, CompanyCurriculumDTO, LanguageDescription, TargetAudienceDescription } from '../../models/curriculum.model';
+import { LanguageLevel } from '../../models/language.model';
 import { CnpjFormatter } from '../../shared/common-functions/shared.functions';
 import { Role, RoleHelper } from '../../shared/enum/role.enum';
 import { Router } from '@angular/router';
@@ -19,6 +22,7 @@ import { FormsModule } from '@angular/forms';
   imports: [MatIcon,
     SocialNetworkModal,
     CompanyEditModal,
+    CurriculumEditModal,
     FormsModule,
     MatFormFieldModule,
     MatSelectModule,],
@@ -36,6 +40,26 @@ export class Company implements OnInit {
   error = signal<string | null>(null);
   isModalOpen = signal(false);
   isEditModalOpen = signal(false);
+  isCurriculumModalOpen = signal(false);
+  curriculum = signal<CompanyCurriculumDTO | null>(null);
+  curriculumError = signal(false);
+
+  readonly hasCurriculum = computed(() => (this.curriculum()?.languages.length ?? 0) > 0);
+  readonly curriculumLanguages = computed(() =>
+    this.joinLabels(this.curriculum()?.languages.map(item => LanguageDescription[item.language]))
+  );
+  readonly curriculumLevels = computed(() => {
+    const offered = new Set(this.curriculum()?.languages.flatMap(item => item.levels));
+    return this.joinLabels(Object.values(LanguageLevel).filter(level => offered.has(level)));
+  });
+  readonly curriculumCertifications = computed(() =>
+    this.joinLabels(this.curriculum()?.languages.flatMap(item =>
+      item.certifications.map(certification => CertificationDescription[certification])
+    ))
+  );
+  readonly curriculumTargetAudiences = computed(() =>
+    this.joinLabels(this.curriculum()?.targetAudiences.map(audience => TargetAudienceDescription[audience]))
+  );
   socialToEdit = signal<CompanySocialNetworkResponseDTO | null>(null);
   userCompanies = signal<UserCompanyResponse[]>([])
   readonly selectedCompany = signal<UserCompanyResponse | null>(null);
@@ -130,6 +154,7 @@ export class Company implements OnInit {
         this.company.set(company);
         this.staff.set(teachers);
         this.loading.set(false);
+        this.loadCurriculum(company.id);
       },
       error: (err) => {
         this.error.set('Erro ao carregar empresa');
@@ -137,6 +162,24 @@ export class Company implements OnInit {
         console.error(err);
       }
     });
+  }
+
+  // Carregado à parte para que uma falha na matriz não derrube a página da instituição.
+  private loadCurriculum(companyId: string): void {
+    this.curriculum.set(null);
+    this.curriculumError.set(false);
+
+    this.companyService.getCurriculum(companyId).subscribe({
+      next: curriculum => this.curriculum.set(curriculum),
+      error: err => {
+        this.curriculumError.set(true);
+        console.error(err);
+      }
+    });
+  }
+
+  private joinLabels(labels: string[] | undefined): string {
+    return labels && labels.length > 0 ? labels.join(', ') : '-';
   }
 
   changeCompany(companyId: string) {
@@ -172,6 +215,19 @@ export class Company implements OnInit {
         : company
     ));
     this.isEditModalOpen.set(false);
+  }
+
+  openCurriculumModal(): void {
+    this.isCurriculumModalOpen.set(true);
+  }
+
+  closeCurriculumModal(): void {
+    this.isCurriculumModalOpen.set(false);
+  }
+
+  onCurriculumSaved(curriculum: CompanyCurriculumDTO): void {
+    this.curriculum.set(curriculum);
+    this.isCurriculumModalOpen.set(false);
   }
 
   openSocialModal(social: CompanySocialNetworkResponseDTO | null = null): void {

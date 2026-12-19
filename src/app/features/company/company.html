@@ -62,27 +62,41 @@
         </div>
 
         <div class="info-card">
-            <h2 class="section-title">Matriz Curricular</h2>
+            <div class="header">
+                <h2 class="section-title">Matriz Curricular</h2>
+                @if (isPrincipal() && !curriculumError()) {
+                <button class="social-edit-button" type="button" aria-label="Editar matriz curricular"
+                    (click)="openCurriculumModal()">
+                    <mat-icon>edit</mat-icon>
+                </button>
+                }
+            </div>
+            @if (curriculumError()) {
+            <span class="value">Não foi possível carregar a matriz curricular.</span>
+            } @else if (!hasCurriculum()) {
+            <span class="value">Matriz curricular ainda não cadastrada.</span>
+            } @else {
             <div class="info-grid">
                 <div class="info-item">
-                    <span class="label">Idioma</span>
-                    <span class="value">Francês</span>
+                    <span class="label">Idiomas</span>
+                    <span class="value">{{ curriculumLanguages() }}</span>
                 </div>
 
                 <div class="info-item">
                     <span class="label">Níveis</span>
-                    <span class="value">Básico, Intermediário, Avançado</span>
+                    <span class="value">{{ curriculumLevels() }}</span>
                 </div>
 
                 <div class="info-item">
                     <span class="label">Certificações</span>
-                    <span class="value">DELF/DALF</span>
+                    <span class="value">{{ curriculumCertifications() }}</span>
                 </div>
                 <div class="info-item">
                     <span class="label">Público-alvo</span>
-                    <span class="value">Adultos, Adolescentes</span>
+                    <span class="value">{{ curriculumTargetAudiences() }}</span>
                 </div>
             </div>
+            }
         </div>
 
         <div class="info-card">
@@ -115,6 +129,8 @@
 
         <app-company-edit-modal [isOpen]="isEditModalOpen()" [company]="company()" (close)="closeEditModal()"
             (saved)="onCompanySaved($event)" />
+        <app-curriculum-edit-modal [isOpen]="isCurriculumModalOpen()" [companyId]="company()?.id ?? null"
+            [curriculum]="curriculum()" (close)="closeCurriculumModal()" (saved)="onCurriculumSaved($event)" />
         <app-social-network-modal [isOpen]="isModalOpen()" [companyId]="company()?.id ?? null"
             [socialToEdit]="socialToEdit()" (close)="closeModal()" (saved)="onSocialSaved($event)" />
         <div class="info-card">
