@@ -66,6 +66,16 @@ export class CurriculumEditModal implements OnChanges {
     return null
   })
 
+  readonly hasChanges = computed(() => {
+    const current: CompanyCurriculumDTO = {
+      languages: this.languages(),
+      targetAudiences: this.targetAudiences()
+    }
+    const original: CompanyCurriculumDTO = this.curriculum ?? { languages: [], targetAudiences: [] }
+
+    return this.curriculumKey(current) !== this.curriculumKey(original)
+  })
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isOpen'] && this.isOpen) {
       this.resetState()
@@ -143,7 +153,7 @@ export class CurriculumEditModal implements OnChanges {
   save(): void {
     const companyId = this.companyId
 
-    if (!companyId || this.isSubmitting()) {
+    if (!companyId || this.isSubmitting() || !this.hasChanges()) {
       return
     }
 
@@ -188,6 +198,21 @@ export class CurriculumEditModal implements OnChanges {
       : [...values, value]
 
     return order.filter(item => next.includes(item))
+  }
+
+  private curriculumKey(curriculum: CompanyCurriculumDTO): string {
+    const certificationOrder = Object.values(Certification)
+    const languages = this.allLanguages
+      .map(language => curriculum.languages.find(item => item.language === language))
+      .filter((item): item is CurriculumLanguageDTO => item !== undefined)
+      .map(item => ({
+        language: item.language,
+        levels: this.allLevels.filter(level => item.levels.includes(level)),
+        certifications: certificationOrder.filter(certification => item.certifications.includes(certification))
+      }))
+    const targetAudiences = this.allTargetAudiences.filter(audience => curriculum.targetAudiences.includes(audience))
+
+    return JSON.stringify({ languages, targetAudiences })
   }
 
   private resetState(): void {

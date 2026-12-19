@@ -1,5 +1,6 @@
 <app-common-modal [isOpen]="isOpen" [title]="'Editar matriz curricular'"
-    [confirmButtonText]="isSubmitting() ? 'Salvando...' : 'Salvar'" (close)="closeModal()" (cancel)="closeModal()"
+    [confirmButtonText]="isSubmitting() ? 'Salvando...' : 'Salvar'"
+    [confirmDisabled]="!hasChanges() || isSubmitting()" (close)="closeModal()" (cancel)="closeModal()"
     (confirm)="save()">
 
     <div class="curriculum-form">

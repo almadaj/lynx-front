@@ -25,6 +25,7 @@ export class CommonModal {
   @Input() showConfirm = true;
   @Input() cancelButtonText = 'Cancelar';
   @Input() confirmButtonText = 'Confirmar';
+  @Input() confirmDisabled = false;
 
   @Input() content = '';
   @Input() contentComponent: Type<unknown> | null = null;
