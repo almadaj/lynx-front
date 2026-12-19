@@ -2,8 +2,9 @@ import { Injectable } from "@angular/core";
 import { environment } from "../../environments/environment";
 import { HttpClient } from "@angular/common/http";
 import { CompanyResponseDTO, CreateCompanyDTO, NewTeacherDTO, UpdateCompanyDTO, UserCompanyResponse } from "../../models/company.model";
-import { Observable } from "rxjs";
+import { Observable, catchError, map, of } from "rxjs";
 import { CompanyCurriculumDTO } from "../../models/curriculum.model";
+import { Language } from "../../models/language.model";
 import { ChangeUserStatusDTO, PromoteUserDTO, UserResponseDTO } from "../../models/user.model";
 
 @Injectable({
@@ -66,5 +67,18 @@ export class CompanyService {
 
     updateCurriculum(companyId: string, dto: CompanyCurriculumDTO): Observable<CompanyCurriculumDTO> {
         return this.http.put<CompanyCurriculumDTO>(`${this.apiUrl}/${companyId}/curriculum`, dto)
+    }
+
+    // Matriz vazia ou que falhou ao carregar não conta como "fora da matriz",
+    // para não interromper quem ainda não configurou a matriz.
+    isLanguageOutsideCurriculum(companyId: string, language: Language): Observable<boolean> {
+        return this.getCurriculum(companyId).pipe(
+            map(curriculum => curriculum.languages.length > 0
+                && !curriculum.languages.some(item => item.language === language)),
+            catchError(err => {
+                console.error('Erro ao carregar matriz curricular:', err)
+                return of(false)
+            })
+        )
     }
 }

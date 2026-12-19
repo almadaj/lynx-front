@@ -11,6 +11,11 @@
         </div>
     </header>
 
-    <app-question-form [loading]="loading()" (submitted)="createQuestion($event)" (cancelled)="cancel()"
+    <app-question-form [loading]="loading()" (submitted)="onSubmitted($event)" (cancelled)="cancel()"
         (validationFailed)="onValidationFailed()" />
+
+    <app-common-modal [isOpen]="!!pendingSubmission()" title="Idioma fora da matriz curricular"
+        [content]="'O idioma ' + pendingLanguageLabel() + ' não faz parte da matriz curricular da instituição. Deseja criar a questão mesmo assim?'"
+        confirmButtonText="Criar mesmo assim" cancelButtonText="Voltar" (close)="closeCurriculumWarning()"
+        (cancel)="closeCurriculumWarning()" (confirm)="confirmOutsideCurriculum()" />
 </div>
