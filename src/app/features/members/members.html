@@ -1,88 +1,99 @@
 <div class="members-page">
     <header class="page-header">
-        <div>
+        <button class="back-button" type="button" aria-label="Voltar para Minha Instituição" (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <div class="page-heading">
+            <span>Minha instituição</span>
             <h1>Membros</h1>
             <p>Gerencie os membros da instituição.</p>
         </div>
-
     </header>
-    <nav class="tabs">
-        <button class="tab" [class.active]="selectedTab() === 'teachers'" (click)="selectedTab.set('teachers')">
-            Corpo Docente
-        </button>
-        <button class="tab" [class.active]="selectedTab() === 'students'" (click)="selectedTab.set('students')">
-            Alunos
-        </button>
-    </nav>
 
-    <section class="toolbar">
-        <div class="search">
-            <input type="text" placeholder="Buscar por nome ou e-mail..." />
+    <section class="members-card">
+        <div class="toolbar">
+            <nav class="tabs">
+                <button type="button" class="tab" [class.active]="selectedTab() === 'teachers'"
+                    (click)="selectedTab.set('teachers')">
+                    Corpo docente
+                </button>
+                <button type="button" class="tab" [class.active]="selectedTab() === 'students'"
+                    (click)="selectedTab.set('students')">
+                    Alunos
+                </button>
+            </nav>
+
+            <label class="search">
+                <mat-icon>search</mat-icon>
+                <input type="text" placeholder="Buscar por nome ou e-mail..." />
+            </label>
         </div>
-    </section>
 
-    <section class="table-card">
-        <table>
-            <thead>
-                <tr>
-                    <th>Nome</th>
-                    <th>E-mail</th>
-                    @if(selectedTab() === 'teachers') {
-                    <th>Função</th>
-                    }
-                    <th class="actions-column">Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                @for (item of displayedMembers(); track item.userCompanyId) {
-                <tr>
-                    <td>
-                        <div class="member-info">
-                            <div class="avatar">
-                                @if(item.profilePhoto){
-                                <img [src]="item.profilePhoto">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        @if (selectedTab() === 'teachers') {
+                        <th>Função</th>
+                        }
+                        <th class="actions-column">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of displayedMembers(); track item.userCompanyId) {
+                    <tr>
+                        <td>
+                            <div class="member-info">
+                                <div class="avatar">
+                                    @if (item.profilePhoto) {
+                                    <img [src]="item.profilePhoto" [alt]="item.name">
+                                    } @else {
+                                    <span>{{ item.name.charAt(0) }}</span>
+                                    }
+                                </div>
+                                <span class="member-name">{{ item.name }}</span>
+                            </div>
+                        </td>
+
+                        <td class="email">{{ item.email }}</td>
+
+                        @if (selectedTab() === 'teachers') {
+                        <td>
+                            <span [class]="'role ' + item.companies[0].role.toLowerCase()">
+                                {{ ROLE_LABELS[item.companies[0].role] }}
+                            </span>
+                        </td>
+                        }
+
+                        <td>
+                            <div class="actions">
+                                <button type="button" class="action-button">Ver</button>
+                                @if (authService.hasPermissionInCompany(companyId(), Role.HEADTEACHER)) {
+                                @if (selectedTab() === 'teachers') {
+                                <button type="button" class="action-button" (click)="editMember(item)">Editar</button>
                                 } @else {
-                                <span>{{item.name.charAt(0)}}</span>
+                                <button type="button" class="action-button">Editar</button>
+                                }
                                 }
                             </div>
-                            <span>{{item.name}}</span>
-                        </div>
-                    </td>
-
-                    <td>{{item.email}}</td>
-
-                    @if(selectedTab() === 'teachers') {
-                    <td>
-                        <span [class]="'role ' + item.companies[0].role.toLowerCase()">
-                            {{ ROLE_LABELS[item.companies[0].role] }}
-                        </span>
-                    </td>
+                        </td>
+                    </tr>
                     }
+                </tbody>
+            </table>
+        </div>
 
-                    <td>
-                        <div class="actions">
-                            <button class="icon-button view">Ver</button>
-                            @if (authService.hasPermission(Role.HEADTEACHER)) {
-                            @if(selectedTab() === 'teachers') {
-                            <button class="icon-button" (click)="editMember(item)">Editar</button>
-                            } @else {
-                            <button class="icon-button">Editar</button>
-                            }
-                            }
-                        </div>
-                    </td>
-                </tr>
-                }
-
-            </tbody>
-        </table>
-
-        @if(displayedMembers().length === 0) {
+        @if (displayedMembers().length === 0) {
         <div class="empty-state">
+            <div class="empty-icon">
+                <mat-icon>group</mat-icon>
+            </div>
             <h3>Nenhum membro encontrado</h3>
             <p>Compartilhe um código de acesso para que novos membros entrem na instituição.</p>
         </div>
         }
-
     </section>
 </div>

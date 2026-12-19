@@ -1,0 +1,63 @@
+<app-common-modal [isOpen]="isOpen" [title]="'Editar instituição'"
+    [confirmButtonText]="isSubmitting() ? 'Salvando...' : 'Salvar'" (close)="closeModal()" (cancel)="closeModal()"
+    (confirm)="save()">
+
+    <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+        <div class="same-row">
+            <div>
+                <label class="label" for="company-public-name">Nome público:</label>
+                <input id="company-public-name" class="input" type="text" formControlName="publicName"
+                    placeholder="Ex: Ploomi Idiomas" />
+                @if (errorFor('publicName'); as message) {
+                <p class="field-message error">{{ message }}</p>
+                }
+            </div>
+
+            <div>
+                <label class="label" for="company-name">Razão social:</label>
+                <input id="company-name" class="input" type="text" formControlName="companyName"
+                    placeholder="Razão social da instituição" />
+                @if (errorFor('companyName'); as message) {
+                <p class="field-message error">{{ message }}</p>
+                }
+            </div>
+        </div>
+
+        <div class="same-row">
+            <div>
+                <label class="label" for="company-email">Email institucional:</label>
+                <input id="company-email" class="input" type="email" formControlName="email"
+                    placeholder="contato@instituicao.com" />
+                @if (errorFor('email'); as message) {
+                <p class="field-message error">{{ message }}</p>
+                }
+            </div>
+
+            <div>
+                <label class="label" for="company-phone">Telefone:</label>
+                <input id="company-phone" class="input" type="tel" formControlName="phone"
+                    placeholder="(85) 99999-9999" />
+                @if (errorFor('phone'); as message) {
+                <p class="field-message error">{{ message }}</p>
+                }
+            </div>
+        </div>
+
+        <div>
+            <label class="label" for="company-cnpj">CNPJ:</label>
+            <input id="company-cnpj" class="input" type="text" formControlName="cnpj"
+                placeholder="00.000.000/0000-00" />
+            @if (errorFor('cnpj'); as message) {
+            <p class="field-message error">{{ message }}</p>
+            }
+        </div>
+
+        <div>
+            <label class="label" for="company-address">Endereço:</label>
+            <input id="company-address" class="input" type="text" formControlName="address"
+                placeholder="Endereço da instituição" />
+        </div>
+
+        <mat-checkbox formControlName="hasOnlineClass">A instituição oferece aulas online</mat-checkbox>
+    </form>
+</app-common-modal>

@@ -1,0 +1,42 @@
+<app-common-modal [isOpen]="isOpen" [title]="'Editar dados pessoais'" [confirmButtonText]="isSubmitting() ? 'Salvando...' : 'Salvar'"
+    (close)="closeModal()" (cancel)="closeModal()" (confirm)="save()">
+
+    <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+        <div>
+            <label class="label" for="profile-name">Nome:</label>
+            <input id="profile-name" class="input" type="text" formControlName="name" autocomplete="name" />
+            @if (errorFor('name'); as message) {
+            <p class="field-message error">{{ message }}</p>
+            }
+        </div>
+
+        <div>
+            <label class="label" for="profile-email">E-mail:</label>
+            <input id="profile-email" class="input" type="email" formControlName="email" autocomplete="email" />
+            @if (errorFor('email'); as message) {
+            <p class="field-message error">{{ message }}</p>
+            }
+        </div>
+
+        <div>
+            <label class="label" for="profile-birth">Data de nascimento:</label>
+            <input id="profile-birth" class="input" type="date" formControlName="birth" [max]="maxBirthDate" />
+            @if (errorFor('birth'); as message) {
+            <p class="field-message error">{{ message }}</p>
+            }
+        </div>
+
+        @if (emailChanged()) {
+        <div>
+            <label class="label" for="profile-current-password">Senha atual:</label>
+            <input id="profile-current-password" class="input" type="password" formControlName="currentPassword"
+                autocomplete="current-password" />
+            @if (errorFor('currentPassword'); as message) {
+            <p class="field-message error">{{ message }}</p>
+            } @else {
+            <p class="field-message">Por segurança, confirme sua senha para alterar o e-mail.</p>
+            }
+        </div>
+        }
+    </form>
+</app-common-modal>

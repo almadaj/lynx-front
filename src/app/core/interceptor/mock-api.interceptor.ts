@@ -2,6 +2,8 @@ import { HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/ht
 import { of } from 'rxjs'
 import { environment } from '../../environments/environment'
 import { CreateCodeDTO } from '../../models/accessCode.model'
+import { UpdateCompanyDTO } from '../../models/company.model'
+import { SocialNetworkRequestDTO } from '../../models/socialNetwork'
 import { AuthUser } from '../../models/user.model'
 import { Role } from '../../shared/enum/role.enum'
 import {
@@ -97,6 +99,25 @@ function mockWrite(req: HttpRequest<unknown>, path: string): unknown {
     if (revokeMatch) {
         const code = MOCK_ACCESS_CODES.find(item => item.id === revokeMatch[1])
         return code ? { ...code, active: false } : null
+    }
+
+    if (req.method === 'PUT' && path === `/api/company/${MOCK_COMPANY_ID}`) {
+        const dto = req.body as UpdateCompanyDTO
+        const { ...fields } = dto
+        return { ...MOCK_COMPANY, ...fields }
+    }
+
+    const socialMatch = path.match(/^\/api\/company\/[^/]+\/social(?:\/([^/]+))?$/)
+    if (socialMatch && (req.method === 'POST' || req.method === 'PUT')) {
+        const dto = req.body as SocialNetworkRequestDTO
+        const network = MOCK_SOCIAL_NETWORKS.find(item => item.id === dto.socialNetworkId)
+        return {
+            id: socialMatch[1] ?? `csn-${Date.now()}`,
+            socialNetworkId: dto.socialNetworkId,
+            name: network?.name ?? '',
+            icon: network?.icon ?? '',
+            url: dto.url
+        }
     }
 
     return null

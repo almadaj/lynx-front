@@ -57,11 +57,35 @@ export class EditMember implements OnInit {
     readonly DateFormatter = DateFormatter;
     selectedRole: Role = Role.TEACHER; //TODO: retornar a role correta do usuário
 
-    readonly availableRoles = [
+    private readonly assignableRoles: Role[] = [
         Role.TEACHER,
         Role.HEADTEACHER,
         Role.PRINCIPAL
     ];
+
+    private readonly currentUserRole = computed(() =>
+        this.authService.roleInCompany(this.route.snapshot.paramMap.get('companyId'))
+    );
+
+    // Only roles strictly below the current user's own role can be assigned
+    readonly availableRoles = computed(() => {
+        const currentRole = this.currentUserRole();
+
+        if (!currentRole) {
+            return [];
+        }
+
+        return this.assignableRoles.filter(role => RoleHelper.isBelow(role, currentRole));
+    });
+
+    // The current user can only manage other members whose role is below their own
+    readonly canManageMember = computed(() => {
+        const currentRole = this.currentUserRole();
+        const member = this.membership();
+        const isSelf = this.user()?.id === this.authService.user()?.id;
+
+        return !!currentRole && !!member && !isSelf && RoleHelper.isBelow(member.role, currentRole);
+    });
 
     constructor(
         private router: Router,
@@ -95,6 +119,12 @@ export class EditMember implements OnInit {
     toggleModalStatus(): void { this.isModalOpen.set(!this.isModalOpen()) }
 
     changeUserStatus(userStatus: boolean): void {
+        if (!this.canManageMember()) {
+            this.toast.error('Você não tem permissão para alterar o status desse membro.')
+            this.isModalOpen.set(false)
+            return
+        }
+
         if (this.companyId && this.userCompanyId) {
             this.companyService.changeStatus(this.companyId, {
                 userCompanyId: this.userCompanyId.toString(),
@@ -105,16 +135,15 @@ export class EditMember implements OnInit {
                         this.toast.success("Status de usuário alterado")
                     },
                     error: (err: HttpErrorResponse) => {
-                        console.log(err)
-                        this.toast.error(err.error.error)
+                        this.toast.error(
+                            this.getErrorMessage(err, 'Não foi possível alterar o status do usuário.')
+                        )
                     }
                 })
         }
     }
 
     changeRole(role: Role): void {
-        console.log('Nova role:', role);
-
         this.isRoleModalOpen.set(false);
     }
 
@@ -131,6 +160,12 @@ export class EditMember implements OnInit {
     }
 
     confirmRoleModal(): void {
+        if (!this.canManageMember() || !this.availableRoles().includes(this.selectedRole)) {
+            this.toast.error('Você não tem permissão para atribuir esse cargo.')
+            this.closeRoleModal()
+            return
+        }
+
         const dto = ({
             userId: this.user()?.id!,
             role: this.selectedRole!
@@ -145,9 +180,16 @@ export class EditMember implements OnInit {
                 },
 
                 error: (err: HttpErrorResponse) => {
-                    console.log(err)
-                    this.toast.error(err.error.error)
+                    this.toast.error(
+                        this.getErrorMessage(err, 'Não foi possível alterar o cargo do usuário.')
+                    )
                 }
             })
+    }
+
+    private getErrorMessage(err: HttpErrorResponse, fallback: string): string {
+        const message: unknown = err.error?.error
+
+        return typeof message === 'string' && message.trim() ? message : fallback
     }
 }

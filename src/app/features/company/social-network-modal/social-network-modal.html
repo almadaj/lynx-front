@@ -1,17 +1,22 @@
-<app-common-modal [isOpen]="isOpen" [title]="'Adicionar Rede Social'" [cancelButtonText]="'Fechar'"
-    [confirmButtonText]="'Continuar'" (close)="closeModal()" (cancel)="closeModal()" (confirm)="confirmModal()">
+<app-common-modal [isOpen]="isOpen" [title]="isEditing ? 'Editar Rede Social' : 'Adicionar Rede Social'"
+    [cancelButtonText]="'Fechar'" [confirmButtonText]="isSubmitting() ? 'Salvando...' : 'Salvar'"
+    (close)="closeModal()" (cancel)="closeModal()" (confirm)="confirmModal()">
 
     <div class="social-form">
-        <label class="label">Rede Social:</label>
-        <select class="input" [value]="socialNetworks()" (change)="name.set($any($event.target).value)">
-            <option value="" selected>Selecione...</option>
-            @for (social of socialNetworks(); track $index) {
-            <option [value]="social.id">{{social.name}}</option>
+        <label class="label" for="social-network-select">Rede Social:</label>
+        <select id="social-network-select" class="input" (change)="onNetworkChange($any($event.target).value)">
+            <option value="" [selected]="!name()">Selecione...</option>
+            @for (social of socialNetworks(); track social.id) {
+            <option [value]="social.id" [selected]="social.id === name()">{{social.name}}</option>
             }
         </select>
 
-        <label class="label">URL:</label>
-        <input class="input" matInput [formControl]="urlControl" placeholder="https://..." />
+        <label class="label" for="social-network-url">URL:</label>
+        <input id="social-network-url" class="input" [formControl]="urlControl" placeholder="https://..." />
+
+        @if (urlControl.hasError('required') && urlControl.touched) {
+        <mat-error>Informe a URL.</mat-error>
+        }
 
         @if (urlControl.hasError('invalidSocialNetworkUrl') && urlControl.touched) {
         <mat-error>Informe uma URL HTTPS válida.</mat-error>
@@ -23,6 +28,10 @@
 
         @if (urlControl.hasError('maxlength') && urlControl.touched) {
         <mat-error>A URL deve ter no máximo 2048 caracteres.</mat-error>
+        }
+
+        @if (submitError()) {
+        <mat-error>{{ submitError() }}</mat-error>
         }
     </div>
 </app-common-modal>

@@ -34,8 +34,6 @@ export class QuestionEdit implements OnInit {
     ngOnInit(): void {
         this.questionId = this.route.snapshot.paramMap.get("id") ?? ""
 
-        console.log('ID recebido pela rota:', this.questionId)
-
         if (!this.questionId) {
             this.router.navigate(["/question"])
             return

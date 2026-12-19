@@ -24,6 +24,26 @@ const angularApp = new AngularNodeAppEngine();
  * ```
  */
 
+app.disable('x-powered-by');
+
+/**
+ * Security headers applied to every response (static files and rendered pages).
+ * The CSP only covers directives that do not depend on inline scripts/styles,
+ * so it does not interfere with Angular or Angular Material.
+ */
+app.use((_req, res, next) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  );
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
 /**
  * Serve static files from /browser
  */

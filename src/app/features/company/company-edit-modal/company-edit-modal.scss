@@ -1,0 +1,64 @@
+@use 'tokens' as *;
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: min(420px, 100%);
+}
+
+.same-row {
+    display: flex;
+    gap: 12px;
+
+    >div {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+.label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: $text-primary;
+}
+
+.input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid $border;
+    border-radius: 6px;
+    background: $surface-soft;
+    font-size: 14px;
+    color: $text-primary;
+    transition: border-color $transition, box-shadow $transition;
+
+    &:focus {
+        outline: none;
+        border-color: $primary;
+        box-shadow: $focus-ring;
+    }
+
+    &.ng-invalid.ng-touched {
+        border-color: $danger;
+    }
+}
+
+.field-message {
+    margin: 6px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: $text-secondary;
+
+    &.error {
+        color: $danger;
+    }
+}
+
+@media (max-width: 480px) {
+    .same-row {
+        flex-direction: column;
+    }
+}

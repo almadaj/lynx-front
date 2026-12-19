@@ -55,7 +55,7 @@ export const routes: Routes = [
     },
     {
         path: '',
-        canActivate: [authGuard, roleGuard],
+        canActivate: [authGuard],
         loadComponent: () =>
             import('./shared/sidebar/dashboard-layout')
                 .then(m => m.DashboardLayout),
@@ -126,6 +126,7 @@ export const routes: Routes = [
             },
             {
                 path: 'company/:companyId/member',
+                canActivate: [roleGuard([Role.STUDENT])],
                 loadComponent: () =>
                     import('./features/members/members')
                         .then(m => m.Members)

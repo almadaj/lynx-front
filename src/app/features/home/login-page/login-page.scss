@@ -1,3 +1,4 @@
+@use 'tokens' as *;
 @use 'mixins' as *;
 
 :host {
@@ -22,6 +23,28 @@
     border: 1px solid #e8ebf2;
     border-radius: 18px;
     box-shadow: 0 16px 50px rgba(25, 40, 75, 0.07);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 24px;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color $transition;
+
+    &:hover {
+        color: $primary;
+    }
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+    }
 }
 
 .auth-header {

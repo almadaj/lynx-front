@@ -13,7 +13,7 @@
         [confirmButtonText]="'Continuar'" (close)="toggleRoleModal()" (cancel)="toggleRoleModal()"
         (confirm)="confirmRoleModal()">
         <div class="role-options">
-            @for (role of availableRoles; track role) {
+            @for (role of availableRoles(); track role) {
             <button type="button" class="role-option" [class.selected]="selectedRole === role"
                 (click)="selectedRole = role">
                 <span>{{ RoleHelper.translate(role) }}</span>
@@ -42,9 +42,11 @@
         <!-- TODO: finalizar esse componente, está próximo bem próximo -->
         <!-- A ideia é montar o modal com somente os cargos possíveis para aquele user,
          lembrando de não poder trocar o Principal (proprietario da instituição) -->
+        @if (canManageMember()) {
         <button class="icon-button" type="button" [matMenuTriggerFor]="memberMenu" aria-label="Opções do membro">
             <mat-icon>more_vert</mat-icon>
         </button>
+        }
         <mat-menu #memberMenu="matMenu">
             <button mat-menu-item (click)="toggleRoleModal()">
                 <mat-icon>manage_accounts</mat-icon>

@@ -1,5 +1,5 @@
 import { Observable } from "rxjs";
-import { UserResponseDTO } from "../../models/user.model";
+import { UserResponseDTO, UserUpdateRequestDTO } from "../../models/user.model";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../environments/environment";
 import { Injectable } from "@angular/core";
@@ -19,7 +19,7 @@ export class UserService {
     }
 
     findByEmail(email: string): Observable<UserResponseDTO> {
-        return this.http.get<UserResponseDTO>(`${this.apiUrl}/user/email=${email}`);
+        return this.http.get<UserResponseDTO>(`${this.apiUrl}/user/email=${encodeURIComponent(email)}`);
     }
 
     findMyInfo(): Observable<UserResponseDTO> {
@@ -35,6 +35,10 @@ export class UserService {
             formData,
             { withCredentials: true }
         )
+    }
+
+    updateOwnInfo(dto: UserUpdateRequestDTO): Observable<UserResponseDTO> {
+        return this.http.put<UserResponseDTO>(`${this.apiUrl}/user/me`, dto)
     }
 
     deleteProfilePhoto(id: string): Observable<void> {

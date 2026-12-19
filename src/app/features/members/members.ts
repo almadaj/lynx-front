@@ -11,12 +11,14 @@ import { CompanyService } from '../../services/api-services/company.service';
 import { UserResponseDTO } from '../../models/user.model';
 import { Role, ROLE_LABELS } from '../../shared/enum/role.enum';
 import { AuthService } from '../../services/api-services/auth.service';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
     selector: 'app-members',
     standalone: true,
     imports: [
         FormsModule,
+        MatIcon,
     ],
     templateUrl: './members.html',
     styleUrl: './members.scss'
@@ -101,6 +103,10 @@ export class Members implements OnInit {
 
     onSearch(value: string): void {
         this.search.set(value);
+    }
+
+    goBack(): void {
+        this.router.navigate(['/my-company']);
     }
 
     editMember(member: UserResponseDTO): void {

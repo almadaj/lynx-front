@@ -7,7 +7,7 @@
             <div class="title-row">
                 <h1 class="main-title">Minha Instituição</h1>
                 @if (isPrincipal()) {
-                <button class="edit-button" type="button" aria-label="Editar dados da instituição">
+                <button class="edit-button" type="button" aria-label="Editar dados da instituição" (click)="openEditModal()">
                     <mat-icon>edit</mat-icon>
                     Editar
                 </button>
@@ -30,7 +30,7 @@
             </mat-form-field>
             } @else {
             <span class="company-name">
-                {{ selectedCompany()?.companyName }}
+                {{ company()?.companyName ?? selectedCompany()?.companyName }}
             </span>
             }
 
@@ -113,12 +113,15 @@
             </div>
         </div>
 
-        <app-social-network-modal [isOpen]="isModalOpen()" (close)="closeModal()" />
+        <app-company-edit-modal [isOpen]="isEditModalOpen()" [company]="company()" (close)="closeEditModal()"
+            (saved)="onCompanySaved($event)" />
+        <app-social-network-modal [isOpen]="isModalOpen()" [companyId]="company()?.id ?? null"
+            [socialToEdit]="socialToEdit()" (close)="closeModal()" (saved)="onSocialSaved($event)" />
         <div class="info-card">
             <div class="header" style="justify-content: space-between;">
                 <h2 class="section-title">Redes Sociais</h2>
                 @if(isPrincipal()){
-                <button class="add-button" (click)="openSocialModal()">
+                <button class="add-button" type="button" aria-label="Adicionar rede social" (click)="openSocialModal()">
                     <mat-icon class="menu-icon">add</mat-icon>
                 </button>
                 }
@@ -127,10 +130,18 @@
             <div class="social-container">
                 @if(company()?.socialNetworks){
                 @for(social of company()?.socialNetworks!; track social.id!){
-                <a class="social-pill" [href]="formatUrl(social.url)" target="_blank" rel="noopener noreferrer">
-                    <span class="social-name">{{ social.name }}</span>
-                    <span class="social-user">{{ getUsername(social.url) }}</span>
-                </a>
+                <div class="social-item">
+                    <a class="social-pill" [href]="formatUrl(social.url)" target="_blank" rel="noopener noreferrer">
+                        <span class="social-name">{{ social.name }}</span>
+                        <span class="social-user">{{ getUsername(social.url) }}</span>
+                    </a>
+                    @if(isPrincipal()){
+                    <button class="social-edit-button" type="button" [attr.aria-label]="'Editar ' + social.name"
+                        (click)="openSocialModal(social)">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    }
+                </div>
                 }
                 }
             </div>

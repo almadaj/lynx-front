@@ -1,10 +1,11 @@
 import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { MatIcon } from "@angular/material/icon";
 import { CompanyService } from '../../services/api-services/company.service';
-import { CompanyResponseDTO } from '../../models/company.model';
+import { CompanyResponseDTO, CompanySocialNetworkResponseDTO } from '../../models/company.model';
 import { UserCompanyResponse, UserResponseDTO } from '../../models/user.model';
 import { UserService } from '../../services/api-services/user.service';
 import { SocialNetworkModal } from './social-network-modal/social-network-modal';
+import { CompanyEditModal } from './company-edit-modal/company-edit-modal';
 import { CnpjFormatter } from '../../shared/common-functions/shared.functions';
 import { Role, RoleHelper } from '../../shared/enum/role.enum';
 import { Router } from '@angular/router';
@@ -17,6 +18,7 @@ import { FormsModule } from '@angular/forms';
   selector: 'app-company',
   imports: [MatIcon,
     SocialNetworkModal,
+    CompanyEditModal,
     FormsModule,
     MatFormFieldModule,
     MatSelectModule,],
@@ -26,7 +28,6 @@ import { FormsModule } from '@angular/forms';
 export class Company implements OnInit {
   protected readonly Role = Role;
   protected readonly CnpjFormatter = CnpjFormatter;
-  readonly modalAction = signal<'social' | null>(null);
   company = signal<CompanyResponseDTO | null>(null);
   principal = signal<UserResponseDTO | null>(null);
   staff = signal<UserResponseDTO[]>([]);
@@ -34,10 +35,10 @@ export class Company implements OnInit {
   loading = signal(false);
   error = signal<string | null>(null);
   isModalOpen = signal(false);
+  isEditModalOpen = signal(false);
+  socialToEdit = signal<CompanySocialNetworkResponseDTO | null>(null);
   userCompanies = signal<UserCompanyResponse[]>([])
   readonly selectedCompany = signal<UserCompanyResponse | null>(null);
-  modalTitle = signal('Adicionar');
-  modalContent = signal('');
 
   constructor(
     private companyService: CompanyService,
@@ -147,23 +148,61 @@ export class Company implements OnInit {
     }
   }
 
-  openSocialModal(): void {
+  openEditModal(): void {
+    this.isEditModalOpen.set(true);
+  }
+
+  closeEditModal(): void {
+    this.isEditModalOpen.set(false);
+  }
+
+  onCompanySaved(updatedCompany: CompanyResponseDTO): void {
+    // A resposta do PUT não traz as relações (principal e redes sociais), então mantemos as já carregadas.
+    this.company.update(current => current
+      ? {
+        ...current,
+        ...updatedCompany,
+        principalTeacher: updatedCompany.principalTeacher ?? current.principalTeacher,
+        socialNetworks: updatedCompany.socialNetworks ?? current.socialNetworks
+      }
+      : updatedCompany);
+    this.userCompanies.update(companies => companies.map(company =>
+      company.companyId === updatedCompany.id
+        ? { ...company, companyName: updatedCompany.companyName, publicName: updatedCompany.publicName }
+        : company
+    ));
+    this.isEditModalOpen.set(false);
+  }
+
+  openSocialModal(social: CompanySocialNetworkResponseDTO | null = null): void {
+    this.socialToEdit.set(social);
     this.isModalOpen.set(true);
   }
 
   closeModal(): void {
-    this.isModalOpen.set(false)
+    this.isModalOpen.set(false);
+    this.socialToEdit.set(null);
   }
 
-  handleSaveSocial(): void {
-    console.log("Olar")
+  onSocialSaved(savedSocial: CompanySocialNetworkResponseDTO): void {
+    this.company.update(current => {
+      if (!current) return current;
+
+      const socialNetworks = current.socialNetworks ?? [];
+      const exists = socialNetworks.some(social => social.id === savedSocial.id);
+
+      return {
+        ...current,
+        socialNetworks: exists
+          ? socialNetworks.map(social => social.id === savedSocial.id ? savedSocial : social)
+          : [...socialNetworks, savedSocial]
+      };
+    });
+
+    this.closeModal();
   }
 
   seeAllMembers(companyId: string) {
     this.router.navigate([`company/${companyId}/member`])
-  }
-
-  onSocialConfirm() {
-    this.isModalOpen.set(false);
   }
 }

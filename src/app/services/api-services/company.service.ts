@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { environment } from "../../environments/environment";
 import { HttpClient } from "@angular/common/http";
-import { CompanyResponseDTO, CreateCompanyDTO, NewTeacherDTO, UserCompanyResponse } from "../../models/company.model";
+import { CompanyResponseDTO, CreateCompanyDTO, NewTeacherDTO, UpdateCompanyDTO, UserCompanyResponse } from "../../models/company.model";
 import { Observable } from "rxjs";
 import { ChangeUserStatusDTO, PromoteUserDTO, UserResponseDTO } from "../../models/user.model";
 
@@ -21,6 +21,10 @@ export class CompanyService {
 
     create(dto: CreateCompanyDTO): Observable<CompanyResponseDTO> {
         return this.http.post<CompanyResponseDTO>(this.apiUrl, dto);
+    }
+
+    update(companyId: string, dto: UpdateCompanyDTO): Observable<CompanyResponseDTO> {
+        return this.http.put<CompanyResponseDTO>(`${this.apiUrl}/${companyId}`, dto)
     }
 
     getAllTeachersByCompany(companyId: string): Observable<UserResponseDTO[]> {
