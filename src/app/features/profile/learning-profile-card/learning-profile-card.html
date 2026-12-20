@@ -48,6 +48,12 @@
             }
         </dd>
     </div>
+    @if (profile.goalDate) {
+    <div>
+        <dt>Meta</dt>
+        <dd>{{ profile.goalDate | date: 'dd/MM/yyyy' }}</dd>
+    </div>
+    }
     @if (profile.certificationInterests.length) {
     <div>
         <dt>Certificações de interesse</dt>

@@ -66,6 +66,80 @@
     opacity: 0.75;
 }
 
+.section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.section-header + .section-hint {
+    margin: -4px 0 10px;
+}
+
+.link-button {
+    padding: 0;
+    border: none;
+    background: none;
+    color: $danger;
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.goal-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 170px;
+    gap: 12px;
+
+    @media (max-width: $breakpoint-xs) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.label {
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-secondary;
+}
+
+.input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid $border;
+    border-radius: $radius-sm;
+    background: $surface-soft;
+    color: $text-primary;
+    font: inherit;
+    font-size: 14px;
+
+    &:focus {
+        outline: none;
+        border-color: $primary;
+        box-shadow: $focus-ring;
+    }
+}
+
+.counter {
+    align-self: flex-end;
+    font-size: 11px;
+    color: $text-tertiary;
+}
+
+.goal-fields + .field-message {
+    margin-top: 8px;
+}
+
 .field-message {
     margin: 0;
     font-size: 13px;

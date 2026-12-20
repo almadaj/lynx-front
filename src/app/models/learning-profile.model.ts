@@ -29,7 +29,11 @@ export interface LearningProfileDTO {
     goals: LearningGoal[]
     prioritySkills: LanguageSkill[]
     certificationInterests: Certification[]
+    goalTitle: string | null
+    goalDate: string | null
 }
+
+export const GOAL_TITLE_MAX_LENGTH = 150
 
 export const LearningGoalDescription: Record<LearningGoal, string> = {
     [LearningGoal.PROFESSIONAL]: 'Profissional',

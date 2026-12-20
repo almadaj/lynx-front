@@ -89,7 +89,38 @@
             </div>
         </section>
 
-        @if (submitted() && validationError(); as message) {
+        <section>
+            <div class="section-header">
+                <h3 class="section-title">Meta</h3>
+                @if (goalTitle() || goalDate()) {
+                <button type="button" class="link-button" (click)="clearGoal()">Remover meta</button>
+                }
+            </div>
+            <p class="section-hint">Opcional. Defina um objetivo com prazo, como uma prova ou viagem.</p>
+
+            <div class="goal-fields">
+                <div class="field">
+                    <label class="label" for="goal-title">Título</label>
+                    <input id="goal-title" class="input" type="text" placeholder="Ex.: Fazer o TOEFL"
+                        [maxLength]="goalTitleMaxLength" [value]="goalTitle()" (input)="onGoalTitleInput($event)" />
+                    <span class="counter">{{ goalTitle().length }}/{{ goalTitleMaxLength }}</span>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="goal-date">Data</label>
+                    <input id="goal-date" class="input" type="date" [min]="minGoalDate()" [value]="goalDate()"
+                        (input)="onGoalDateInput($event)" />
+                </div>
+            </div>
+
+            @if (goalValidationError(); as message) {
+            @if (submitted() || (goalTitle() && goalDate())) {
+            <p class="field-message error">{{ message }}</p>
+            }
+            }
+        </section>
+
+        @if (submitted() && requiredFieldsError(); as message) {
         <p class="field-message error">{{ message }}</p>
         }
     </div>

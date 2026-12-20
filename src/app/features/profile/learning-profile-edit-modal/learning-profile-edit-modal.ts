@@ -12,6 +12,7 @@ import {
   LanguageDescription
 } from '../../../models/curriculum.model'
 import {
+  GOAL_TITLE_MAX_LENGTH,
   LanguageSkill,
   LanguageSkillDescription,
   LearningGoal,
@@ -20,6 +21,14 @@ import {
 } from '../../../models/learning-profile.model'
 
 const LEVEL_ORDER: LanguageLevel[] = Object.values(LanguageLevel)
+
+// Data local no formato yyyy-MM-dd (toISOString usaria UTC e poderia virar o dia).
+function todayAsIsoDate(): string {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
 
 @Component({
   selector: 'app-learning-profile-edit-modal',
@@ -44,6 +53,7 @@ export class LearningProfileEditModal implements OnChanges {
   protected readonly CertificationDescription = CertificationDescription
   protected readonly LearningGoalDescription = LearningGoalDescription
   protected readonly LanguageSkillDescription = LanguageSkillDescription
+  protected readonly goalTitleMaxLength = GOAL_TITLE_MAX_LENGTH
 
   readonly language = signal<Language | null>(null)
   readonly currentLevel = signal<LanguageLevel | null>(null)
@@ -51,6 +61,11 @@ export class LearningProfileEditModal implements OnChanges {
   readonly goals = signal<LearningGoal[]>([])
   readonly prioritySkills = signal<LanguageSkill[]>([])
   readonly certificationInterests = signal<Certification[]>([])
+  readonly goalTitle = signal<string>('')
+  readonly goalDate = signal<string>('')
+  readonly today = signal<string>(todayAsIsoDate())
+  // Cópia do perfil recebido ao abrir: o @Input não é signal, então os computed() leem daqui.
+  private readonly originalProfile = signal<LearningProfileDTO>(this.emptyProfile())
   readonly isSubmitting = signal(false)
   readonly submitted = signal(false)
 
@@ -61,7 +76,9 @@ export class LearningProfileEditModal implements OnChanges {
     return language ? CertificationsByLanguage[language] : []
   })
 
-  readonly validationError = computed<string | null>(() => {
+  readonly validationError = computed<string | null>(() => this.requiredFieldsError() ?? this.goalValidationError())
+
+  readonly requiredFieldsError = computed<string | null>(() => {
     if (!this.language()) {
       return 'Selecione o idioma.'
     }
@@ -85,8 +102,35 @@ export class LearningProfileEditModal implements OnChanges {
     return null
   })
 
+  // Mesmas regras do backend: título e data juntos, e a data só é checada quando muda,
+  // para que uma meta já vencida não impeça editar o resto do perfil.
+  readonly goalValidationError = computed<string | null>(() => {
+    const title = this.goalTitle().trim()
+    const date = this.goalDate()
+
+    if (!title !== !date) {
+      return 'Informe o título e a data da meta juntos.'
+    }
+
+    if (title.length > GOAL_TITLE_MAX_LENGTH) {
+      return `O título da meta deve ter no máximo ${GOAL_TITLE_MAX_LENGTH} caracteres.`
+    }
+
+    if (date && this.goalDateChanged() && date < this.today()) {
+      return 'A data da meta não pode estar no passado.'
+    }
+
+    return null
+  })
+
+  // Uma meta vencida que não foi alterada continua válida; só datas novas precisam ser futuras.
+  readonly minGoalDate = computed(() => {
+    const original = this.originalProfile().goalDate
+    return original && original < this.today() && !this.goalDateChanged() ? original : this.today()
+  })
+
   readonly hasChanges = computed(() => {
-    const original = this.learningProfile ?? this.emptyProfile()
+    const original = this.originalProfile()
     return this.profileKey(this.buildDto()) !== this.profileKey(original)
   })
 
@@ -135,6 +179,19 @@ export class LearningProfileEditModal implements OnChanges {
     if (!this.wantsCertification()) {
       this.certificationInterests.set([])
     }
+  }
+
+  onGoalTitleInput(event: Event): void {
+    this.goalTitle.set((event.target as HTMLInputElement).value)
+  }
+
+  onGoalDateInput(event: Event): void {
+    this.goalDate.set((event.target as HTMLInputElement).value)
+  }
+
+  clearGoal(): void {
+    this.goalTitle.set('')
+    this.goalDate.set('')
   }
 
   toggleSkill(skill: LanguageSkill): void {
@@ -194,8 +251,14 @@ export class LearningProfileEditModal implements OnChanges {
       targetLevel: this.targetLevel(),
       goals: this.goals(),
       prioritySkills: this.prioritySkills(),
-      certificationInterests: this.certificationInterests()
+      certificationInterests: this.certificationInterests(),
+      goalTitle: this.goalTitle().trim() || null,
+      goalDate: this.goalDate() || null
     }
+  }
+
+  private goalDateChanged(): boolean {
+    return (this.goalDate() || null) !== (this.originalProfile().goalDate ?? null)
   }
 
   private levelIndex(level: LanguageLevel): number {
@@ -220,7 +283,9 @@ export class LearningProfileEditModal implements OnChanges {
       targetLevel: profile.targetLevel,
       goals: this.allGoals.filter(goal => profile.goals.includes(goal)),
       prioritySkills: this.allSkills.filter(skill => profile.prioritySkills.includes(skill)),
-      certificationInterests: certificationOrder.filter(item => profile.certificationInterests.includes(item))
+      certificationInterests: certificationOrder.filter(item => profile.certificationInterests.includes(item)),
+      goalTitle: profile.goalTitle?.trim() || null,
+      goalDate: profile.goalDate || null
     })
   }
 
@@ -231,12 +296,16 @@ export class LearningProfileEditModal implements OnChanges {
       targetLevel: null,
       goals: [],
       prioritySkills: [],
-      certificationInterests: []
+      certificationInterests: [],
+      goalTitle: null,
+      goalDate: null
     }
   }
 
   private resetState(): void {
     const profile = this.learningProfile ?? this.emptyProfile()
+
+    this.originalProfile.set(profile)
 
     this.submitted.set(false)
     this.language.set(profile.language)
@@ -245,5 +314,8 @@ export class LearningProfileEditModal implements OnChanges {
     this.goals.set([...profile.goals])
     this.prioritySkills.set([...profile.prioritySkills])
     this.certificationInterests.set([...profile.certificationInterests])
+    this.goalTitle.set(profile.goalTitle ?? '')
+    this.goalDate.set(profile.goalDate ?? '')
+    this.today.set(todayAsIsoDate())
   }
 }

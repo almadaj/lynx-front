@@ -17,7 +17,9 @@ describe('LearningProfileCard', () => {
     targetLevel: null,
     goals: [],
     prioritySkills: [],
-    certificationInterests: []
+    certificationInterests: [],
+    goalTitle: null,
+    goalDate: null
   }
 
   beforeEach(async () => {

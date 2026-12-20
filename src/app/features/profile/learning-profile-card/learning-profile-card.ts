@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core'
+import { DatePipe } from '@angular/common'
 import { MatIcon } from '@angular/material/icon'
 import { LearningProfileService } from '../../../services/api-services/learning-profile.service'
 import { LanguageLevelDescription } from '../../../models/language.model'
@@ -12,7 +13,7 @@ import { LearningProfileEditModal } from '../learning-profile-edit-modal/learnin
 
 @Component({
   selector: 'app-learning-profile-card',
-  imports: [MatIcon, LearningProfileEditModal],
+  imports: [DatePipe, MatIcon, LearningProfileEditModal],
   templateUrl: './learning-profile-card.html',
   styleUrl: './learning-profile-card.scss',
 })
