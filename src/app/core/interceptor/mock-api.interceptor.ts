@@ -3,6 +3,7 @@ import { of } from 'rxjs'
 import { environment } from '../../environments/environment'
 import { CreateCodeDTO } from '../../models/accessCode.model'
 import { UpdateCompanyDTO } from '../../models/company.model'
+import { CompanyCurriculumDTO } from '../../models/curriculum.model'
 import { SocialNetworkRequestDTO } from '../../models/socialNetwork'
 import { AuthUser } from '../../models/user.model'
 import { Role } from '../../shared/enum/role.enum'
@@ -11,6 +12,7 @@ import {
     MOCK_COMPANY,
     MOCK_COMPANY_ID,
     MOCK_COURSES,
+    MOCK_CURRICULUM,
     MOCK_MEMBERS,
     MOCK_NOTIFICATIONS,
     MOCK_QUESTIONS,
@@ -66,6 +68,7 @@ function mockGet(path: string, params: URLSearchParams): unknown {
         case 'company':
             if (child === 'teachers') return MOCK_TEACHERS
             if (child === 'students') return MOCK_STUDENTS
+            if (child === 'curriculum') return MOCK_CURRICULUM
             if (child === 'member') return MOCK_MEMBERS.find(item => item.userCompanyId === childId) ?? null
             return MOCK_COMPANY
 
@@ -105,6 +108,10 @@ function mockWrite(req: HttpRequest<unknown>, path: string): unknown {
         const dto = req.body as UpdateCompanyDTO
         const { ...fields } = dto
         return { ...MOCK_COMPANY, ...fields }
+    }
+
+    if (req.method === 'PUT' && /^\/api\/company\/[^/]+\/curriculum$/.test(path)) {
+        return req.body as CompanyCurriculumDTO
     }
 
     const socialMatch = path.match(/^\/api\/company\/[^/]+\/social(?:\/([^/]+))?$/)

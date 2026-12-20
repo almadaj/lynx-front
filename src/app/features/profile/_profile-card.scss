@@ -1,0 +1,81 @@
+// Estrutura comum aos cards de seção do perfil (Dados pessoais, Interesses de aprendizagem).
+// Uso: `@use '../profile-card' as *;` e `@include profile-card;` no topo do SCSS do card.
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+@mixin profile-card {
+    :host {
+        @include card;
+        display: block;
+        min-width: 0;
+
+        @media (max-width: $breakpoint-sm) {
+            padding: 16px;
+        }
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+
+        h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+    }
+
+    .heading-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .icon-blob {
+        @include icon-blob(40px, 22px, $radius-md);
+    }
+
+    .edit-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border: 1px solid $border-strong;
+        border-radius: $radius-pill;
+        background: $surface;
+        color: $navy;
+        cursor: pointer;
+
+        mat-icon {
+            width: 18px;
+            height: 18px;
+            font-size: 18px;
+        }
+
+        &:hover {
+            border-color: $navy;
+            background: $surface-soft;
+        }
+    }
+
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin: 0;
+
+        dt {
+            color: $text-secondary;
+            font-size: 12px;
+        }
+
+        dd {
+            margin: 2px 0 0;
+            font-size: 15px;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+    }
+}

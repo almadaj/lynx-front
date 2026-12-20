@@ -1,5 +1,4 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core'
-import { DatePipe } from '@angular/common'
 import { MatIcon } from '@angular/material/icon'
 import { switchMap } from 'rxjs'
 import { UserResponseDTO } from '../../models/user.model'
@@ -8,13 +7,14 @@ import { AuthService } from '../../services/api-services/auth.service'
 import { ToastService } from '../../shared/toaster/toast.service'
 import { RoleHelper } from '../../shared/enum/role.enum'
 import { CommonModal } from '../../shared/common-modal/common-modal'
-import { ProfileEditModal } from './profile-edit-modal/profile-edit-modal'
+import { PersonalInfoCard } from './personal-info-card/personal-info-card'
+import { LearningProfileCard } from './learning-profile-card/learning-profile-card'
 
 const MAX_PHOTO_SIZE_IN_BYTES = 5 * 1024 * 1024
 
 @Component({
   selector: 'app-profile',
-  imports: [MatIcon, DatePipe, CommonModal, ProfileEditModal],
+  imports: [MatIcon, CommonModal, PersonalInfoCard, LearningProfileCard],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
@@ -31,7 +31,6 @@ export class Profile implements OnInit {
   readonly uploadingPhoto = signal<boolean>(false)
   readonly removingPhoto = signal<boolean>(false)
   readonly removePhotoModalOpen = signal<boolean>(false)
-  readonly editModalOpen = signal<boolean>(false)
   readonly photoBusy = computed(() => this.uploadingPhoto() || this.removingPhoto())
 
   readonly initials = computed(() => {
@@ -106,14 +105,6 @@ export class Profile implements OnInit {
     })
   }
 
-  openEditModal(): void {
-    this.editModalOpen.set(true)
-  }
-
-  closeEditModal(): void {
-    this.editModalOpen.set(false)
-  }
-
   onProfileSaved(updatedUser: UserResponseDTO): void {
     // The update response does not include companies, so only the edited fields are merged
     this.user.update(user => user && {
@@ -122,7 +113,6 @@ export class Profile implements OnInit {
       email: updatedUser.email,
       birth: updatedUser.birth
     })
-    this.closeEditModal()
     this.authService.me().subscribe()
   }
 

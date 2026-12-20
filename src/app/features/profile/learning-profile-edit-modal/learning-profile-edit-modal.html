@@ -1,0 +1,127 @@
+<app-common-modal [isOpen]="isOpen" [title]="'Editar interesses de aprendizagem'"
+    [confirmButtonText]="isSubmitting() ? 'Salvando...' : 'Salvar'"
+    [confirmDisabled]="!hasChanges() || isSubmitting()" (close)="closeModal()" (cancel)="closeModal()"
+    (confirm)="save()">
+
+    <div class="learning-form">
+        <section>
+            <h3 class="section-title">Idioma</h3>
+            <div class="chip-list">
+                @for (item of allLanguages; track item) {
+                <button type="button" class="chip" [class.selected]="language() === item"
+                    [attr.aria-pressed]="language() === item" (click)="selectLanguage(item)">
+                    {{ LanguageDescription[item] }}
+                </button>
+                }
+            </div>
+        </section>
+
+        <section>
+            <h3 class="section-title">Nível atual</h3>
+            <div class="chip-list">
+                @for (level of allLevels; track level) {
+                <button type="button" class="chip" [class.selected]="currentLevel() === level"
+                    [attr.aria-pressed]="currentLevel() === level" (click)="selectCurrentLevel(level)">
+                    {{ level }}
+                </button>
+                }
+            </div>
+        </section>
+
+        <section>
+            <h3 class="section-title">Nível desejado</h3>
+            <div class="chip-list">
+                @for (level of allLevels; track level) {
+                <button type="button" class="chip" [class.selected]="targetLevel() === level"
+                    [attr.aria-pressed]="targetLevel() === level" [disabled]="!isTargetLevelAvailable(level)"
+                    (click)="selectTargetLevel(level)">
+                    {{ level }}
+                </button>
+                }
+            </div>
+        </section>
+
+        <section>
+            <h3 class="section-title">Objetivos</h3>
+            <div class="chip-list">
+                @for (goal of allGoals; track goal) {
+                <button type="button" class="chip" [class.selected]="goals().includes(goal)"
+                    [attr.aria-pressed]="goals().includes(goal)" (click)="toggleGoal(goal)">
+                    {{ LearningGoalDescription[goal] }}
+                </button>
+                }
+            </div>
+        </section>
+
+        @if (wantsCertification()) {
+        <section>
+            <h3 class="section-title">Certificações de interesse</h3>
+            @if (!language() || !targetLevel()) {
+            <p class="section-hint">Selecione o idioma e o nível desejado para ver as certificações.</p>
+            } @else {
+            <div class="chip-list">
+                @for (certification of languageCertifications(); track certification) {
+                <button type="button" class="chip" [class.selected]="certificationInterests().includes(certification)"
+                    [attr.aria-pressed]="certificationInterests().includes(certification)"
+                    [disabled]="!isCertificationAvailable(certification)"
+                    [attr.title]="'Abrange os níveis ' + certificationRange(certification)"
+                    (click)="toggleCertification(certification)">
+                    {{ CertificationDescription[certification] }}
+                    <span class="chip-range">{{ certificationRange(certification) }}</span>
+                </button>
+                } @empty {
+                <p class="section-hint">Nenhuma certificação cadastrada para este idioma.</p>
+                }
+            </div>
+            }
+        </section>
+        }
+
+        <section>
+            <h3 class="section-title">Habilidades prioritárias</h3>
+            <div class="chip-list">
+                @for (skill of allSkills; track skill) {
+                <button type="button" class="chip" [class.selected]="prioritySkills().includes(skill)"
+                    [attr.aria-pressed]="prioritySkills().includes(skill)" (click)="toggleSkill(skill)">
+                    {{ LanguageSkillDescription[skill] }}
+                </button>
+                }
+            </div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <h3 class="section-title">Meta</h3>
+                @if (goalTitle() || goalDate()) {
+                <button type="button" class="link-button" (click)="clearGoal()">Remover meta</button>
+                }
+            </div>
+            <p class="section-hint">Opcional. Defina um objetivo com prazo, como uma prova ou viagem.</p>
+
+            <div class="goal-fields">
+                <div class="field">
+                    <label class="label" for="goal-title">Título</label>
+                    <input id="goal-title" class="input" type="text" placeholder="Ex.: Fazer o TOEFL"
+                        [maxLength]="goalTitleMaxLength" [value]="goalTitle()" (input)="onGoalTitleInput($event)" />
+                    <span class="counter">{{ goalTitle().length }}/{{ goalTitleMaxLength }}</span>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="goal-date">Data</label>
+                    <input id="goal-date" class="input" type="date" [min]="minGoalDate()" [value]="goalDate()"
+                        (input)="onGoalDateInput($event)" />
+                </div>
+            </div>
+
+            @if (goalValidationError(); as message) {
+            @if (submitted() || (goalTitle() && goalDate())) {
+            <p class="field-message error">{{ message }}</p>
+            }
+            }
+        </section>
+
+        @if (submitted() && requiredFieldsError(); as message) {
+        <p class="field-message error">{{ message }}</p>
+        }
+    </div>
+</app-common-modal>
