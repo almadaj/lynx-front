@@ -11,7 +11,7 @@
 .profile-page {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
     max-width: 1500px;
     margin: 0 auto;
     padding: 12px;
@@ -100,7 +100,7 @@
     }
 }
 
-.identity .badge {
+.identity-meta .badge:not(.inactive) {
     @include tone(green);
 }
 
@@ -161,67 +161,25 @@
     gap: 16px;
 }
 
-.section-heading {
+.identity-meta {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-
-    h2 {
-        margin: 0;
-        font-size: 18px;
-    }
-}
-
-.icon-blob {
-    @include icon-blob(40px, 22px, $radius-md);
-}
-
-.heading-actions {
-    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
 }
 
-.edit-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border: 1px solid $border-strong;
-    border-radius: $radius-pill;
-    background: $surface;
-    color: $navy;
-    cursor: pointer;
+// Instituições ficam no card de identidade, liberando o grid para os cards de seção.
+.identity-companies {
+    flex: 1 1 280px;
+    min-width: 0;
+    padding-left: 20px;
+    border-left: 1px solid $border;
 
-    mat-icon {
-        width: 18px;
-        height: 18px;
-        font-size: 18px;
-    }
-
-    &:hover {
-        border-color: $navy;
-        background: $surface-soft;
-    }
-}
-
-.info-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin: 0;
-
-    dt {
+    h2 {
+        margin: 0 0 10px;
         color: $text-secondary;
-        font-size: 12px;
-    }
-
-    dd {
-        margin: 2px 0 0;
-        font-size: 15px;
-        font-weight: 500;
-        overflow-wrap: anywhere;
+        font-size: 13px;
+        font-weight: 600;
     }
 }
 
@@ -238,7 +196,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 12px;
+        padding: 8px 12px;
         border-radius: $radius-md;
         background: $surface-soft;
     }
@@ -260,8 +218,49 @@
     font-size: 14px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: $breakpoint-md) {
     .grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .profile-page {
+        gap: 12px;
+        padding: 8px;
+    }
+
+    .page-title {
+        padding: 8px 8px 0;
+
+        h1 {
+            font-size: 24px;
+        }
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .identity {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .avatar-wrapper {
+        align-self: center;
+    }
+
+    .identity-meta {
+        justify-content: center;
+    }
+
+    .identity-companies {
+        flex-basis: auto;
+        padding: 16px 0 0;
+        border-left: none;
+        border-top: 1px solid $border;
+        text-align: left;
     }
 }

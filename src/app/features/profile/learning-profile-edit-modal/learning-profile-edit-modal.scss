@@ -1,0 +1,76 @@
+@use 'tokens' as *;
+
+.learning-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: min(460px, 100%);
+}
+
+.section-title {
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: $text-primary;
+}
+
+.section-hint {
+    margin: 0;
+    font-size: 13px;
+    color: $text-secondary;
+}
+
+.chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-primary;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background $transition, border-color $transition, color $transition;
+
+    &:hover {
+        background: $surface-hover;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+
+    &.selected {
+        border-color: $primary;
+        background: $primary;
+        color: $surface;
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        background: $surface;
+    }
+}
+
+.chip-range {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.field-message {
+    margin: 0;
+    font-size: 13px;
+
+    &.error {
+        color: $danger;
+    }
+}

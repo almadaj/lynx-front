@@ -52,3 +52,10 @@ $radius-pill: 999px;
 $shadow-hover: 0 8px 20px rgba(60, 65, 120, 0.12);
 $focus-ring: 0 0 0 3px rgba(102, 99, 217, 0.15);
 $transition: 0.2s ease;
+
+// Breakpoints (desktop-first: use com `max-width`)
+// Ex.: `@media (max-width: $breakpoint-sm) { ... }`
+$breakpoint-xs: 480px;  // celulares pequenos
+$breakpoint-sm: 600px;  // celulares
+$breakpoint-md: 900px;  // tablets
+$breakpoint-lg: 1100px; // notebooks pequenos

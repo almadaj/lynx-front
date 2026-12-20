@@ -35,61 +35,23 @@
         <div class="identity-info">
             <h2>{{ user.name }}</h2>
             <p>{{ user.email }}</p>
-            <span class="badge" [class.inactive]="!user.active">
-                {{ user.active ? 'Conta ativa' : 'Conta inativa' }}
-            </span>
+            <div class="identity-meta">
+                <span class="badge" [class.inactive]="!user.active">
+                    {{ user.active ? 'Conta ativa' : 'Conta inativa' }}
+                </span>
+
+                @if (user.profilePhoto) {
+                <button type="button" class="outline-button" [disabled]="photoBusy()"
+                    (click)="openRemovePhotoModal()">
+                    <mat-icon>delete</mat-icon>
+                    {{ removingPhoto() ? 'Removendo...' : 'Remover foto' }}
+                </button>
+                }
+            </div>
         </div>
 
-        @if (user.profilePhoto) {
-        <button type="button" class="outline-button" [disabled]="photoBusy()" (click)="openRemovePhotoModal()">
-            <mat-icon>delete</mat-icon>
-            {{ removingPhoto() ? 'Removendo...' : 'Remover foto' }}
-        </button>
-        }
-    </div>
-
-    <app-common-modal [isOpen]="removePhotoModalOpen()" title="Remover foto de perfil"
-        content="Tem certeza que deseja remover sua foto de perfil?" confirmButtonText="Remover foto"
-        (close)="closeRemovePhotoModal()" (cancel)="closeRemovePhotoModal()" (confirm)="confirmRemovePhoto()" />
-
-    <app-profile-edit-modal [isOpen]="editModalOpen()" [user]="user" (close)="closeEditModal()"
-        (saved)="onProfileSaved($event)" />
-
-    <div class="grid">
-        <div class="card">
-            <div class="section-heading">
-                <h2>Dados pessoais</h2>
-                <div class="heading-actions">
-                    <button class="edit-button" type="button" aria-label="Editar dados pessoais"
-                        (click)="openEditModal()">
-                        <mat-icon>edit</mat-icon>
-                        Editar
-                    </button>
-                    <div class="icon-blob"><mat-icon>person</mat-icon></div>
-                </div>
-            </div>
-
-            <dl class="info-list">
-                <div>
-                    <dt>Nome</dt>
-                    <dd>{{ user.name }}</dd>
-                </div>
-                <div>
-                    <dt>E-mail</dt>
-                    <dd>{{ user.email }}</dd>
-                </div>
-                <div>
-                    <dt>Data de nascimento</dt>
-                    <dd>{{ user.birth ? (user.birth | date: 'dd/MM/yyyy') : '-' }}</dd>
-                </div>
-            </dl>
-        </div>
-
-        <div class="card">
-            <div class="section-heading">
-                <h2>Instituições</h2>
-                <div class="icon-blob"><mat-icon>store</mat-icon></div>
-            </div>
+        <div class="identity-companies">
+            <h2>Instituições</h2>
 
             @if (user.companies.length) {
             <ul class="company-list">
@@ -108,5 +70,15 @@
             }
         </div>
     </div>
+
+    <div class="grid">
+        <app-personal-info-card [user]="user" (saved)="onProfileSaved($event)" />
+        <app-learning-profile-card />
+    </div>
     }
 </section>
+
+<!-- Fora do .profile-page: como item do flex, o modal fechado somava um gap vazio entre os cards -->
+<app-common-modal [isOpen]="removePhotoModalOpen()" title="Remover foto de perfil"
+    content="Tem certeza que deseja remover sua foto de perfil?" confirmButtonText="Remover foto"
+    (close)="closeRemovePhotoModal()" (cancel)="closeRemovePhotoModal()" (confirm)="confirmRemovePhoto()" />

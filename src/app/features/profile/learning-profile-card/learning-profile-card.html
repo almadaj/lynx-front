@@ -1,0 +1,68 @@
+<div class="section-heading">
+    <h2>Interesses de aprendizagem</h2>
+    <div class="heading-actions">
+        @if (!loading() && !error()) {
+        <button class="edit-button" type="button" aria-label="Editar interesses de aprendizagem" (click)="openModal()">
+            <mat-icon>{{ isFilled() ? 'edit' : 'add' }}</mat-icon>
+            {{ isFilled() ? 'Editar' : 'Preencher' }}
+        </button>
+        }
+        <div class="icon-blob"><mat-icon>school</mat-icon></div>
+    </div>
+</div>
+
+@if (loading()) {
+<p class="empty">Carregando...</p>
+} @else if (error()) {
+<div class="empty">
+    <p>Não foi possível carregar seus interesses de aprendizagem.</p>
+    <button type="button" class="edit-button" (click)="loadLearningProfile()">Tentar novamente</button>
+</div>
+} @else if (learningProfile(); as profile) {
+@if (profile.language && profile.currentLevel && profile.targetLevel) {
+<dl class="info-list">
+    <div>
+        <dt>Idioma</dt>
+        <dd>{{ LanguageDescription[profile.language] }}</dd>
+    </div>
+    <div>
+        <dt>Nível atual → desejado</dt>
+        <dd>
+            {{ profile.currentLevel }}
+            → {{ profile.targetLevel }}
+        </dd>
+    </div>
+    <div>
+        <dt>Objetivos</dt>
+        <dd class="badge-list">
+            @for (goal of profile.goals; track goal) {
+            <span class="badge">{{ LearningGoalDescription[goal] }}</span>
+            }
+        </dd>
+    </div>
+    <div>
+        <dt>Habilidades prioritárias</dt>
+        <dd class="badge-list">
+            @for (skill of profile.prioritySkills; track skill) {
+            <span class="badge">{{ LanguageSkillDescription[skill] }}</span>
+            }
+        </dd>
+    </div>
+    @if (profile.certificationInterests.length) {
+    <div>
+        <dt>Certificações de interesse</dt>
+        <dd class="badge-list">
+            @for (certification of profile.certificationInterests; track certification) {
+            <span class="badge">{{ CertificationDescription[certification] }}</span>
+            }
+        </dd>
+    </div>
+    }
+</dl>
+} @else {
+<p class="empty">Conte o que você quer aprender para personalizarmos sua experiência.</p>
+}
+}
+
+<app-learning-profile-edit-modal [isOpen]="modalOpen()" [learningProfile]="learningProfile()" (close)="closeModal()"
+    (saved)="onSaved($event)" />

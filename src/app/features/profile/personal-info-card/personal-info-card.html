@@ -1,0 +1,27 @@
+<div class="section-heading">
+    <h2>Dados pessoais</h2>
+    <div class="heading-actions">
+        <button class="edit-button" type="button" aria-label="Editar dados pessoais" (click)="openEditModal()">
+            <mat-icon>edit</mat-icon>
+            Editar
+        </button>
+        <div class="icon-blob"><mat-icon>person</mat-icon></div>
+    </div>
+</div>
+
+<dl class="info-list">
+    <div>
+        <dt>Nome</dt>
+        <dd>{{ user.name }}</dd>
+    </div>
+    <div>
+        <dt>E-mail</dt>
+        <dd>{{ user.email }}</dd>
+    </div>
+    <div>
+        <dt>Data de nascimento</dt>
+        <dd>{{ user.birth ? (user.birth | date: 'dd/MM/yyyy') : '-' }}</dd>
+    </div>
+</dl>
+
+<app-profile-edit-modal [isOpen]="editModalOpen()" [user]="user" (close)="closeEditModal()" (saved)="onSaved($event)" />

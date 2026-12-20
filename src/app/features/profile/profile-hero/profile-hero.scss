@@ -1,0 +1,178 @@
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Cabeçalho da página e identidade do usuário no mesmo bloco, para economizar altura.
+:host {
+    @include card;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    overflow: hidden;
+    padding: 20px 24px;
+    background: linear-gradient(120deg, $surface, $surface-hover);
+}
+
+.hero-decoration {
+    position: absolute;
+    right: 24px;
+    bottom: -28px;
+    width: 140px;
+    height: 140px;
+    font-size: 140px;
+    color: $primary;
+    opacity: 0.07;
+    pointer-events: none;
+}
+
+.hero-text {
+    @include page-heading;
+    flex: 1;
+    min-width: 0;
+
+    h1 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 4px 0 2px;
+        font-size: 26px;
+    }
+
+    p {
+        overflow-wrap: anywhere;
+    }
+}
+
+.wave {
+    width: 26px;
+    height: 26px;
+    font-size: 26px;
+    color: map.get($tones, yellow, text);
+}
+
+.hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    overflow: hidden;
+    border: 3px solid $surface;
+    border-radius: 50%;
+    background: $primary;
+    box-shadow: $shadow-hover;
+    color: $surface;
+    font-size: 26px;
+    font-weight: 700;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.badge {
+    @include badge(purple);
+}
+
+.status {
+    @include tone(green);
+
+    &.inactive {
+        @include tone(red);
+    }
+}
+
+.avatar-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.edit-photo {
+    position: absolute;
+    right: -4px;
+    bottom: -2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid $surface;
+    border-radius: 50%;
+    background: $navy;
+    color: $surface;
+    cursor: pointer;
+
+    mat-icon {
+        width: 14px;
+        height: 14px;
+        font-size: 14px;
+    }
+
+    &:hover {
+        background: $navy-hover;
+    }
+
+    &.disabled {
+        background: $navy-disabled;
+        pointer-events: none;
+    }
+}
+
+// Ação secundária: discreta, sem disputar atenção com o conteúdo.
+.remove-photo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: flex-start;
+    padding: 6px 10px;
+    border: none;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $text-secondary;
+    font-size: 13px;
+    cursor: pointer;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+
+    &:hover:not(:disabled) {
+        background: map.get($tones, red, background);
+        color: $danger;
+    }
+
+    &:disabled {
+        color: $text-tertiary;
+        cursor: default;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    :host {
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 16px;
+    }
+
+    .hero-text h1 {
+        font-size: 22px;
+    }
+
+    .remove-photo {
+        order: 1;
+    }
+}

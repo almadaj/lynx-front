@@ -60,6 +60,32 @@ Follow the student-dashboard structure for new pages:
 - Subtle hover elevation on clickable cards (`hover-lift`).
 - Purple-tinted grays (`$text-secondary`, `$text-tertiary`) instead of neutral grays.
 
+## Breakpoints
+
+Breakpoints are tokens in `_tokens.scss`. The approach is desktop-first, so use `max-width`:
+
+| Token            | Value  | Target              |
+| ---------------- | ------ | ------------------- |
+| `$breakpoint-xs` | 480px  | Small phones        |
+| `$breakpoint-sm` | 600px  | Phones              |
+| `$breakpoint-md` | 900px  | Tablets             |
+| `$breakpoint-lg` | 1100px | Small laptops       |
+
+```scss
+@media (max-width: $breakpoint-sm) {
+    .card {
+        padding: 16px;
+    }
+}
+```
+
+- Use the tokens instead of hardcoded pixel values in new or changed media queries.
+- Do not create one-off breakpoints. If a layout breaks between tokens, adjust the layout (`flex-wrap`, `minmax`, `auto-fit`) before adding a value.
+- Multi-column grids should collapse to one column at `$breakpoint-md`.
+- At `$breakpoint-sm`, reduce page padding and gaps, card padding (16px) and the `h1` size (about 24px), and stack horizontal groups (header + actions, identity rows) when they do not fit.
+- Prefer intrinsic layouts (`repeat(auto-fit, minmax(...))`) for lists of info items, so wide screens use horizontal space instead of growing vertically.
+- Keep closed modals (`app-common-modal`) out of flex/grid containers that use `gap`: even when empty they count as items and add blank space.
+
 ## Layout
 
 - Prefer responsive layouts.
