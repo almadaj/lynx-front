@@ -35,9 +35,20 @@
         <div class="overview-card cefr-overview">
             <div class="cefr-content">
                 <span>Your CEFR Level</span>
-                <strong>{{ overview.cefrLevel }}</strong>
-                <p>Confidence · Steady</p>
-                <small>{{ overview.cefrProgress }}% progress</small>
+                @if (loading()) {
+                <p>Carregando...</p>
+                } @else if (error()) {
+                <p>Não foi possível carregar seu nível.</p>
+                <button type="button" class="cefr-action" (click)="loadDashboard()">Tentar novamente</button>
+                } @else if (currentLevel(); as level) {
+                <strong>{{ level }}</strong>
+                <p>{{ LanguageLevelDescription[level] }}</p>
+                } @else {
+                <p>Você ainda não tem um nível definido.</p>
+                <button type="button" class="cefr-action" (click)="onStartLevelTest()">
+                    Fazer teste de nível <mat-icon>arrow_forward</mat-icon>
+                </button>
+                }
             </div>
 
             <div class="cefr-art">
@@ -101,42 +112,65 @@
             <div class="section-heading">
                 <div>
                     <h2>Exam Date</h2>
-                    <p>{{ exam.name }} exam</p>
+                    @if (goalTitle(); as title) {
+                    <p>{{ title }}</p>
+                    }
                 </div>
                 <mat-icon>calendar_month</mat-icon>
             </div>
 
+            @if (loading()) {
+            <p class="exam-message">Carregando...</p>
+            } @else if (error()) {
+            <p class="exam-message">Não foi possível carregar sua meta.</p>
+            } @else if (countdown(); as time) {
             <div class="exam-card">
-                <span class="exam-date">{{ exam.date }}</span>
+                <span class="exam-date">{{ formattedGoalDate() }}</span>
 
                 <div class="countdown-grid">
                     <div class="countdown-item">
-                        <strong>3</strong>
+                        <strong>{{ time.months }}</strong>
                         <span>Months</span>
                     </div>
                     <div class="countdown-item">
-                        <strong>23</strong>
+                        <strong>{{ time.days }}</strong>
                         <span>Days</span>
                     </div>
                     <div class="countdown-item">
-                        <strong>12</strong>
+                        <strong>{{ time.hours }}</strong>
                         <span>Hours</span>
                     </div>
                     <div class="countdown-item">
-                        <strong>32</strong>
+                        <strong>{{ time.minutes }}</strong>
                         <span>Minutes</span>
                     </div>
                 </div>
 
                 <p class="exam-message">
                     <mat-icon>star</mat-icon>
+                    @if (goalPassed()) {
+                    A data da sua meta já passou. Que tal definir uma nova?
+                    } @else {
                     You're in the sweet spot. Keep the momentum going.
+                    }
                 </p>
 
-                <button type="button" (click)="onExamDateClick()">
-                    Exam details <mat-icon>arrow_forward</mat-icon>
+                <button type="button" (click)="goToProfile()">
+                    Editar meta <mat-icon>arrow_forward</mat-icon>
                 </button>
             </div>
+            } @else {
+            <div class="exam-card">
+                <p class="exam-message">
+                    <mat-icon>flag</mat-icon>
+                    Você ainda não definiu uma meta.
+                </p>
+
+                <button type="button" class="goal-action" (click)="goToProfile()">
+                    <mat-icon>flag</mat-icon> Definir meta
+                </button>
+            </div>
+            }
         </div>
     </section>
 </section>

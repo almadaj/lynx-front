@@ -13,6 +13,7 @@ import {
     MOCK_COMPANY_ID,
     MOCK_COURSES,
     MOCK_CURRICULUM,
+    MOCK_MANAGEMENT_DASHBOARD,
     MOCK_MEMBERS,
     MOCK_NOTIFICATIONS,
     MOCK_QUESTIONS,
@@ -43,6 +44,12 @@ const MOCK_USER: AuthUser = {
     ]
 }
 
+function mockDashboard(): unknown {
+    if (MOCK_ROLE === Role.STUDENT) return { role: Role.STUDENT, currentLevel: null, goalTitle: null, goalDate: null }
+    if (MOCK_ROLE === Role.HEADTEACHER || MOCK_ROLE === Role.PRINCIPAL || MOCK_ROLE === Role.ADMIN) return { ...MOCK_MANAGEMENT_DASHBOARD, role: MOCK_ROLE }
+    return null
+}
+
 function mockGet(path: string, params: URLSearchParams): unknown {
     if (path === '/auth/me') return MOCK_USER
 
@@ -69,6 +76,7 @@ function mockGet(path: string, params: URLSearchParams): unknown {
             if (child === 'teachers') return MOCK_TEACHERS
             if (child === 'students') return MOCK_STUDENTS
             if (child === 'curriculum') return MOCK_CURRICULUM
+            if (child === 'dashboard') return mockDashboard()
             if (child === 'member') return MOCK_MEMBERS.find(item => item.userCompanyId === childId) ?? null
             return MOCK_COMPANY
 

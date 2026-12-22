@@ -1,6 +1,7 @@
 import { AccessCodeResponseDTO } from '../../models/accessCode.model'
 import { CompanyResponseDTO } from '../../models/company.model'
 import { CourseClassResponseDTO, StudentDTO } from '../../models/courseClass.model'
+import { ManagementDashboardDTO } from '../../models/dashboard.model'
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
 import { Language, LanguageLevel } from '../../models/language.model'
 import { NotificationResponse } from '../../models/notification.model'
@@ -337,5 +338,38 @@ export function mockQuestionPage(params: URLSearchParams): Page<QuestionResponse
         first: true,
         last: true,
         empty: content.length === 0
+    }
+}
+
+export const MOCK_MANAGEMENT_DASHBOARD: ManagementDashboardDTO = {
+    role: Role.ADMIN,
+    totalClasses: 14,
+    activeClasses: 11,
+    activeClassesWithoutTeacher: 2,
+    totalStudents: 186,
+    activeTeachers: 9,
+    studentsWithoutClass: 7,
+    activeClassesByLevel: {
+        [LanguageLevel.A1]: 3,
+        [LanguageLevel.A2]: 2,
+        [LanguageLevel.B1]: 3,
+        [LanguageLevel.B2]: 2,
+        [LanguageLevel.C1]: 1,
+        [LanguageLevel.C2]: 0
+    },
+    studentsByCurrentLevel: {
+        [LanguageLevel.A1]: 41,
+        [LanguageLevel.A2]: 38,
+        [LanguageLevel.B1]: 52,
+        [LanguageLevel.B2]: 31,
+        [LanguageLevel.C1]: 12,
+        [LanguageLevel.C2]: 3
+    },
+    studentsWithLearningProfile: 124,
+    certificationInterests: {
+        [Certification.TOEFL]: 48,
+        [Certification.IELTS]: 31,
+        [Certification.CAMBRIDGE]: 22,
+        [Certification.DELE]: 9
     }
 }
