@@ -277,3 +277,35 @@
     flex-wrap: wrap;
     gap: 12px;
 }
+@media (max-width: $breakpoint-sm) {
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .title-row {
+        flex-wrap: wrap;
+    }
+
+    .main-title {
+        font-size: 24px;
+    }
+
+    .company-select {
+        width: 100%;
+    }
+
+    .info-card {
+        padding: 16px;
+    }
+
+    .teachers-list {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .pill {
+        white-space: normal;
+    }
+}

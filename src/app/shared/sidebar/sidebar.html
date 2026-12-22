@@ -1,3 +1,7 @@
+@if (isCompact() && isOpen()) {
+<div class="sidebar-backdrop" (click)="close()" aria-hidden="true"></div>
+}
+
 <nav class="sidebar" [class.closed]="!isOpen()">
     <div class="logo-container">
         @if(isOpen()){
@@ -10,7 +14,8 @@
     <div class="options">
         <ul>
             <li class="menu-link">
-                <button class="toggle-button" (click)="toggle()">
+                <button class="toggle-button" type="button" (click)="toggle()"
+                    [attr.aria-label]="isOpen() ? 'Recolher menu' : 'Expandir menu'" [attr.aria-expanded]="isOpen()">
                     <mat-icon class="menu-icon">menu</mat-icon>
                 </button>
                 @if (isOpen()) {

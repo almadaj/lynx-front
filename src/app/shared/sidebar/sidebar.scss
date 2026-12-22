@@ -81,7 +81,7 @@ $sidebar-divider: rgba($lavender, 0.14);
     color: $surface;
     padding: 1rem;
     border-radius: 0 $radius-lg $radius-lg 0;
-    transition: width 0.25s ease, opacity 0.25s ease;
+    transition: width 0.25s ease, box-shadow 0.25s ease;
 
     li {
         list-style: none;
@@ -282,4 +282,47 @@ $sidebar-divider: rgba($lavender, 0.14);
 .sidebar.closed .notification-button {
     justify-content: center;
     padding: 10px 0;
+}
+
+// Telas menores: a sidebar ocupa só a largura recolhida no layout e,
+// quando aberta, se sobrepõe ao conteúdo com sombra e fundo desfocado
+:host(.compact) {
+    position: relative;
+    z-index: 100;
+    flex: 0 0 70px;
+    width: 70px;
+    height: 100%;
+
+    .sidebar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1;
+        overflow-y: auto;
+
+        &:not(.closed) {
+            box-shadow: 12px 0 32px rgba($navy, 0.28);
+        }
+    }
+}
+
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba($navy, 0.3);
+    backdrop-filter: blur(4px);
+    animation: backdrop-fade-in 0.25s ease;
+}
+
+@keyframes backdrop-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .content {
+        padding: 16px 12px;
+    }
 }

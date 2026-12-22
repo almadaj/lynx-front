@@ -43,3 +43,13 @@
         transform: translateX(0);
     }
 }
+
+@media (max-width: $breakpoint-sm) {
+    .toast {
+        right: 12px;
+        left: 12px;
+        top: 12px;
+        min-width: 0;
+        max-width: none;
+    }
+}

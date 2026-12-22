@@ -1,3 +1,5 @@
+@use 'tokens' as *;
+
 :host {
     display: block;
     min-height: 100%;
@@ -137,8 +139,9 @@
 
 .notification-item {
     position: relative;
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
     gap: 16px;
     padding: 22px;
     overflow: hidden;
@@ -200,7 +203,6 @@
 /* Conteúdo */
 
 .notification-content {
-    flex: 1;
     min-width: 0;
 }
 
@@ -215,6 +217,7 @@
         font-size: 15px;
         font-weight: 700;
         line-height: 1.5;
+        overflow-wrap: anywhere;
     }
 }
 
@@ -389,6 +392,8 @@
 }
 
 .mark-read-button {
+    flex-shrink: 0;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -429,6 +434,7 @@
 }
 
 .read-label {
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -439,5 +445,14 @@
         width: 12px;
         height: 12px;
         font-size: 12px;
+    }
+}
+
+// Em telas estreitas a ação vai para baixo do texto, liberando largura para o conteúdo
+@media (max-width: $breakpoint-sm) {
+    .mark-read-button,
+    .read-label {
+        grid-column: 2;
+        justify-self: start;
     }
 }

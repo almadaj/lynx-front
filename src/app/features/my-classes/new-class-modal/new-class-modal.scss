@@ -1,3 +1,5 @@
+@use 'tokens' as *;
+
 .social-modal {
     display: flex;
     align-items: center;
@@ -235,7 +237,37 @@
     }
 }
 
-@media (max-width: 480px) {
+// Telas estreitas: o rótulo de cada etapa vai para baixo do número,
+// para que as três etapas caibam na largura do modal
+@media (max-width: $breakpoint-sm) {
+    .wizard-steps {
+        align-items: flex-start;
+        gap: 4px;
+        padding: 0;
+
+        .wizard-step {
+            flex-direction: column;
+            flex-shrink: 1;
+            min-width: 0;
+            gap: 4px;
+        }
+
+        .step-line {
+            margin-top: 12px;
+        }
+    }
+
+    .first-row {
+        flex-direction: column;
+        align-items: stretch;
+
+        .max-students-field {
+            width: auto;
+        }
+    }
+}
+
+@media (max-width: $breakpoint-xs) {
     .same-row {
         flex-direction: column;
     }
