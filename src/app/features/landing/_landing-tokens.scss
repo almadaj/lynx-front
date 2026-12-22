@@ -23,6 +23,11 @@ $transition: app.$transition;
 $page-gutter: clamp(16px, 5vw, 72px);
 $content-width: 1200px;
 
+// Alturas de viewport típicas de notebooks (largos, mas baixos).
+// Complementam os breakpoints de largura do app, que não cobrem altura.
+$viewport-short: 860px;
+$viewport-shorter: 700px;
+
 // Palavra em destaque: serifada e itálica
 @mixin accent-word($color: $wine) {
     font-family: $font-serif;
