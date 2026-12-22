@@ -1,9 +1,8 @@
-<section class="management-dashboard">
-    <header class="dashboard-title">
-        <span>ÁREA DA GESTÃO</span>
-        <h1>Visão geral da instituição</h1>
-        <p>Acompanhe turmas, alunos e ocupação em um só lugar.</p>
-    </header>
+<section class="dashboard-page">
+    <app-dashboard-hero [eyebrow]="eyebrow()" title="Olá, bem-vindo!"
+        subtitle="Acompanhe turmas, alunos e professores da instituição." [stats]="heroStats()" />
+
+    <app-dashboard-shortcuts [shortcuts]="shortcuts()" />
 
     @if (loading()) {
     <div class="panel state-panel">Carregando...</div>
@@ -13,95 +12,51 @@
         <button type="button" class="retry-button" (click)="loadDashboard()">Tentar novamente</button>
     </div>
     } @else if (dashboard(); as data) {
-    <section class="kpi-grid">
-        @for (kpi of kpis(); track kpi.label) {
-        <article class="panel kpi-card">
-            <div class="kpi-icon" [class]="'tone-' + kpi.tone">
-                <mat-icon>{{ kpi.icon }}</mat-icon>
-            </div>
-            <div class="kpi-content">
-                <span>{{ kpi.label }}</span>
-                <strong>{{ kpi.value }}</strong>
-                <small>{{ kpi.detail }}</small>
-            </div>
-        </article>
-        }
-    </section>
-
     <section class="dashboard-grid">
         <article class="panel">
             <header class="panel-heading">
+                <span class="heading-icon tone-red"><mat-icon>priority_high</mat-icon></span>
                 <div>
                     <h2>Pontos de atenção</h2>
-                    <p>Itens que precisam de acompanhamento</p>
+                    <p>{{ allClear() ? 'Tudo certo por aqui!' : 'Itens que precisam de acompanhamento' }}</p>
                 </div>
-                <mat-icon>priority_high</mat-icon>
             </header>
 
-            <ul class="attention-list">
+            <div class="attention-grid">
                 @for (item of attentionItems(); track item.label) {
-                <li [class.alert]="item.value > 0">
+                <div class="attention-tile" [class]="'tone-' + (item.value > 0 ? item.tone : 'green')">
                     <mat-icon>{{ item.value > 0 ? item.icon : 'check_circle' }}</mat-icon>
-                    <span>{{ item.label }}</span>
                     <strong>{{ item.value }}</strong>
-                </li>
+                    <span>{{ item.label }}</span>
+                </div>
                 }
-            </ul>
+            </div>
         </article>
+
         <article class="panel">
             <header class="panel-heading">
+                <span class="heading-icon tone-yellow"><mat-icon>flag</mat-icon></span>
                 <div>
-                    <h2>Interesse em certificações</h2>
-                    <p>
-                        {{ data.studentsWithLearningProfile }} de {{ data.totalStudents }} alunos
-                        ({{ learningProfileCoverage() }}%) preencheram o perfil de aprendizagem
-                    </p>
+                    <h2>Objetivos de aprendizagem</h2>
+                    <p>O que motiva os {{ data.studentsWithLearningProfile }} alunos com perfil preenchido</p>
                 </div>
-                <mat-icon>workspace_premium</mat-icon>
             </header>
 
-            @if (certificationBars().length) {
-            <ul class="bar-list">
-                @for (bar of certificationBars(); track bar.label) {
-                <li>
-                    <span>{{ bar.label }}</span>
-                    <div class="bar-track">
-                        <div class="bar-fill" [style.width.%]="bar.percent"></div>
-                    </div>
-                    <strong>{{ bar.value }}</strong>
-                </li>
-                }
-            </ul>
-            } @else {
-            <p class="empty-message">Nenhum aluno demonstrou interesse em certificações ainda.</p>
-            }
+            <app-ranked-bar-chart [items]="learningGoals()"
+                emptyMessage="Nenhum aluno definiu objetivos de aprendizagem ainda." />
         </article>
 
         @for (chart of levelCharts(); track chart.title) {
         <article class="panel">
             <header class="panel-heading">
+                <span class="heading-icon" [class]="'tone-' + chart.tone"><mat-icon>{{ chart.icon }}</mat-icon></span>
                 <div>
                     <h2>{{ chart.title }}</h2>
                     <p>{{ chart.subtitle }}</p>
                 </div>
-                <mat-icon>{{ chart.icon }}</mat-icon>
             </header>
 
-            @if (chart.empty) {
-            <p class="empty-message">Nenhum registro por nível ainda.</p>
-            } @else {
-            <div class="column-chart" role="list">
-                @for (bar of chart.bars; track bar.label) {
-                <div class="column" role="listitem" [attr.aria-label]="bar.label + ': ' + bar.value">
-                    <small>{{ bar.value }}</small>
-                    <div class="column-track">
-                        <div class="column-fill" [style.height.%]="bar.percent"></div>
-                    </div>
-                    <span>{{ bar.label }}</span>
-                </div>
-                }
-            </div>
-            }
+            <app-level-chart [values]="chart.values" />
         </article>
         }
     </section>

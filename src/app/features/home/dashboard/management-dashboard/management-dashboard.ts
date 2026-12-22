@@ -1,50 +1,36 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core'
 import { MatIconModule } from '@angular/material/icon'
-import { Certification, CertificationDescription } from '../../../../models/curriculum.model'
-import { ManagementDashboardDTO } from '../../../../models/dashboard.model'
+import { isManagementDashboard, ManagementDashboardDTO } from '../../../../models/dashboard.model'
 import { LanguageLevel } from '../../../../models/language.model'
 import { AuthService } from '../../../../services/api-services/auth.service'
 import { DashboardService } from '../../../../services/api-services/dashboard.service'
-import { Role } from '../../../../shared/enum/role.enum'
 import { ToastService } from '../../../../shared/toaster/toast.service'
-
-type KpiTone = 'blue' | 'green' | 'purple'
-
-interface DashboardKpi {
-    label: string
-    value: number
-    detail: string
-    icon: string
-    tone: KpiTone
-}
+import { DashboardHero, HeroStat } from '../dashboard-hero/dashboard-hero'
+import { DashboardShortcut, DashboardShortcuts } from '../dashboard-shortcuts/dashboard-shortcuts'
+import { DashboardTone, RankedItem, toLearningGoalItems } from '../dashboard-visuals'
+import { LevelChart } from '../level-chart/level-chart'
+import { RankedBarChart } from '../ranked-bar-chart/ranked-bar-chart'
 
 interface AttentionItem {
     label: string
     value: number
     icon: string
+    // Tom usado quando há pendência; sem pendência o item fica verde.
+    tone: DashboardTone
 }
 
-interface ChartBar {
-    label: string
-    value: number
-    // Altura/largura relativa ao maior valor do gráfico (0-100).
-    percent: number
-}
-
-interface LevelChart {
+interface LevelChartPanel {
     title: string
     subtitle: string
     icon: string
-    bars: ChartBar[]
-    empty: boolean
+    tone: DashboardTone
+    values: Record<LanguageLevel, number>
 }
-
-const LEVEL_ORDER: LanguageLevel[] = Object.values(LanguageLevel)
 
 @Component({
     selector: 'app-management-dashboard',
     standalone: true,
-    imports: [MatIconModule],
+    imports: [MatIconModule, DashboardHero, DashboardShortcuts, LevelChart, RankedBarChart],
     templateUrl: './management-dashboard.html',
     styleUrl: './management-dashboard.scss'
 })
@@ -57,14 +43,31 @@ export class ManagementDashboard implements OnInit {
     readonly loading = signal<boolean>(true)
     readonly error = signal<boolean>(false)
 
-    readonly kpis = computed<DashboardKpi[]>(() => {
+    readonly eyebrow = computed(() => {
+        const company = this.authService.currentCompany()?.publicName
+        return company ? `Área da gestão · ${company}` : 'Área da gestão'
+    })
+
+    readonly shortcuts = computed<DashboardShortcut[]>(() => {
+        const companyId = this.authService.currentCompany()?.companyId
+
+        return [
+            { label: 'Turmas', description: 'Turmas e matrículas', icon: 'class', tone: 'blue', route: ['/classes'] },
+            ...(companyId ? [{ label: 'Membros', description: 'Alunos, professores e gestão', icon: 'group', tone: 'green' as const, route: ['/company', companyId, 'member'] }] : []),
+            { label: 'Códigos de acesso', description: 'Convide novos membros', icon: 'vpn_key', tone: 'yellow', route: ['/access-code'] },
+            { label: 'Instituição', description: 'Dados e currículo', icon: 'apartment', tone: 'pink', route: ['/my-company'] }
+        ]
+    })
+
+    readonly heroStats = computed<HeroStat[]>(() => {
         const data = this.dashboard()
         if (!data) return []
 
         return [
-            { label: 'Turmas', value: data.totalClasses, detail: `${data.activeClasses} ativas`, icon: 'class', tone: 'purple' },
-            { label: 'Alunos', value: data.totalStudents, detail: `${data.studentsWithLearningProfile} com perfil de aprendizagem`, icon: 'groups', tone: 'blue' },
-            { label: 'Professores ativos', value: data.activeTeachers, detail: 'Com vínculo ativo', icon: 'school', tone: 'green' }
+            { label: 'Turmas ativas', value: data.activeClasses, total: data.totalClasses, icon: 'class', tone: 'purple' },
+            { label: 'Alunos em turma', value: Math.max(0, data.totalStudents - data.studentsWithoutClass), total: data.totalStudents, icon: 'groups', tone: 'green' },
+            { label: 'Com perfil de aprendizagem', value: data.studentsWithLearningProfile, total: data.totalStudents, icon: 'person_search', tone: 'pink' },
+            { label: 'Professores ativos', value: data.activeTeachers, icon: 'school', tone: 'yellow' }
         ]
     })
 
@@ -73,38 +76,23 @@ export class ManagementDashboard implements OnInit {
         if (!data) return []
 
         return [
-            { label: 'Turmas ativas sem professor', value: data.activeClassesWithoutTeacher, icon: 'person_off' },
-            { label: 'Alunos sem turma', value: data.studentsWithoutClass, icon: 'group_remove' }
+            { label: 'Turmas ativas sem professor', value: data.activeClassesWithoutTeacher, icon: 'person_off', tone: 'red' },
+            { label: 'Alunos sem turma', value: data.studentsWithoutClass, icon: 'group_remove', tone: 'yellow' }
         ]
     })
 
-    readonly levelCharts = computed<LevelChart[]>(() => {
+    readonly allClear = computed(() => this.attentionItems().every(item => item.value === 0))
+
+    readonly learningGoals = computed<RankedItem[]>(() => toLearningGoalItems(this.dashboard()?.learningGoals))
+
+    readonly levelCharts = computed<LevelChartPanel[]>(() => {
         const data = this.dashboard()
         if (!data) return []
 
         return [
-            this.buildLevelChart('Turmas ativas por nível', 'Distribuição das turmas em andamento', 'stacked_bar_chart', data.activeClassesByLevel),
-            this.buildLevelChart('Alunos por nível atual', 'Nível CEFR atual dos alunos', 'bar_chart', data.studentsByCurrentLevel)
+            { title: 'Turmas ativas por nível', subtitle: 'Distribuição das turmas em andamento', icon: 'stacked_bar_chart', tone: 'blue', values: data.activeClassesByLevel },
+            { title: 'Alunos por nível atual', subtitle: 'Nível CEFR atual dos alunos', icon: 'bar_chart', tone: 'purple', values: data.studentsByCurrentLevel }
         ]
-    })
-
-    readonly certificationBars = computed<ChartBar[]>(() => {
-        const interests = this.dashboard()?.certificationInterests ?? {}
-        const entries = (Object.entries(interests) as [Certification, number][])
-            .filter(([, value]) => value > 0)
-            .sort(([, a], [, b]) => b - a)
-
-        return this.toBars(entries.map(([certification, value]) => ({
-            label: CertificationDescription[certification] ?? certification,
-            value
-        })))
-    })
-
-    readonly learningProfileCoverage = computed<number>(() => {
-        const data = this.dashboard()
-        if (!data?.totalStudents) return 0
-
-        return Math.round((data.studentsWithLearningProfile / data.totalStudents) * 100)
     })
 
     ngOnInit(): void {
@@ -124,7 +112,7 @@ export class ManagementDashboard implements OnInit {
 
         this.dashboardService.findMine(companyId).subscribe({
             next: dashboard => {
-                this.dashboard.set(dashboard.role === Role.STUDENT ? null : dashboard)
+                this.dashboard.set(isManagementDashboard(dashboard) ? dashboard : null)
                 this.loading.set(false)
             },
             error: () => {
@@ -133,19 +121,5 @@ export class ManagementDashboard implements OnInit {
                 this.toastService.error('Não foi possível carregar o dashboard da instituição.')
             }
         })
-    }
-
-    private buildLevelChart(title: string, subtitle: string, icon: string, values: Record<LanguageLevel, number>): LevelChart {
-        const bars = this.toBars(LEVEL_ORDER.map(level => ({ label: level, value: values?.[level] ?? 0 })))
-        return { title, subtitle, icon, bars, empty: bars.every(bar => bar.value === 0) }
-    }
-
-    private toBars(items: { label: string, value: number }[]): ChartBar[] {
-        const max = Math.max(0, ...items.map(item => item.value))
-
-        return items.map(item => ({
-            ...item,
-            percent: max ? (item.value / max) * 100 : 0
-        }))
     }
 }

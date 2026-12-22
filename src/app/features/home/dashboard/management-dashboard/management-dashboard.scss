@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use 'tokens' as *;
 @use 'mixins' as *;
 
@@ -6,7 +7,7 @@
     min-width: 0;
 }
 
-.management-dashboard {
+.dashboard-page {
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -16,12 +17,6 @@
     border-radius: $radius-xl;
     background: $lavender;
     color: $text-primary;
-}
-
-.dashboard-title {
-    padding: 8px 12px 0;
-
-    @include page-heading;
 }
 
 .panel {
@@ -40,48 +35,11 @@
     @include pill-button;
 }
 
-.kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.kpi-card {
-    padding: 16px 20px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.kpi-icon {
-    @include icon-blob(46px, 24px, $radius-md);
-}
-
-@each $tone in ('blue', 'green', 'purple') {
-    .tone-#{$tone} {
-        @include tone($tone);
-    }
-}
-
-.kpi-content {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-
-    span {
-        color: $text-secondary;
-        font-size: 13px;
-    }
-
-    strong {
-        font-size: 26px;
-        line-height: 1.15;
-        font-weight: 800;
-    }
-
-    small {
-        color: $text-tertiary;
-        font-size: 12px;
+@each $name, $tone in $tones {
+    .tone-#{'' + $name} {
+        --tone-bg: #{map.get($tone, background)};
+        --tone-border: #{map.get($tone, border)};
+        --tone-text: #{map.get($tone, text)};
     }
 }
 
@@ -93,133 +51,58 @@
 
 .panel-heading {
     display: flex;
-    justify-content: space-between;
+    align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 
     h2 {
-        margin: 0 0 2px;
         font-size: 17px;
         font-weight: 750;
     }
 
     p {
-        margin: 0;
         color: $text-secondary;
         font-size: 13px;
     }
-
-    > mat-icon {
-        color: $icon-color;
-    }
 }
 
-.empty-message {
-    margin: 10px 0 0;
-    color: $text-secondary;
-    font-size: 13px;
+.heading-icon {
+    @include icon-blob(40px, 22px, $radius-md);
+
+    background: var(--tone-bg);
+    color: var(--tone-text);
 }
 
-.bar-track {
-    overflow: hidden;
-    height: 10px;
-    border-radius: $radius-pill;
-    background: $surface-hover;
+.attention-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
 }
 
-.bar-fill,
-.column-fill {
-    border-radius: inherit;
-    background: linear-gradient(90deg, #7770f5, $primary-hover);
-}
-
-.bar-fill {
-    height: 100%;
-}
-
-.attention-list,
-.bar-list {
+.attention-tile {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
+    gap: 2px;
+    padding: 16px;
+    border: 1px solid var(--tone-border);
+    border-radius: $radius-lg;
+    background: var(--tone-bg);
+    color: var(--tone-text);
 
-.attention-list li {
-    @include tone(green);
+    mat-icon {
+        margin-bottom: 6px;
+    }
 
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    border-radius: $radius-md;
-    font-size: 14px;
+    strong {
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1;
+    }
 
     span {
-        flex: 1;
         color: $text-primary;
-    }
-
-    strong {
-        font-size: 18px;
-    }
-
-    &.alert {
-        @include tone(red);
-    }
-}
-
-.column-chart {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px;
-    height: 150px;
-}
-
-.column {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-
-    small {
-        color: $text-secondary;
-        font-size: 12px;
-    }
-
-    span {
         font-size: 13px;
-        font-weight: 750;
-    }
-}
-
-.column-track {
-    display: flex;
-    align-items: flex-end;
-    flex: 1;
-    width: 100%;
-    max-width: 48px;
-    border-radius: $radius-sm;
-    background: $surface-soft;
-}
-
-.column-fill {
-    width: 100%;
-    background: linear-gradient(0deg, #7770f5, $primary-hover);
-}
-
-.bar-list li {
-    display: grid;
-    grid-template-columns: minmax(80px, 120px) 1fr 36px;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-
-    strong {
-        text-align: right;
+        font-weight: 600;
     }
 }
 
@@ -230,31 +113,12 @@
 }
 
 @media (max-width: $breakpoint-sm) {
-    .kpi-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .management-dashboard {
+    .dashboard-page {
         gap: 12px;
         padding: 8px;
     }
 
     .panel {
         padding: 16px;
-    }
-
-    .dashboard-title h1 {
-        font-size: 24px;
-    }
-
-    .column-chart {
-        gap: 6px;
-    }
-}
-
-@media (max-width: $breakpoint-xs) {
-    .bar-list li {
-        grid-template-columns: 80px 1fr 32px;
-        gap: 8px;
     }
 }

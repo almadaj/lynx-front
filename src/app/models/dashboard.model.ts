@@ -1,6 +1,6 @@
 import { Role } from '../shared/enum/role.enum'
-import { Certification } from './curriculum.model'
 import { LanguageLevel } from './language.model'
+import { LearningGoal } from './learning-profile.model'
 
 // Espelha o backend (DashboardController):
 //   GET /api/company/{companyId}/dashboard -> DashboardDTO, resolvido pela role do usuário na empresa.
@@ -29,8 +29,12 @@ export interface ManagementDashboardDTO {
     studentsByCurrentLevel: Record<LanguageLevel, number>
 
     studentsWithLearningProfile: number
-    // Apenas certificações com interesse, da mais para a menos procurada.
-    certificationInterests: Partial<Record<Certification, number>>
+    // Apenas objetivos escolhidos por algum aluno, do mais para o menos escolhido.
+    learningGoals: Partial<Record<LearningGoal, number>>
 }
 
 export type DashboardDTO = StudentDashboardDTO | ManagementDashboardDTO
+
+export function isManagementDashboard(dashboard: DashboardDTO): dashboard is ManagementDashboardDTO {
+    return dashboard.role !== Role.STUDENT
+}

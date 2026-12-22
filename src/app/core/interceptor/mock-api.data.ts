@@ -4,6 +4,7 @@ import { CourseClassResponseDTO, StudentDTO } from '../../models/courseClass.mod
 import { ManagementDashboardDTO } from '../../models/dashboard.model'
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
 import { Language, LanguageLevel } from '../../models/language.model'
+import { LearningGoal } from '../../models/learning-profile.model'
 import { NotificationResponse } from '../../models/notification.model'
 import { Page, QuestionAlternativeResponseDTO, QuestionResponseDTO } from '../../models/question.model'
 import { SocialNetworkResponseDTO } from '../../models/socialNetwork'
@@ -366,10 +367,11 @@ export const MOCK_MANAGEMENT_DASHBOARD: ManagementDashboardDTO = {
         [LanguageLevel.C2]: 3
     },
     studentsWithLearningProfile: 124,
-    certificationInterests: {
-        [Certification.TOEFL]: 48,
-        [Certification.IELTS]: 31,
-        [Certification.CAMBRIDGE]: 22,
-        [Certification.DELE]: 9
+    learningGoals: {
+        [LearningGoal.PROFESSIONAL]: 64,
+        [LearningGoal.CERTIFICATION]: 47,
+        [LearningGoal.TRAVEL]: 29,
+        [LearningGoal.ACADEMIC]: 18,
+        [LearningGoal.CONVERSATION]: 12
     }
 }
