@@ -9,7 +9,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 16px;
     width: 100%;
     max-width: 1500px;
     margin: 0 auto;
@@ -37,7 +37,7 @@
 
 .dashboard-title {
     position: relative;
-    padding: 12px 12px 4px;
+    padding: 8px 12px 0;
 
     span {
         color: #6663d9;
@@ -80,8 +80,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 190px;
-    padding: 28px;
+    min-height: 150px;
+    padding: 20px 24px;
 }
 
 .overview-content {
@@ -101,14 +101,14 @@
     }
 
     h2 {
-        margin: 12px 0 4px;
+        margin: 10px 0 2px;
         color: #20234a;
         font-size: 36px;
         font-weight: 800;
     }
 
     p {
-        margin: 0 0 16px;
+        margin: 0 0 12px;
         color: #707794;
         font-size: 14px;
     }
@@ -148,14 +148,14 @@
 }
 
 .overview-art {
-    width: 100px;
-    height: 100px;
+    width: 80px;
+    height: 80px;
     margin-left: 16px;
 
     mat-icon {
-        width: 58px;
-        height: 58px;
-        font-size: 58px;
+        width: 46px;
+        height: 46px;
+        font-size: 46px;
     }
 }
 
@@ -177,7 +177,7 @@
 
     strong {
         color: #6550c9;
-        font-size: 68px;
+        font-size: 52px;
         line-height: 1.1;
     }
 
@@ -217,15 +217,15 @@
 }
 
 .cefr-art {
-    width: 110px;
-    height: 110px;
+    width: 88px;
+    height: 88px;
     background: #e8e4ff;
     color: #7770e9;
 
     mat-icon {
-        width: 75px;
-        height: 75px;
-        font-size: 75px;
+        width: 58px;
+        height: 58px;
+        font-size: 58px;
     }
 }
 
@@ -244,7 +244,7 @@
     align-items: center;
     column-gap: 14px;
 
-    aspect-ratio: 2 / 1;
+    min-height: 112px;
     min-width: 0;
     padding: 12px 14px;
 
@@ -365,15 +365,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 68px;
-    height: 68px;
-    border-radius: 18px;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
     background: rgba(255, 255, 255, 0.45);
 
     mat-icon {
-        width: 42px;
-        height: 42px;
-        font-size: 42px;
+        width: 34px;
+        height: 34px;
+        font-size: 34px;
     }
 }
 
@@ -382,9 +382,9 @@
     z-index: 1;
 
     h2 {
-        margin: 0 0 5px;
+        margin: 0 0 4px;
         color: #24294c;
-        font-size: 21px;
+        font-size: 19px;
         font-weight: 750;
     }
 
@@ -432,24 +432,24 @@
 
 .learning-section,
 .exam-section {
-    padding: 24px;
+    padding: 20px;
 }
 
 .section-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
 
 
     h2 {
         margin: 0;
         color: #25294d;
-        font-size: 22px;
+        font-size: 18px;
     }
 
     p {
-        margin: 5px 0 0;
+        margin: 2px 0 0;
         color: #7a809a;
         font-size: 13px;
     }
@@ -472,7 +472,7 @@
     gap: 14px;
     width: 100%;
     min-width: 0;
-    padding: 12px;
+    padding: 10px;
     border: 0;
     border-radius: 12px;
     background: #f5f4ff;
@@ -490,16 +490,16 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 62px;
-    height: 62px;
+    width: 52px;
+    height: 52px;
     border-radius: 12px;
     background: #e0e1ff;
     color: #5c60c9;
 
     mat-icon {
-        font-size: 34px;
-        width: 34px;
-        height: 34px;
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
     }
 }
 
@@ -538,7 +538,7 @@
 .exam-card {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 14px;
 
     .exam-date {
         color: #707795;
@@ -591,14 +591,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
-    padding: 16px 5px;
+    gap: 4px;
+    padding: 12px 5px;
     border-radius: 12px;
     background: #f1e9ff;
 
     strong {
         color: #7550c4;
-        font-size: 27px;
+        font-size: 24px;
     }
 
     span {
@@ -627,18 +627,10 @@
     .competencies-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
-    .competency-card {
-        aspect-ratio: 2.3 / 1;
-    }
 }
 
 @media (max-width: 600px) {
     .competencies-grid {
         grid-template-columns: 1fr;
-    }
-
-    .competency-card {
-        aspect-ratio: 3 / 1;
     }
 }
