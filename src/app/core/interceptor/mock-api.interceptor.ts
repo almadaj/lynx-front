@@ -19,6 +19,7 @@ import {
     MOCK_QUESTIONS,
     MOCK_SOCIAL_NETWORKS,
     MOCK_STUDENTS,
+    MOCK_TEACHER_DASHBOARD,
     MOCK_TEACHERS,
     mockCourseStudents,
     mockNewAccessCode,
@@ -46,6 +47,7 @@ const MOCK_USER: AuthUser = {
 
 function mockDashboard(): unknown {
     if (MOCK_ROLE === Role.STUDENT) return { role: Role.STUDENT, currentLevel: null, goalTitle: null, goalDate: null }
+    if (MOCK_ROLE === Role.TEACHER) return MOCK_TEACHER_DASHBOARD
     if (MOCK_ROLE === Role.HEADTEACHER || MOCK_ROLE === Role.PRINCIPAL || MOCK_ROLE === Role.ADMIN) return { ...MOCK_MANAGEMENT_DASHBOARD, role: MOCK_ROLE }
     return null
 }

@@ -1,0 +1,195 @@
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+$institution-color: map.get($tones, 'blue', text);
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.dashboard-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 12px;
+    border-radius: $radius-xl;
+    background: $lavender;
+    color: $text-primary;
+}
+
+.panel {
+    @include card(20px);
+}
+
+.state-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: $text-secondary;
+}
+
+.retry-button {
+    @include pill-button;
+}
+
+@each $name, $tone in $tones {
+    .tone-#{'' + $name} {
+        --tone-bg: #{map.get($tone, background)};
+        --tone-text: #{map.get($tone, text)};
+    }
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    h2 {
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    p {
+        color: $text-secondary;
+        font-size: 13px;
+    }
+}
+
+.heading-icon {
+    @include icon-blob(40px, 22px, $radius-md);
+
+    background: var(--tone-bg);
+    color: var(--tone-text);
+}
+
+.empty-message {
+    margin: 10px 0 0;
+    color: $text-secondary;
+    font-size: 13px;
+}
+
+.questions-body {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+// Rosca: suas questões em roxo, institucionais em azul; o centro é recortado por máscara.
+.donut {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 140px;
+
+    &::before {
+        $hole: radial-gradient(farthest-side, transparent calc(100% - 18px), #000 calc(100% - 17px));
+
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient($primary var(--own, 0%), $institution-color 0);
+        -webkit-mask: $hole;
+        mask: $hole;
+    }
+
+    strong {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    span {
+        color: $text-secondary;
+        font-size: 12px;
+    }
+}
+
+.source-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: $radius-md;
+        background: $surface-soft;
+        font-size: 14px;
+    }
+
+    strong {
+        font-size: 18px;
+    }
+
+    small {
+        min-width: 36px;
+        color: $text-secondary;
+        text-align: right;
+    }
+}
+
+.source-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: $primary;
+
+    .institution & {
+        background: $institution-color;
+    }
+}
+
+.source-label {
+    flex: 1;
+}
+
+@media (max-width: $breakpoint-md) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .dashboard-page {
+        gap: 12px;
+        padding: 8px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}
+
+@media (max-width: $breakpoint-xs) {
+    .questions-body {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .donut {
+        align-self: center;
+    }
+}
