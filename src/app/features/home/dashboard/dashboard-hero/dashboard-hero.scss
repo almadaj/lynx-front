@@ -1,0 +1,188 @@
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+}
+
+.hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    overflow: hidden;
+    padding: 24px 28px;
+    border-radius: $radius-xl;
+    background: linear-gradient(120deg, $navy 0%, #3b3a8f 55%, $primary 100%);
+    color: $surface;
+
+    // Formas decorativas ao fundo.
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.07);
+        pointer-events: none;
+    }
+
+    &::before {
+        top: -90px;
+        right: -40px;
+        width: 260px;
+        height: 260px;
+    }
+
+    &::after {
+        bottom: -120px;
+        left: 34%;
+        width: 220px;
+        height: 220px;
+    }
+}
+
+.hero-text {
+    position: relative;
+    flex: 1 1 260px;
+    min-width: 0;
+
+    span {
+        @include eyebrow;
+
+        color: map.get($tones, purple, border);
+    }
+
+    h1 {
+        margin: 6px 0 4px;
+        font-size: 28px;
+        font-weight: 750;
+    }
+
+    p {
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 14px;
+    }
+}
+
+.hero-stats {
+    position: relative;
+    display: grid;
+    flex: 2 1 420px;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+}
+
+@each $name, $tone in $tones {
+    .tone-#{'' + $name} {
+        --tone-bg: #{map.get($tone, background)};
+        --tone-text: #{map.get($tone, text)};
+    }
+}
+
+.hero-stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: $radius-lg;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(4px);
+}
+
+.ring,
+.stat-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+}
+
+.ring {
+    position: relative;
+
+    // O anel é um pseudo-elemento com o centro recortado por máscara,
+    // para o fundo do hero aparecer por dentro sem esconder o percentual.
+    &::before {
+        $hole: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(var(--tone-bg) var(--percent, 0%), rgba(255, 255, 255, 0.16) 0);
+        -webkit-mask: $hole;
+        mask: $hole;
+    }
+
+    strong {
+        position: relative;
+        font-size: 13px;
+        font-weight: 800;
+    }
+}
+
+.stat-icon {
+    background: var(--tone-bg);
+    color: var(--tone-text);
+
+    mat-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 28px;
+    }
+}
+
+.stat-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    small {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    span {
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 12px;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .hero {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 20px 16px;
+    }
+
+    .hero-text {
+        flex-basis: auto;
+
+        h1 {
+            font-size: 24px;
+        }
+    }
+
+    .hero-stats {
+        flex-basis: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: $breakpoint-xs) {
+    .hero-stats {
+        grid-template-columns: 1fr;
+    }
+}

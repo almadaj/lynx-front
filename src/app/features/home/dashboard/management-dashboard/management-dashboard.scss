@@ -1,0 +1,124 @@
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.dashboard-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 12px;
+    border-radius: $radius-xl;
+    background: $lavender;
+    color: $text-primary;
+}
+
+.panel {
+    @include card(20px);
+}
+
+.state-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: $text-secondary;
+}
+
+.retry-button {
+    @include pill-button;
+}
+
+@each $name, $tone in $tones {
+    .tone-#{'' + $name} {
+        --tone-bg: #{map.get($tone, background)};
+        --tone-border: #{map.get($tone, border)};
+        --tone-text: #{map.get($tone, text)};
+    }
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    h2 {
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    p {
+        color: $text-secondary;
+        font-size: 13px;
+    }
+}
+
+.heading-icon {
+    @include icon-blob(40px, 22px, $radius-md);
+
+    background: var(--tone-bg);
+    color: var(--tone-text);
+}
+
+.attention-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.attention-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 16px;
+    border: 1px solid var(--tone-border);
+    border-radius: $radius-lg;
+    background: var(--tone-bg);
+    color: var(--tone-text);
+
+    mat-icon {
+        margin-bottom: 6px;
+    }
+
+    strong {
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    span {
+        color: $text-primary;
+        font-size: 13px;
+        font-weight: 600;
+    }
+}
+
+@media (max-width: $breakpoint-md) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .dashboard-page {
+        gap: 12px;
+        padding: 8px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}

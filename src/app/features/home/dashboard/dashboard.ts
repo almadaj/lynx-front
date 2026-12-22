@@ -4,6 +4,8 @@ import { Role } from '../../../shared/enum/role.enum';
 import { MatIconModule } from '@angular/material/icon';
 import { ReactiveFormsModule } from '@angular/forms';
 import { StudentDashboard } from './student-dashboard/student-dashboard';
+import { ManagementDashboard } from './management-dashboard/management-dashboard';
+import { TeacherDashboard } from './teacher-dashboard/teacher-dashboard';
 import { Router } from '@angular/router';
 import { CompanyService } from '../../../services/api-services/company.service';
 import { ToastService } from '../../../shared/toaster/toast.service';
@@ -13,7 +15,7 @@ type OnboardingAction = 'join' | 'create' | null
 @Component({
   selector: 'app-dashboard',
   imports: [ReactiveFormsModule,
-    MatIconModule, StudentDashboard],
+    MatIconModule, StudentDashboard, TeacherDashboard, ManagementDashboard],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })

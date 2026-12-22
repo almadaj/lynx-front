@@ -86,7 +86,8 @@ h2 {
         display: block;
         width: 100%;
         height: auto;
-        max-height: 620px;
+        // Em notebooks a imagem não deve passar da altura da tela
+        max-height: min(620px, 82svh);
         object-fit: cover;
         border-radius: 200px 200px $radius $radius;
     }

@@ -1,8 +1,10 @@
 import { AccessCodeResponseDTO } from '../../models/accessCode.model'
 import { CompanyResponseDTO } from '../../models/company.model'
 import { CourseClassResponseDTO, StudentDTO } from '../../models/courseClass.model'
+import { ManagementDashboardDTO, TeacherDashboardDTO } from '../../models/dashboard.model'
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
 import { Language, LanguageLevel } from '../../models/language.model'
+import { LanguageSkill, LearningGoal } from '../../models/learning-profile.model'
 import { NotificationResponse } from '../../models/notification.model'
 import { Page, QuestionAlternativeResponseDTO, QuestionResponseDTO } from '../../models/question.model'
 import { SocialNetworkResponseDTO } from '../../models/socialNetwork'
@@ -337,5 +339,72 @@ export function mockQuestionPage(params: URLSearchParams): Page<QuestionResponse
         first: true,
         last: true,
         empty: content.length === 0
+    }
+}
+
+export const MOCK_MANAGEMENT_DASHBOARD: ManagementDashboardDTO = {
+    role: Role.ADMIN,
+    totalClasses: 14,
+    activeClasses: 11,
+    activeClassesWithoutTeacher: 2,
+    totalStudents: 186,
+    activeTeachers: 9,
+    studentsWithoutClass: 7,
+    activeClassesByLevel: {
+        [LanguageLevel.A1]: 3,
+        [LanguageLevel.A2]: 2,
+        [LanguageLevel.B1]: 3,
+        [LanguageLevel.B2]: 2,
+        [LanguageLevel.C1]: 1,
+        [LanguageLevel.C2]: 0
+    },
+    studentsByCurrentLevel: {
+        [LanguageLevel.A1]: 41,
+        [LanguageLevel.A2]: 38,
+        [LanguageLevel.B1]: 52,
+        [LanguageLevel.B2]: 31,
+        [LanguageLevel.C1]: 12,
+        [LanguageLevel.C2]: 3
+    },
+    studentsWithLearningProfile: 124,
+    learningGoals: {
+        [LearningGoal.PROFESSIONAL]: 64,
+        [LearningGoal.CERTIFICATION]: 47,
+        [LearningGoal.TRAVEL]: 29,
+        [LearningGoal.ACADEMIC]: 18,
+        [LearningGoal.CONVERSATION]: 12
+    }
+}
+
+export const MOCK_TEACHER_DASHBOARD: TeacherDashboardDTO = {
+    role: Role.TEACHER,
+    totalClasses: 5,
+    activeClasses: 4,
+    totalStudents: 63,
+    ownQuestions: 84,
+    institutionQuestions: 212,
+    totalQuestions: 296,
+    studentsByCurrentLevel: {
+        [LanguageLevel.A1]: 8,
+        [LanguageLevel.A2]: 14,
+        [LanguageLevel.B1]: 22,
+        [LanguageLevel.B2]: 13,
+        [LanguageLevel.C1]: 5,
+        [LanguageLevel.C2]: 1
+    },
+    learningGoals: {
+        [LearningGoal.PROFESSIONAL]: 15,
+        [LearningGoal.CERTIFICATION]: 21,
+        [LearningGoal.ACADEMIC]: 4,
+        [LearningGoal.TRAVEL]: 7,
+        [LearningGoal.CONVERSATION]: 9,
+        [LearningGoal.IMMIGRATION]: 0,
+        [LearningGoal.PERSONAL]: 2
+    },
+    prioritySkills: {
+        [LanguageSkill.READING]: 12,
+        [LanguageSkill.WRITING]: 18,
+        [LanguageSkill.LISTENING]: 23,
+        [LanguageSkill.SPEAKING]: 31
     }
 }

@@ -53,7 +53,8 @@
 
     h1 {
         margin: 18px 0 20px;
-        font-size: clamp(42px, 6.4vw, 84px);
+        // Limita também pela altura, para notebooks com tela baixa
+        font-size: clamp(40px, min(6.4vw, 10svh), 84px);
         font-weight: 600;
         line-height: 1.02;
         letter-spacing: -0.03em;
@@ -235,6 +236,40 @@
 
     .status {
         max-width: none;
+    }
+}
+
+@media (max-height: $viewport-short) and (min-width: 641px) {
+    .hero {
+        padding-top: 112px;
+        padding-bottom: 32px;
+    }
+
+    .content h1 {
+        margin: 14px 0 16px;
+    }
+
+    .content p {
+        font-size: 16px;
+    }
+
+    .ctas {
+        margin-top: 24px;
+    }
+
+    .card {
+        width: 148px;
+        height: 188px;
+    }
+}
+
+@media (max-height: $viewport-shorter) and (min-width: 641px) {
+    .hero {
+        padding-top: 96px;
+    }
+
+    .cards {
+        display: none;
     }
 }
 

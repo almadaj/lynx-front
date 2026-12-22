@@ -1,0 +1,16 @@
+@if (bars().length) {
+<ul class="bar-list">
+    @for (bar of bars(); track bar.key) {
+    <li [class]="'tone-' + bar.tone">
+        <span class="bar-icon"><mat-icon>{{ bar.icon }}</mat-icon></span>
+        <span class="bar-label">{{ bar.label }}</span>
+        <div class="bar-track">
+            <div class="bar-fill" [style.width.%]="bar.percent"></div>
+        </div>
+        <strong>{{ bar.value }}</strong>
+    </li>
+    }
+</ul>
+} @else {
+<p class="empty-message">{{ emptyMessage() }}</p>
+}

@@ -1,0 +1,88 @@
+<section class="dashboard-page">
+    <app-dashboard-hero [eyebrow]="eyebrow()" title="Olá, bem-vindo!"
+        subtitle="Acompanhe suas turmas, seus alunos e o banco de questões." [stats]="heroStats()" />
+
+    <app-dashboard-shortcuts [shortcuts]="shortcuts" />
+
+    @if (loading()) {
+    <div class="panel state-panel">Carregando...</div>
+    } @else if (error() || !dashboard()) {
+    <div class="panel state-panel">
+        <p>Não foi possível carregar o dashboard.</p>
+        <button type="button" class="retry-button" (click)="loadDashboard()">Tentar novamente</button>
+    </div>
+    } @else if (dashboard(); as data) {
+    <section class="dashboard-grid">
+        <article class="panel">
+            <header class="panel-heading">
+                <span class="heading-icon tone-green"><mat-icon>quiz</mat-icon></span>
+                <div>
+                    <h2>Banco de questões</h2>
+                    <p>Questões que você pode usar nesta instituição</p>
+                </div>
+            </header>
+
+            @if (hasQuestions()) {
+            <div class="questions-body">
+                <div class="donut" [style.--own]="ownPercent() + '%'" role="img"
+                    [attr.aria-label]="'Suas: ' + data.ownQuestions + ', da instituição: ' + data.institutionQuestions">
+                    <strong>{{ data.totalQuestions }}</strong>
+                    <span>questões</span>
+                </div>
+
+                <ul class="source-list">
+                    @for (source of questionSources(); track source.tone) {
+                    <li [class]="source.tone">
+                        <span class="source-dot"></span>
+                        <span class="source-label">{{ source.label }}</span>
+                        <strong>{{ source.value }}</strong>
+                        <small>{{ source.percent }}%</small>
+                    </li>
+                    }
+                </ul>
+            </div>
+            } @else {
+            <p class="empty-message">Ainda não há questões disponíveis para você nesta instituição.</p>
+            }
+        </article>
+
+        <article class="panel">
+            <header class="panel-heading">
+                <span class="heading-icon tone-purple"><mat-icon>bar_chart</mat-icon></span>
+                <div>
+                    <h2>Alunos por nível atual</h2>
+                    <p>Nível CEFR atual dos alunos das suas turmas ativas</p>
+                </div>
+            </header>
+
+            <app-level-chart [values]="data.studentsByCurrentLevel" />
+        </article>
+
+        <article class="panel">
+            <header class="panel-heading">
+                <span class="heading-icon tone-yellow"><mat-icon>flag</mat-icon></span>
+                <div>
+                    <h2>Objetivos de aprendizagem</h2>
+                    <p>O que motiva os alunos das suas turmas ativas</p>
+                </div>
+            </header>
+
+            <app-ranked-bar-chart [items]="learningGoals()"
+                emptyMessage="Nenhum aluno definiu objetivos de aprendizagem ainda." />
+        </article>
+
+        <article class="panel">
+            <header class="panel-heading">
+                <span class="heading-icon tone-pink"><mat-icon>auto_awesome</mat-icon></span>
+                <div>
+                    <h2>Habilidades prioritárias</h2>
+                    <p>O que os alunos querem desenvolver primeiro</p>
+                </div>
+            </header>
+
+            <app-ranked-bar-chart [items]="prioritySkills()"
+                emptyMessage="Nenhum aluno escolheu habilidades prioritárias ainda." />
+        </article>
+    </section>
+    }
+</section>

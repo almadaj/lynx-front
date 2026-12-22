@@ -1,0 +1,52 @@
+@use 'sass:map';
+@use 'tokens' as *;
+
+:host {
+    display: block;
+}
+
+// Pílulas no tamanho do conteúdo; quebram de linha em telas estreitas.
+.shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@each $name, $tone in $tones {
+    .tone-#{'' + $name} {
+        --tone-bg: #{map.get($tone, background)};
+        --tone-text: #{map.get($tone, text)};
+    }
+}
+
+.shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px 8px 12px;
+    border: 1px solid $border;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-primary;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background $transition, border-color $transition;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        color: var(--tone-text);
+        font-size: 18px;
+    }
+
+    &:hover {
+        border-color: var(--tone-bg);
+        background: var(--tone-bg);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+}

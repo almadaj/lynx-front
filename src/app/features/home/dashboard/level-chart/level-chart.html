@@ -1,0 +1,15 @@
+@if (empty()) {
+<p class="empty-message">{{ emptyMessage() }}</p>
+} @else {
+<div class="column-chart" role="list">
+    @for (column of columns(); track column.level) {
+    <div class="column" role="listitem" [attr.aria-label]="column.level + ': ' + column.value">
+        <small>{{ column.value }}</small>
+        <div class="column-track">
+            <div class="column-fill" [style.height.%]="column.percent"></div>
+        </div>
+        <span>{{ column.level }}</span>
+    </div>
+    }
+</div>
+}

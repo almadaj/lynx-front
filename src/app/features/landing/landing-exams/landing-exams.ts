@@ -18,21 +18,21 @@ export class LandingExams {
   readonly exams: readonly ProficiencyExam[] = [
     {
       code: 'TCF',
-      name: 'Test de connaissance du français',
+      name: 'Test de Connaissance du Français',
       levels: 'A1 – C2',
       description: 'Avalia seu nível em francês e é exigido em processos de imigração para o Canadá e o Québec.',
       comingSoon: false
     },
     {
       code: 'DELF',
-      name: 'Diplôme d’études en langue française',
+      name: 'Diplôme d’Études en Langue Française',
       levels: 'A1 – B2',
       description: 'Diploma oficial do Ministério da Educação da França, válido por toda a vida.',
       comingSoon: false
     },
     {
       code: 'DALF',
-      name: 'Diplôme approfondi de langue française',
+      name: 'Diplôme Approfondi de Langue Française',
       levels: 'C1 – C2',
       description: 'Para níveis avançados, reconhecido por universidades francesas na admissão.',
       comingSoon: false

@@ -1,6 +1,8 @@
 @if (hasCompanies()) {
-@if (authService.hasPermission(Role.TEACHER)) {
-<p>Dashboard institucional</p>
+@if (authService.hasPermission(Role.HEADTEACHER)) {
+<app-management-dashboard />
+} @else if (authService.hasPermission(Role.TEACHER)) {
+<app-teacher-dashboard />
 } @else if(authService.hasPermission(Role.STUDENT)){
 <app-student-dashboard />
 }
