@@ -5,13 +5,12 @@ import { DashboardTone } from '../dashboard-visuals'
 
 export interface DashboardShortcut {
     label: string
-    description: string
     icon: string
     tone: DashboardTone
     route: string[]
 }
 
-// Linha de atalhos coloridos para as telas mais usadas a partir do dashboard.
+// Atalhos discretos (ícone + ação) para as telas mais usadas a partir do dashboard.
 @Component({
     selector: 'app-dashboard-shortcuts',
     standalone: true,

@@ -1,12 +1,8 @@
 <nav class="shortcuts" aria-label="Atalhos">
     @for (shortcut of shortcuts(); track shortcut.label) {
     <a class="shortcut" [class]="'tone-' + shortcut.tone" [routerLink]="shortcut.route">
-        <span class="shortcut-icon"><mat-icon>{{ shortcut.icon }}</mat-icon></span>
-        <span class="shortcut-text">
-            <strong>{{ shortcut.label }}</strong>
-            <small>{{ shortcut.description }}</small>
-        </span>
-        <mat-icon class="shortcut-arrow">arrow_forward</mat-icon>
+        <mat-icon>{{ shortcut.icon }}</mat-icon>
+        {{ shortcut.label }}
     </a>
     }
 </nav>

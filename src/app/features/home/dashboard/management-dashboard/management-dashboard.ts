@@ -52,10 +52,10 @@ export class ManagementDashboard implements OnInit {
         const companyId = this.authService.currentCompany()?.companyId
 
         return [
-            { label: 'Turmas', description: 'Turmas e matrículas', icon: 'class', tone: 'blue', route: ['/classes'] },
-            ...(companyId ? [{ label: 'Membros', description: 'Alunos, professores e gestão', icon: 'group', tone: 'green' as const, route: ['/company', companyId, 'member'] }] : []),
-            { label: 'Códigos de acesso', description: 'Convide novos membros', icon: 'vpn_key', tone: 'yellow', route: ['/access-code'] },
-            { label: 'Instituição', description: 'Dados e currículo', icon: 'apartment', tone: 'pink', route: ['/my-company'] }
+            { label: 'Turmas', icon: 'class', tone: 'blue', route: ['/classes'] },
+            ...(companyId ? [{ label: 'Membros', icon: 'group', tone: 'green' as const, route: ['/company', companyId, 'member'] }] : []),
+            { label: 'Códigos de acesso', icon: 'vpn_key', tone: 'yellow', route: ['/access-code'] },
+            { label: 'Instituição', icon: 'apartment', tone: 'pink', route: ['/my-company'] }
         ]
     })
 

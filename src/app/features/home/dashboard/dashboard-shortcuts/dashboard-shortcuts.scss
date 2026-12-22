@@ -1,90 +1,52 @@
 @use 'sass:map';
 @use 'tokens' as *;
-@use 'mixins' as *;
 
 :host {
     display: block;
 }
 
+// Pílulas no tamanho do conteúdo; quebram de linha em telas estreitas.
 .shortcuts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 @each $name, $tone in $tones {
     .tone-#{'' + $name} {
         --tone-bg: #{map.get($tone, background)};
-        --tone-border: #{map.get($tone, border)};
         --tone-text: #{map.get($tone, text)};
     }
 }
 
 .shortcut {
-    @include hover-lift;
-
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    min-width: 0;
-    padding: 14px 16px;
-    border: 1px solid var(--tone-border);
-    border-radius: $radius-lg;
-    background: var(--tone-bg);
-    color: var(--tone-text);
+    gap: 8px;
+    padding: 8px 16px 8px 12px;
+    border: 1px solid $border;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-primary;
+    font-size: 13px;
+    font-weight: 700;
     text-decoration: none;
+    transition: background $transition, border-color $transition;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        color: var(--tone-text);
+        font-size: 18px;
+    }
+
+    &:hover {
+        border-color: var(--tone-bg);
+        background: var(--tone-bg);
+    }
 
     &:focus-visible {
         outline: none;
         box-shadow: $focus-ring;
-    }
-
-    &:hover .shortcut-arrow {
-        transform: translateX(3px);
-    }
-}
-
-.shortcut-icon {
-    @include icon-blob(44px, 24px, $radius-md);
-
-    background: rgba(255, 255, 255, 0.6);
-    color: inherit;
-}
-
-.shortcut-text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-
-    strong {
-        color: $text-primary;
-        font-size: 15px;
-        font-weight: 750;
-    }
-
-    small {
-        overflow: hidden;
-        color: $text-secondary;
-        font-size: 12px;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-}
-
-.shortcut-arrow {
-    flex-shrink: 0;
-    transition: transform $transition;
-}
-
-@media (max-width: $breakpoint-sm) {
-    .shortcuts {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: $breakpoint-xs) {
-    .shortcuts {
-        grid-template-columns: 1fr;
     }
 }

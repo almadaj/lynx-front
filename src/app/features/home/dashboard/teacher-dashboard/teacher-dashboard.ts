@@ -40,9 +40,9 @@ export class TeacherDashboard implements OnInit {
     })
 
     readonly shortcuts: DashboardShortcut[] = [
-        { label: 'Criar questão', description: 'Adicione ao banco de questões', icon: 'add_circle', tone: 'purple', route: ['/question/new'] },
-        { label: 'Banco de questões', description: 'Suas e da instituição', icon: 'quiz', tone: 'green', route: ['/question'] },
-        { label: 'Minhas turmas', description: 'Alunos e atividades', icon: 'class', tone: 'blue', route: ['/classes'] }
+        { label: 'Criar questão', icon: 'add_circle', tone: 'purple', route: ['/question/new'] },
+        { label: 'Banco de questões', icon: 'quiz', tone: 'green', route: ['/question'] },
+        { label: 'Minhas turmas', icon: 'class', tone: 'blue', route: ['/classes'] }
     ]
 
     readonly heroStats = computed<HeroStat[]>(() => {
