@@ -1,5 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { NavigationEnd, Router, RouterLink, RouterModule } from '@angular/router';
+import { filter } from 'rxjs';
 import { MatIcon } from "@angular/material/icon";
 import { AuthService } from '../../services/api-services/auth.service';
 import { NotificationService } from '../../services/api-services/notification.service';
@@ -18,12 +21,38 @@ interface MenuItem {
   imports: [RouterLink, RouterModule, MatIcon],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
+  host: {
+    '[class.compact]': 'isCompact()',
+    '(document:keydown.escape)': 'closeIfCompact()',
+  },
 })
 export class Sidebar {
+  // Mesmo valor de $breakpoint-md em _tokens.scss
+  private static readonly compactQuery = '(max-width: 900px)'
+
+  isOpen = signal<boolean>(true)
+  // Em telas menores a sidebar abre sobreposta ao conteúdo em vez de empurrá-lo
+  readonly isCompact = signal<boolean>(false)
+
   constructor(
     private router: Router,
-  ) { }
-  isOpen = signal<boolean>(true)
+  ) {
+    inject(BreakpointObserver)
+      .observe(Sidebar.compactQuery)
+      .pipe(takeUntilDestroyed())
+      .subscribe(state => {
+        this.isCompact.set(state.matches)
+        this.isOpen.set(!state.matches)
+      })
+
+    this.router.events
+      .pipe(
+        filter(event => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.closeIfCompact())
+  }
+
   private readonly notificationService = inject(NotificationService)
   private readonly authService = inject(AuthService)
 
@@ -99,6 +128,12 @@ export class Sidebar {
 
   close(): void {
     this.isOpen.set(false);
+  }
+
+  closeIfCompact(): void {
+    if (this.isCompact()) {
+      this.close()
+    }
   }
 
   toggle(): void {
