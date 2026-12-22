@@ -1,0 +1,36 @@
+<section class="hero">
+    <div class="hero-text">
+        <span>{{ eyebrow() }}</span>
+        <h1>{{ title() }}</h1>
+        @if (subtitle()) {
+        <p>{{ subtitle() }}</p>
+        }
+    </div>
+
+    @if (statViews().length) {
+    <div class="hero-stats">
+        @for (stat of statViews(); track stat.label) {
+        <div class="hero-stat" [class]="'tone-' + stat.tone">
+            @if (stat.percent !== null) {
+            <div class="ring" [style.--percent]="stat.percent + '%'" role="img"
+                [attr.aria-label]="stat.label + ': ' + stat.value + ' de ' + stat.total">
+                <strong>{{ stat.percent }}%</strong>
+            </div>
+            } @else {
+            <div class="stat-icon"><mat-icon>{{ stat.icon }}</mat-icon></div>
+            }
+
+            <div class="stat-text">
+                <strong>
+                    {{ stat.value }}
+                    @if (stat.total !== undefined) {
+                    <small>/ {{ stat.total }}</small>
+                    }
+                </strong>
+                <span>{{ stat.label }}</span>
+            </div>
+        </div>
+        }
+    </div>
+    }
+</section>

@@ -1,0 +1,84 @@
+@use 'sass:map';
+@use 'tokens' as *;
+
+:host {
+    display: block;
+}
+
+.empty-message {
+    margin: 10px 0 0;
+    color: $text-secondary;
+    font-size: 13px;
+}
+
+.bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+
+    li {
+        display: grid;
+        grid-template-columns: 34px minmax(70px, 120px) 1fr 32px;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+    }
+
+    strong {
+        color: var(--tone-text);
+        text-align: right;
+    }
+}
+
+@each $name, $tone in $tones {
+    .tone-#{'' + $name} {
+        --tone-bg: #{map.get($tone, background)};
+        --tone-text: #{map.get($tone, text)};
+    }
+}
+
+.bar-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: $radius-sm;
+    background: var(--tone-bg);
+    color: var(--tone-text);
+
+    mat-icon {
+        width: 20px;
+        height: 20px;
+        font-size: 20px;
+    }
+}
+
+.bar-label {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bar-track {
+    overflow: hidden;
+    height: 12px;
+    border-radius: $radius-pill;
+    background: var(--tone-bg);
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tone-text);
+    transition: width 0.6s ease;
+}
+
+@media (max-width: $breakpoint-xs) {
+    .bar-list li {
+        grid-template-columns: 30px 72px 1fr 28px;
+        gap: 8px;
+    }
+}

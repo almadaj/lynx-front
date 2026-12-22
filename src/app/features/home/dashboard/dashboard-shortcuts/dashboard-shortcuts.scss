@@ -1,0 +1,90 @@
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+}
+
+.shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+
+@each $name, $tone in $tones {
+    .tone-#{'' + $name} {
+        --tone-bg: #{map.get($tone, background)};
+        --tone-border: #{map.get($tone, border)};
+        --tone-text: #{map.get($tone, text)};
+    }
+}
+
+.shortcut {
+    @include hover-lift;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--tone-border);
+    border-radius: $radius-lg;
+    background: var(--tone-bg);
+    color: var(--tone-text);
+    text-decoration: none;
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+
+    &:hover .shortcut-arrow {
+        transform: translateX(3px);
+    }
+}
+
+.shortcut-icon {
+    @include icon-blob(44px, 24px, $radius-md);
+
+    background: rgba(255, 255, 255, 0.6);
+    color: inherit;
+}
+
+.shortcut-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+        color: $text-primary;
+        font-size: 15px;
+        font-weight: 750;
+    }
+
+    small {
+        overflow: hidden;
+        color: $text-secondary;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.shortcut-arrow {
+    flex-shrink: 0;
+    transition: transform $transition;
+}
+
+@media (max-width: $breakpoint-sm) {
+    .shortcuts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: $breakpoint-xs) {
+    .shortcuts {
+        grid-template-columns: 1fr;
+    }
+}

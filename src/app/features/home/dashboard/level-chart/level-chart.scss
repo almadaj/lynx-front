@@ -1,0 +1,73 @@
+@use 'sass:color';
+@use 'tokens' as *;
+
+:host {
+    display: block;
+}
+
+.empty-message {
+    margin: 10px 0 0;
+    color: $text-secondary;
+    font-size: 13px;
+}
+
+.column-chart {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    height: 150px;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+
+    small {
+        padding: 2px 8px;
+        border-radius: $radius-pill;
+        background: $tag-background;
+        color: $primary-hover;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    span {
+        font-size: 13px;
+        font-weight: 750;
+    }
+}
+
+.column-track {
+    display: flex;
+    align-items: flex-end;
+    flex: 1;
+    width: 100%;
+    max-width: 44px;
+    border-radius: $radius-sm $radius-sm 6px 6px;
+    background: $surface-soft;
+}
+
+.column-fill {
+    width: 100%;
+    min-height: 4px;
+    border-radius: inherit;
+    transition: height 0.6s ease;
+}
+
+// A1 → C2: do lilás claro ao roxo profundo, derivado do primário da marca.
+@for $i from 1 through 6 {
+    .column:nth-child(#{$i}) .column-fill {
+        $shade: color.mix($navy, $primary, ($i - 1) * 12%);
+        background: linear-gradient(180deg, $shade, color.mix($shade, $surface, 65%));
+        opacity: 0.35 + $i * 0.11;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .column-chart {
+        gap: 6px;
+    }
+}
