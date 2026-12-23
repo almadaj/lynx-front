@@ -70,8 +70,8 @@ export class StudentDashboard implements OnInit {
 
     // Ainda sem endpoint: questões, competências e learning seguem mockados.
     readonly overview = {
-        questionsAnswered: 248,
-        questionsGoal: 300
+        questionsAnswered: 0,
+        questionsGoal: 0
     }
 
     readonly competencies = [

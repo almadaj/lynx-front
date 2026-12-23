@@ -10,6 +10,7 @@ import {
 import { RouterLink, Router } from '@angular/router'
 import { RegisterRequestDTO } from '../../models/auth.model'
 import { AuthService } from '../../services/api-services/auth.service'
+import { getRateLimitMessage, isRateLimitError } from '../../shared/common-functions/rate-limit'
 import { UserService } from '../../services/api-services/user.service'
 import { finalize } from 'rxjs/internal/operators/finalize'
 import { MatIconModule } from '@angular/material/icon'
@@ -223,6 +224,11 @@ export class Register {
                 this.registrationSuccess.set(true)
             },
             error: (error) => {
+                if (isRateLimitError(error)) {
+                    this.errorMessage.set(getRateLimitMessage(error))
+                    return
+                }
+
                 this.errorMessage.set(error.error.message)
             }
         })

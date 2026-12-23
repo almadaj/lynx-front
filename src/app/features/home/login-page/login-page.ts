@@ -6,6 +6,7 @@ import { finalize, takeUntil } from 'rxjs'
 import { Subject } from 'rxjs'
 import { AuthService } from '../../../services/api-services/auth.service'
 import { MatIcon } from '@angular/material/icon'
+import { getRateLimitMessage, isRateLimitError } from '../../../shared/common-functions/rate-limit'
 
 @Component({
   selector: 'app-login-page',
@@ -60,7 +61,9 @@ export class LoginPage {
           this.router.navigate(['/dashboard'])
         },
         error: (err) => {
-          this.errorMessage.set('E-mail ou senha incorretos.')
+          this.errorMessage.set(
+            isRateLimitError(err) ? getRateLimitMessage(err) : 'E-mail ou senha incorretos.'
+          )
           console.error('Erro ao realizar login:', err)
         }
       })
