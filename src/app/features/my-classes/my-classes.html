@@ -14,8 +14,10 @@
             </button>
             }
         </header>
-        <app-new-class-modal [isOpen]="isModalNovaTurmaOpen()" (close)="closeModal()"
+        @if (isModalNovaTurmaOpen()) {
+        <app-new-class-modal [isOpen]="true" (close)="closeModal()"
             [autorizedCompanies]="userCompanies()" />
+        }
         <div class="turmas-list">
             @if (courses().length > 0) {
             @for (course of courses(); track course.id) {
@@ -31,7 +33,7 @@
                         </span>
                         <span>
                             <mat-icon class="menu-icon">badge</mat-icon>
-                            {{course.teacher.name}}
+                            {{course.teacher?.name ?? 'Sem professor'}}
                         </span>
                         <!-- <span>
                             <mat-icon class="menu-icon">schedule</mat-icon>
@@ -39,7 +41,7 @@
                         </span> -->
                         <span>
                             <mat-icon class="menu-icon">group</mat-icon>
-                            {{course.students.length === 1 ? '1 aluno' : course.students.length + ' alunos'}}
+                            {{course.studentCount === 1 ? '1 aluno' : course.studentCount + ' alunos'}}
                         </span>
                     </div>
                 </div>
@@ -68,7 +70,7 @@
                         </span>
                         <span>
                             <mat-icon class="menu-icon">badge</mat-icon>
-                            {{course.teacher.name}}
+                            {{course.teacher?.name ?? 'Sem professor'}}
                         </span>
                         <span>
                             <mat-icon class="menu-icon">schedule</mat-icon>

@@ -1,6 +1,6 @@
 import { AccessCodeResponseDTO } from '../../models/accessCode.model'
 import { CompanyResponseDTO } from '../../models/company.model'
-import { CourseClassResponseDTO, StudentDTO } from '../../models/courseClass.model'
+import { CourseClassResponseDTO, CourseClassSummaryDTO, StudentDTO } from '../../models/courseClass.model'
 import { ManagementDashboardDTO, TeacherDashboardDTO } from '../../models/dashboard.model'
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
 import { Language, LanguageLevel } from '../../models/language.model'
@@ -161,6 +161,12 @@ export const MOCK_COURSES: CourseClassResponseDTO[] = [
     course('c-05', 'Español Básico', Language.SPANISH, LanguageLevel.A2, 5, [0, 3, 8], -10, 170),
     course('c-06', 'Français Avancé', Language.FRENCH, LanguageLevel.C1, 6, [6], -200, -15)
 ]
+
+export const MOCK_COURSE_SUMMARIES: CourseClassSummaryDTO[] = MOCK_COURSES.map(({ students, teacher, ...rest }) => ({
+    ...rest,
+    teacher: teacher ? { id: teacher.id, name: teacher.name } : null,
+    studentCount: students.length
+}))
 
 export function mockCourseStudents(courseId: string): StudentDTO[] {
     const found = MOCK_COURSES.find(item => item.id === courseId)

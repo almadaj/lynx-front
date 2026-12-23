@@ -1,6 +1,6 @@
 import { Component, effect, inject, OnInit, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { CourseClassResponseDTO } from '../../models/courseClass.model';
+import { CourseClassSummaryDTO } from '../../models/courseClass.model';
 import { CourseClassService } from '../../services/api-services/courseClass.service';
 import { UserCompanyResponse } from '../../models/user.model';
 import { UserService } from '../../services/api-services/user.service';
@@ -22,7 +22,7 @@ export class MyClasses implements OnInit {
   readonly selectedCompany = signal<UserCompanyResponse | null>(null);
   isLoading = signal(false)
   currentDate = signal<number>(0)
-  courses = signal<CourseClassResponseDTO[]>([])
+  courses = signal<CourseClassSummaryDTO[]>([])
   error = signal<string | null>(null)
   private router = inject(Router)
 
