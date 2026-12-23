@@ -28,6 +28,7 @@ import {
     RegisterQuestionDTO
 } from "../../../../models/question.model"
 import { Difficulty } from "../../../../shared/enum/difficulty.enum"
+import { getRateLimitMessage, isRateLimitError } from "../../../../shared/common-functions/rate-limit"
 import { QuestionType } from "../../../../shared/enum/question-type.enum"
 import { Language } from "../../../../models/language.model"
 import { MatIconModule } from "@angular/material/icon"
@@ -271,7 +272,9 @@ export class QuestionForm implements OnChanges {
             error: err => {
                 console.error('Erro ao classificar questão:', err)
                 this.classificationError.set(
-                    'Não foi possível classificar a questão. Tente novamente.'
+                    isRateLimitError(err)
+                        ? getRateLimitMessage(err)
+                        : 'Não foi possível classificar a questão. Tente novamente.'
                 )
                 this.classifying.set(false)
             }

@@ -5,6 +5,12 @@ import { environment } from '../../../environments/environment';
 import { NotificationResponse } from '../../../models/notification.model';
 import { AuthService } from '../../api-services/auth.service';
 import { NotificationService } from '../../api-services/notification.service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Subscription } from 'rxjs';
+import { getRetryAfterSeconds, isRateLimitError } from '../../../shared/common-functions/rate-limit';
+
+const RECONNECT_DELAY_MS = 5000
+const SESSION_INVALID_STATUSES = [401, 403]
 
 interface ClassCreatedEvent {
     classId: string;
@@ -20,6 +26,8 @@ export class NotificationStreamService {
     private readonly authService = inject(AuthService);
     private readonly notificationService = inject(NotificationService)
     private eventSource: EventSource | null = null;
+    private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    private recoverySubscription: Subscription | null = null;
 
     private apiUrl = `${environment.apiUrl}/api/notifications/stream`;
     start(): void {
@@ -53,19 +61,66 @@ export class NotificationStreamService {
     }
 
     stop(): void {
+        this.clearReconnectTimer()
+        this.recoverySubscription?.unsubscribe()
+        this.recoverySubscription = null
+        this.closeEventSource()
+    }
+
+    private recoverConnection(): void {
+        if (this.recoverySubscription || this.reconnectTimer) return
+
+        this.closeEventSource()
+
+        this.recoverySubscription = this.authService.me().subscribe({
+            next: () => {
+                this.recoverySubscription = null
+                this.start()
+            },
+            error: (error: unknown) => {
+                this.recoverySubscription = null
+
+                if (this.isSessionInvalid(error)) {
+                    this.stop()
+                    return
+                }
+
+                this.scheduleReconnect(this.getReconnectDelay(error))
+            },
+        })
+    }
+
+    private scheduleReconnect(delayMs: number): void {
+        this.clearReconnectTimer()
+        this.reconnectTimer = setTimeout(() => {
+            this.reconnectTimer = null
+            this.recoverConnection()
+        }, delayMs)
+    }
+
+    private getReconnectDelay(error: unknown): number {
+        if (isRateLimitError(error)) {
+            const seconds = getRetryAfterSeconds(error)
+            if (seconds !== null) return seconds * 1000
+        }
+
+        return RECONNECT_DELAY_MS
+    }
+
+    private isSessionInvalid(error: unknown): boolean {
+        return error instanceof HttpErrorResponse
+            && SESSION_INVALID_STATUSES.includes(error.status)
+    }
+
+    private closeEventSource(): void {
         this.eventSource?.close();
         this.eventSource = null;
     }
 
-    private recoverConnection(): void {
-        this.authService.me().subscribe({
-            next: () => {
-                this.stop()
-                this.start()
-            },
-            error: () => {
-                this.stop()
-            },
-        })
+    private clearReconnectTimer(): void {
+        if (this.reconnectTimer === null) return
+
+        clearTimeout(this.reconnectTimer)
+        this.reconnectTimer = null
     }
 }
