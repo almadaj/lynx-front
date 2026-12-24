@@ -18,10 +18,6 @@ export class CourseClassService {
         return this.http.get<CourseClassSummaryDTO[]>(`${this.apiUrl}/my`)
     }
 
-    getAllCourses(): Observable<CourseClassResponseDTO> {
-        return this.http.get<CourseClassResponseDTO>(`${this.apiUrl}/all`)
-    }
-
     getCourseById(id: string): Observable<CourseClassResponseDTO> {
         return this.http.get<CourseClassResponseDTO>(`${this.apiUrl}/${id}`)
     }

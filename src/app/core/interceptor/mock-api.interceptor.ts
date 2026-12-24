@@ -71,7 +71,6 @@ function mockGet(path: string, params: URLSearchParams): unknown {
     if (path === '/api/notifications') return MOCK_NOTIFICATIONS
     if (path === '/api/question') return mockQuestionPage(params)
     if (path === '/api/course/my') return MOCK_COURSE_SUMMARIES
-    if (path === '/api/course/all') return MOCK_COURSES
 
     const [, , resource, id, child, childId] = path.split('/')
 
