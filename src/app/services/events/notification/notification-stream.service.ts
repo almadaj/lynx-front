@@ -6,11 +6,12 @@ import { NotificationResponse } from '../../../models/notification.model';
 import { AuthService } from '../../api-services/auth.service';
 import { NotificationService } from '../../api-services/notification.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription, catchError, switchMap, throwError } from 'rxjs';
 import { getRetryAfterSeconds, isRateLimitError } from '../../../shared/common-functions/rate-limit';
 
 const RECONNECT_DELAY_MS = 5000
 const SESSION_INVALID_STATUSES = [401, 403]
+const UNAUTHORIZED_STATUS = 401
 
 interface ClassCreatedEvent {
     classId: string;
@@ -28,6 +29,7 @@ export class NotificationStreamService {
     private eventSource: EventSource | null = null;
     private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     private recoverySubscription: Subscription | null = null;
+    private hasConnectedBefore = false;
 
     private apiUrl = `${environment.apiUrl}/api/notifications/stream`;
     start(): void {
@@ -39,6 +41,13 @@ export class NotificationStreamService {
             this.apiUrl,
             { withCredentials: true },
         )
+
+        this.eventSource.addEventListener('connected', () => {
+            if (this.hasConnectedBefore) {
+                this.reloadNotifications()
+            }
+            this.hasConnectedBefore = true
+        })
 
         this.eventSource.addEventListener('notification', (event) => {
             const messageEvent = event as MessageEvent<string>
@@ -64,6 +73,7 @@ export class NotificationStreamService {
         this.clearReconnectTimer()
         this.recoverySubscription?.unsubscribe()
         this.recoverySubscription = null
+        this.hasConnectedBefore = false
         this.closeEventSource()
     }
 
@@ -72,7 +82,7 @@ export class NotificationStreamService {
 
         this.closeEventSource()
 
-        this.recoverySubscription = this.authService.me().subscribe({
+        this.recoverySubscription = this.validateSession().subscribe({
             next: () => {
                 this.recoverySubscription = null
                 this.start()
@@ -87,6 +97,26 @@ export class NotificationStreamService {
 
                 this.scheduleReconnect(this.getReconnectDelay(error))
             },
+        })
+    }
+
+    private validateSession(): Observable<unknown> {
+        return this.authService.me().pipe(
+            catchError((error: unknown) => {
+                if (!this.isUnauthorized(error)) {
+                    return throwError(() => error)
+                }
+
+                return this.authService.refresh().pipe(
+                    switchMap(() => this.authService.me()),
+                )
+            }),
+        )
+    }
+
+    private reloadNotifications(): void {
+        this.notificationService.refresh().subscribe({
+            error: () => console.error('Não foi possível atualizar as notificações após reconectar.'),
         })
     }
 
@@ -105,6 +135,11 @@ export class NotificationStreamService {
         }
 
         return RECONNECT_DELAY_MS
+    }
+
+    private isUnauthorized(error: unknown): boolean {
+        return error instanceof HttpErrorResponse
+            && error.status === UNAUTHORIZED_STATUS
     }
 
     private isSessionInvalid(error: unknown): boolean {

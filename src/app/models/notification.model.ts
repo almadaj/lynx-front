@@ -6,3 +6,10 @@ export interface NotificationResponse {
     createdAt: string | null
     readAt: string | null
 }
+
+export interface NotificationCountResponse {
+    total: number
+    unread: number
+}
+
+export type NotificationFilter = 'all' | 'unread'

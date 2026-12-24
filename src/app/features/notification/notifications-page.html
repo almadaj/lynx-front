@@ -11,12 +11,12 @@
     </header>
 
     <nav class="filters" aria-label="Filtrar notificações">
-        <button type="button" [class.active]="filter() === 'all'" (click)="filter.set('all')">
+        <button type="button" [class.active]="notificationService.filter() === 'all'" (click)="changeFilter('all')">
             Todas
-            <span>{{ notificationService.notifications().length }}</span>
+            <span>{{ notificationService.totalCount() }}</span>
         </button>
 
-        <button type="button" [class.active]="filter() === 'unread'" (click)="filter.set('unread')">
+        <button type="button" [class.active]="notificationService.filter() === 'unread'" (click)="changeFilter('unread')">
             Não lidas
             <span>{{ notificationService.unreadCount() }}</span>
         </button>
@@ -35,16 +35,16 @@
             Tentar novamente
         </button>
     </div>
-    } @else if (filteredNotifications().length === 0) {
+    } @else if (notificationService.notifications().length === 0) {
     <div class="empty-state">
         <mat-icon>notifications_none</mat-icon>
         <h2>
-            {{ filter() === 'unread'
+            {{ notificationService.filter() === 'unread'
             ? 'Tudo em dia!'
             : 'Nenhuma notificação ainda' }}
         </h2>
         <p>
-            {{ filter() === 'unread'
+            {{ notificationService.filter() === 'unread'
             ? 'Você não tem notificações pendentes de leitura.'
             : 'Quando houver novidades, elas aparecerão aqui.' }}
         </p>
@@ -52,7 +52,7 @@
     } @else {
     <div class="notification-list">
         @for (
-        notification of filteredNotifications();
+        notification of notificationService.notifications();
         track notification.id
         ) {
         <article class="notification-item" [class.unread]="notification.readAt === null">
@@ -99,5 +99,13 @@
         </article>
         }
     </div>
+
+    @if (notificationService.hasMore()) {
+    <div class="load-more">
+        <button type="button" (click)="loadMore()" [disabled]="loadingMore()">
+            {{ loadingMore() ? 'Carregando...' : 'Carregar mais' }}
+        </button>
+    </div>
+    }
     }
 </section>

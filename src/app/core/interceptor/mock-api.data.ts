@@ -1,11 +1,11 @@
 import { AccessCodeResponseDTO } from '../../models/accessCode.model'
 import { CompanyResponseDTO } from '../../models/company.model'
-import { CourseClassResponseDTO, StudentDTO } from '../../models/courseClass.model'
+import { CourseClassResponseDTO, CourseClassSummaryDTO, StudentDTO } from '../../models/courseClass.model'
 import { ManagementDashboardDTO, TeacherDashboardDTO } from '../../models/dashboard.model'
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
 import { Language, LanguageLevel } from '../../models/language.model'
 import { LanguageSkill, LearningGoal } from '../../models/learning-profile.model'
-import { NotificationResponse } from '../../models/notification.model'
+import { NotificationCountResponse, NotificationResponse } from '../../models/notification.model'
 import { Page, QuestionAlternativeResponseDTO, QuestionResponseDTO } from '../../models/question.model'
 import { SocialNetworkResponseDTO } from '../../models/socialNetwork'
 import { UserResponseDTO } from '../../models/user.model'
@@ -161,6 +161,12 @@ export const MOCK_COURSES: CourseClassResponseDTO[] = [
     course('c-05', 'Español Básico', Language.SPANISH, LanguageLevel.A2, 5, [0, 3, 8], -10, 170),
     course('c-06', 'Français Avancé', Language.FRENCH, LanguageLevel.C1, 6, [6], -200, -15)
 ]
+
+export const MOCK_COURSE_SUMMARIES: CourseClassSummaryDTO[] = MOCK_COURSES.map(({ students, teacher, ...rest }) => ({
+    ...rest,
+    teacher: teacher ? { id: teacher.id, name: teacher.name } : null,
+    studentCount: students.length
+}))
 
 export function mockCourseStudents(courseId: string): StudentDTO[] {
     const found = MOCK_COURSES.find(item => item.id === courseId)
@@ -406,5 +412,28 @@ export const MOCK_TEACHER_DASHBOARD: TeacherDashboardDTO = {
         [LanguageSkill.WRITING]: 18,
         [LanguageSkill.LISTENING]: 23,
         [LanguageSkill.SPEAKING]: 31
+    }
+}
+
+export function mockNotificationPage(params: URLSearchParams): Page<NotificationResponse> {
+    const unreadOnly = params.get('unread') === 'true'
+    const content = MOCK_NOTIFICATIONS.filter(notification => !unreadOnly || notification.readAt === null)
+
+    return {
+        content,
+        totalElements: content.length,
+        totalPages: 1,
+        size: content.length,
+        number: 0,
+        first: true,
+        last: true,
+        empty: content.length === 0
+    }
+}
+
+export function mockNotificationCounts(): NotificationCountResponse {
+    return {
+        total: MOCK_NOTIFICATIONS.length,
+        unread: MOCK_NOTIFICATIONS.filter(notification => notification.readAt === null).length
     }
 }

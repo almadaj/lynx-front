@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { environment } from "../../environments/environment";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
-import { CourseClassResponseDTO, NewCourseClassDTO, StudentDTO } from "../../models/courseClass.model";
+import { CourseClassResponseDTO, CourseClassSummaryDTO, NewCourseClassDTO, StudentDTO } from "../../models/courseClass.model";
 
 @Injectable({
     providedIn: 'root'
@@ -14,12 +14,8 @@ export class CourseClassService {
         private http: HttpClient,
     ) { }
 
-    getMyCourseClasses(): Observable<CourseClassResponseDTO[]> {
-        return this.http.get<CourseClassResponseDTO[]>(`${this.apiUrl}/my`)
-    }
-
-    getAllCourses(): Observable<CourseClassResponseDTO> {
-        return this.http.get<CourseClassResponseDTO>(`${this.apiUrl}/all`)
+    getMyCourseClasses(): Observable<CourseClassSummaryDTO[]> {
+        return this.http.get<CourseClassSummaryDTO[]>(`${this.apiUrl}/my`)
     }
 
     getCourseById(id: string): Observable<CourseClassResponseDTO> {
