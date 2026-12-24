@@ -16,7 +16,6 @@ import {
     MOCK_CURRICULUM,
     MOCK_MANAGEMENT_DASHBOARD,
     MOCK_MEMBERS,
-    MOCK_NOTIFICATIONS,
     MOCK_QUESTIONS,
     MOCK_SOCIAL_NETWORKS,
     MOCK_STUDENTS,
@@ -24,6 +23,8 @@ import {
     MOCK_TEACHERS,
     mockCourseStudents,
     mockNewAccessCode,
+    mockNotificationCounts,
+    mockNotificationPage,
     mockQuestionPage
 } from './mock-api.data'
 
@@ -68,7 +69,8 @@ function mockGet(path: string, params: URLSearchParams): unknown {
 
     if (path === '/api/access') return MOCK_ACCESS_CODES
     if (path === '/api/social-network') return MOCK_SOCIAL_NETWORKS
-    if (path === '/api/notifications') return MOCK_NOTIFICATIONS
+    if (path === '/api/notifications') return mockNotificationPage(params)
+    if (path === '/api/notifications/counts') return mockNotificationCounts()
     if (path === '/api/question') return mockQuestionPage(params)
     if (path === '/api/course/my') return MOCK_COURSE_SUMMARIES
 

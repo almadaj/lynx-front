@@ -115,8 +115,7 @@ export class NotificationStreamService {
     }
 
     private reloadNotifications(): void {
-        this.notificationService.getMyNotifications().subscribe({
-            next: (notifications) => this.notificationService.setNotifications(notifications),
+        this.notificationService.refresh().subscribe({
             error: () => console.error('Não foi possível atualizar as notificações após reconectar.'),
         })
     }

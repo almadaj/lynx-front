@@ -25,10 +25,7 @@ export class DashboardLayout implements OnInit, OnDestroy {
   private readonly notificationService = inject(NotificationService);
 
   ngOnInit(): void {
-    this.notificationService.getMyNotifications().subscribe({
-      next: notifications => {
-        this.notificationService.setNotifications(notifications)
-      },
+    this.notificationService.loadCounts().subscribe({
       error: error => {
         console.error('Erro ao carregar notificações', error)
       },

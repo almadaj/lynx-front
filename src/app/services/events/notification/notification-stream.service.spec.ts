@@ -37,8 +37,7 @@ describe('NotificationStreamService', () => {
     let service: NotificationStreamService
     let authService: { me: ReturnType<typeof vi.fn>, refresh: ReturnType<typeof vi.fn> }
     let notificationService: {
-        getMyNotifications: ReturnType<typeof vi.fn>,
-        setNotifications: ReturnType<typeof vi.fn>,
+        refresh: ReturnType<typeof vi.fn>,
         addNotification: ReturnType<typeof vi.fn>,
     }
 
@@ -50,8 +49,7 @@ describe('NotificationStreamService', () => {
 
         authService = { me: vi.fn(), refresh: vi.fn() }
         notificationService = {
-            getMyNotifications: vi.fn().mockReturnValue(of([])),
-            setNotifications: vi.fn(),
+            refresh: vi.fn().mockReturnValue(of(undefined)),
             addNotification: vi.fn(),
         }
 
@@ -110,12 +108,10 @@ describe('NotificationStreamService', () => {
         service.start()
         FakeEventSource.latest().emit('connected')
 
-        expect(notificationService.getMyNotifications).not.toHaveBeenCalled()
+        expect(notificationService.refresh).not.toHaveBeenCalled()
     })
 
     it('recarrega as notificações ao reconectar', () => {
-        const notifications = [{ id: '1' }]
-        notificationService.getMyNotifications.mockReturnValue(of(notifications))
         authService.me.mockReturnValue(of({}))
 
         service.start()
@@ -123,8 +119,7 @@ describe('NotificationStreamService', () => {
         FakeEventSource.latest().onerror?.()
         FakeEventSource.latest().emit('connected')
 
-        expect(notificationService.getMyNotifications).toHaveBeenCalledTimes(1)
-        expect(notificationService.setNotifications).toHaveBeenCalledWith(notifications)
+        expect(notificationService.refresh).toHaveBeenCalledTimes(1)
     })
 
     it('trata como primeira conexão depois de um stop', () => {
@@ -135,6 +130,6 @@ describe('NotificationStreamService', () => {
         service.start()
         FakeEventSource.latest().emit('connected')
 
-        expect(notificationService.getMyNotifications).not.toHaveBeenCalled()
+        expect(notificationService.refresh).not.toHaveBeenCalled()
     })
 })

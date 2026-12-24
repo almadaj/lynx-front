@@ -1,8 +1,9 @@
-
-import { Component, computed, inject, OnInit, signal } from '@angular/core'
+import { Component, inject, OnInit, signal } from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { MatIconModule } from '@angular/material/icon'
+import { forkJoin } from 'rxjs'
 import { NotificationService } from '../../services/api-services/notification.service'
+import { NotificationFilter } from '../../models/notification.model'
 
 @Component({
     selector: 'app-notifications-page',
@@ -14,38 +15,44 @@ import { NotificationService } from '../../services/api-services/notification.se
 export class NotificationsPage implements OnInit {
     protected readonly notificationService = inject(NotificationService)
 
-    readonly filter = signal<'all' | 'unread'>('all')
     readonly loading = signal(true)
+    readonly loadingMore = signal(false)
     readonly error = signal(false)
-
-    readonly filteredNotifications = computed(() => {
-        const notifications = this.notificationService.notifications()
-
-        if (this.filter() === 'unread') {
-            return notifications.filter(
-                notification => notification.readAt === null,
-            )
-        }
-
-        return notifications
-    })
 
     ngOnInit(): void {
         this.loadNotifications()
     }
 
-    loadNotifications(): void {
+    changeFilter(filter: NotificationFilter): void {
+        if (filter === this.notificationService.filter()) return
+        this.loadNotifications(filter)
+    }
+
+    loadNotifications(filter: NotificationFilter = this.notificationService.filter()): void {
         this.loading.set(true)
         this.error.set(false)
 
-        this.notificationService.getMyNotifications().subscribe({
-            next: notifications => {
-                this.notificationService.setNotifications(notifications)
-                this.loading.set(false)
-            },
+        forkJoin([
+            this.notificationService.loadFirstPage(filter),
+            this.notificationService.loadCounts(),
+        ]).subscribe({
+            next: () => this.loading.set(false),
             error: () => {
                 this.error.set(true)
                 this.loading.set(false)
+            },
+        })
+    }
+
+    loadMore(): void {
+        if (this.loadingMore()) return
+
+        this.loadingMore.set(true)
+        this.notificationService.loadNextPage().subscribe({
+            next: () => this.loadingMore.set(false),
+            error: error => {
+                console.error('Erro ao carregar mais notificações:', error)
+                this.loadingMore.set(false)
             },
         })
     }
