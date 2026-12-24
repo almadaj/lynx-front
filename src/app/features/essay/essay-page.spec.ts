@@ -44,7 +44,7 @@ describe('EssayPage', () => {
         respond(quota(3))
 
         const element: HTMLElement = fixture.nativeElement
-        expect(element.querySelector('h1')?.textContent).toContain('7 de 10 redações disponíveis')
+        expect(element.querySelector('h1')?.textContent).toContain('Redação')
         expect(element.querySelectorAll('.base-text-card').length).toBe(2)
         expect(component.quotaUsagePercent()).toBe(30)
     })

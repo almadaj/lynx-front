@@ -3,11 +3,7 @@
         <div class="page-title">
             <span>ACADÊMICO</span>
             <h1>
-                @if (quota(); as currentQuota) {
-                {{ remainingEssays() }} de {{ currentQuota.limit }} redações disponíveis
-                } @else {
                 Redação
-                }
             </h1>
             <p>Escolha um texto de base para escrever sua redação e receber a correção.</p>
         </div>
@@ -18,8 +14,8 @@
                 <span class="quota-label">Cota do período</span>
                 <strong>{{ currentQuota.used }} / {{ currentQuota.limit }} usadas</strong>
             </div>
-            <div class="quota-bar" role="progressbar" aria-label="Redações usadas" [attr.aria-valuenow]="currentQuota.used"
-                aria-valuemin="0" [attr.aria-valuemax]="currentQuota.limit">
+            <div class="quota-bar" role="progressbar" aria-label="Redações usadas"
+                [attr.aria-valuenow]="currentQuota.used" aria-valuemin="0" [attr.aria-valuemax]="currentQuota.limit">
                 <div class="quota-bar-fill" [style.width.%]="quotaUsagePercent()"></div>
             </div>
             <span class="quota-reset">Renova em {{ currentQuota.resetsAt | date: 'dd/MM' }}</span>
