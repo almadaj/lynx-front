@@ -1,27 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { LoginPage } from './login-page';
-import { Router } from '@angular/router'
+import { AuthService } from '../../../services/api-services/auth.service';
 
-// const routerMock = {
-//   navigate: jest.fn()
-// };
-
-describe('LoginPage (Jest)', () => {
+describe('LoginPage', () => {
   let component: LoginPage;
   let fixture: ComponentFixture<LoginPage>;
-  let router: Router;
+  let authService: AuthService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LoginPage],
-      // providers: [
-      //   { provide: Router, useValue: routerMock }
-      // ]
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(LoginPage);
     component = fixture.componentInstance;
-    router = TestBed.inject(Router);
+    authService = TestBed.inject(AuthService);
     fixture.detectChanges();
   });
 
@@ -29,12 +26,15 @@ describe('LoginPage (Jest)', () => {
     expect(component).toBeTruthy();
   });
 
-  it('deve exibir erro quando o formulário for inválido', () => {
+  it('não envia o login e marca os campos quando o formulário é inválido', () => {
+    const loginSpy = vi.spyOn(authService, 'login');
+
     component.submit();
 
-    expect(component.errorMessage()).toBe('Email/senha inválidos');
-    expect(component.isLoading()).toBeFalsy();
-    // expect(routerSpy.navigate).not.toHaveBeenCalled();
+    expect(loginSpy).not.toHaveBeenCalled();
+    expect(component.loginForm.controls.email.touched).toBe(true);
+    expect(component.loginForm.controls.password.touched).toBe(true);
+    expect(component.isLoading()).toBe(false);
   });
 
   it('deve invalidar email incorreto', () => {
@@ -45,6 +45,4 @@ describe('LoginPage (Jest)', () => {
 
     expect(component.loginForm.invalid).toBeTruthy();
   });
-
-
 });
