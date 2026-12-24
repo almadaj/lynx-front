@@ -1,0 +1,228 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.essay-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: $radius-xl;
+    background: $lavender;
+    color: $text-primary;
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: 8px 4px 0;
+}
+
+.page-title {
+    @include page-heading;
+
+    flex: 1 1 320px;
+
+    // O título quebra em duas linhas em telas médias; sem isso as linhas se sobrepõem
+    h1 {
+        line-height: 1.2;
+    }
+}
+
+.quota-card {
+    @include card(16px 20px);
+
+    display: flex;
+    flex: 0 0 260px;
+    flex-direction: column;
+    gap: 8px;
+
+    &.exhausted .quota-bar-fill {
+        background: $danger;
+    }
+}
+
+.quota-info {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+
+    strong {
+        font-size: 14px;
+        white-space: nowrap;
+    }
+}
+
+.quota-label {
+    @include eyebrow;
+
+    white-space: nowrap;
+}
+
+.quota-bar {
+    height: 8px;
+    overflow: hidden;
+    border-radius: $radius-pill;
+    background: $surface-hover;
+}
+
+.quota-bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: $primary;
+    transition: width $transition;
+}
+
+.quota-reset {
+    color: $text-tertiary;
+    font-size: 12px;
+}
+
+.state-card {
+    @include card(20px);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: $text-secondary;
+    font-size: 14px;
+
+    &.error {
+        color: $danger;
+    }
+
+    &.warning {
+        @include tone(yellow);
+    }
+}
+
+.retry-button {
+    @include pill-button;
+}
+
+.base-text-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.base-text-card {
+    @include card(20px);
+    @include hover-lift;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+
+    &.selected {
+        border-color: $primary;
+        box-shadow: $focus-ring;
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    h2 {
+        margin: 4px 0 0;
+        font-size: 17px;
+        font-weight: 750;
+    }
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.badge {
+    @include badge;
+
+    &.language {
+        @include tone(blue);
+    }
+
+    &.level {
+        @include tone(green);
+    }
+}
+
+.instructions {
+    flex: 1;
+    margin: 0;
+    color: $text-secondary;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.word-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $text-tertiary;
+    font-size: 12px;
+    font-weight: 600;
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: $breakpoint-md) {
+    .quota-card {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .essay-page {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .page-title h1 {
+        font-size: 24px;
+    }
+
+    .quota-card,
+    .base-text-card,
+    .state-card {
+        padding: 16px;
+    }
+
+    .quota-card {
+        min-width: 0;
+    }
+}

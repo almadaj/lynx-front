@@ -20,7 +20,7 @@ interface MenuItem {
   selector: 'app-sidebar',
   imports: [RouterLink, RouterModule, MatIcon],
   templateUrl: './sidebar.html',
-  styleUrl: './sidebar.scss',
+  styleUrls: ['./sidebar.scss', './sidebar-submenu.scss'],
   host: {
     '[class.compact]': 'isCompact()',
     '(document:keydown.escape)': 'closeIfCompact()',
@@ -47,11 +47,19 @@ export class Sidebar {
 
     this.router.events
       .pipe(
-        filter(event => event instanceof NavigationEnd),
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.closeIfCompact())
+      .subscribe(event => {
+        this.closeIfCompact()
+        this.expandActiveSubmenu(event.urlAfterRedirects)
+      })
+
+    this.expandActiveSubmenu(this.router.url)
   }
+
+  // Labels dos itens com subitens abertos
+  readonly expandedSubmenus = signal<ReadonlySet<string>>(new Set())
 
   private readonly notificationService = inject(NotificationService)
   private readonly authService = inject(AuthService)
@@ -82,10 +90,10 @@ export class Sidebar {
     },
     {
       label: 'Acadêmico',
-      route: '/academy',
       icon: 'school',
       role: [Role.STUDENT],
       children: [
+        { label: 'Redação', route: '/academy/essay' },
         //   { label: 'Turmas', route: '/dashboard/turmas' },
         //   { label: 'Disciplinas', route: '/dashboard/disciplinas' },
         //   { label: 'Avaliações', route: '/dashboard/avaliacoes' }
@@ -120,6 +128,40 @@ export class Sidebar {
 
   hasAccess(roles?: Role[]): boolean {
     return !roles || roles.some(role => this.authService.hasPermission(role))
+  }
+
+  isSubmenuExpanded(label: string): boolean {
+    return this.expandedSubmenus().has(label)
+  }
+
+  // Com a sidebar recolhida os subitens não aparecem, então o clique abre a sidebar já com o grupo aberto
+  toggleSubmenu(label: string): void {
+    if (!this.isOpen()) {
+      this.open()
+      this.expandSubmenu(label)
+      return
+    }
+
+    if (this.isSubmenuExpanded(label)) {
+      this.expandedSubmenus.update(current => new Set([...current].filter(item => item !== label)))
+    } else {
+      this.expandSubmenu(label)
+    }
+  }
+
+  private expandSubmenu(label: string): void {
+    this.expandedSubmenus.update(current => new Set(current).add(label))
+  }
+
+  // Abre o grupo quando a rota atual é de um dos subitens, para o item ativo ficar visível
+  private expandActiveSubmenu(url: string): void {
+    const activeParent = this.menu().find(item =>
+      item.children?.some(child => child.route && url.startsWith(child.route))
+    )
+
+    if (activeParent) {
+      this.expandSubmenu(activeParent.label)
+    }
   }
 
   open(): void {

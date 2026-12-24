@@ -14,6 +14,8 @@ import {
     MOCK_COURSES,
     MOCK_COURSE_SUMMARIES,
     MOCK_CURRICULUM,
+    MOCK_ESSAY_BASE_TEXTS,
+    MOCK_ESSAY_QUOTA,
     MOCK_MANAGEMENT_DASHBOARD,
     MOCK_MEMBERS,
     MOCK_QUESTIONS,
@@ -73,6 +75,8 @@ function mockGet(path: string, params: URLSearchParams): unknown {
     if (path === '/api/notifications/counts') return mockNotificationCounts()
     if (path === '/api/question') return mockQuestionPage(params)
     if (path === '/api/course/my') return MOCK_COURSE_SUMMARIES
+    if (path === '/api/essay/quota') return MOCK_ESSAY_QUOTA
+    if (path === '/api/essay/base-text') return MOCK_ESSAY_BASE_TEXTS
 
     const [, , resource, id, child, childId] = path.split('/')
 

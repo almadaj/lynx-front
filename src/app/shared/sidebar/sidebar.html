@@ -26,8 +26,24 @@
             </li>
             @for (item of menu(); track item.label) {
             <li>
-                @if (item.route) {
                 @if (hasAccess(item.role)) {
+                @if (item.children?.length) {
+                <!-- Item de grupo: só abre e fecha os subitens, não navega -->
+                <button class="menu-link submenu-toggle" type="button" (click)="toggleSubmenu(item.label)"
+                    [attr.aria-expanded]="isSubmenuExpanded(item.label)" [attr.aria-label]="item.label">
+                    <mat-icon class="menu-icon">
+                        {{item.icon}}
+                    </mat-icon>
+                    @if (isOpen()) {
+                    <span class="menu-label">
+                        {{ item.label }}
+                    </span>
+                    <mat-icon class="submenu-chevron">
+                        {{ isSubmenuExpanded(item.label) ? 'expand_less' : 'expand_more' }}
+                    </mat-icon>
+                    }
+                </button>
+                } @else if (item.route) {
                 <a [routerLink]="item.route" routerLinkActive="active" class="menu-link">
                     <mat-icon class="menu-icon">
                         {{item.icon}}
@@ -41,8 +57,7 @@
                 }
                 }
 
-                @if (item.children?.length) {
-                <span class="submenu-title">{{ item.label }}</span>
+                @if (item.children?.length && isOpen() && hasAccess(item.role) && isSubmenuExpanded(item.label)) {
                 <ul class="submenu">
                     @for (child of item.children; track child.label) {
                     <li>

@@ -87,6 +87,13 @@ export const routes: Routes = [
                         .then(m => m.Dashboard)
             },
             {
+                path: 'academy/essay',
+                canActivate: [roleGuard([Role.STUDENT])],
+                loadComponent: () =>
+                    import('./features/essay/essay-page')
+                        .then(m => m.EssayPage)
+            },
+            {
                 path: 'unauthorized',
                 loadComponent: () =>
                     import('./features/unauthorized/unauthorized')

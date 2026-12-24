@@ -1,0 +1,68 @@
+<section class="essay-page">
+    <header class="page-header">
+        <div class="page-title">
+            <span>ACADÊMICO</span>
+            <h1>
+                @if (quota(); as currentQuota) {
+                {{ remainingEssays() }} de {{ currentQuota.limit }} redações disponíveis
+                } @else {
+                Redação
+                }
+            </h1>
+            <p>Escolha um texto de base para escrever sua redação e receber a correção.</p>
+        </div>
+
+        @if (quota(); as currentQuota) {
+        <div class="quota-card" [class.exhausted]="quotaExhausted()">
+            <div class="quota-info">
+                <span class="quota-label">Cota do período</span>
+                <strong>{{ currentQuota.used }} / {{ currentQuota.limit }} usadas</strong>
+            </div>
+            <div class="quota-bar" role="progressbar" aria-label="Redações usadas" [attr.aria-valuenow]="currentQuota.used"
+                aria-valuemin="0" [attr.aria-valuemax]="currentQuota.limit">
+                <div class="quota-bar-fill" [style.width.%]="quotaUsagePercent()"></div>
+            </div>
+            <span class="quota-reset">Renova em {{ currentQuota.resetsAt | date: 'dd/MM' }}</span>
+        </div>
+        }
+    </header>
+
+    @if (loading()) {
+    <div class="state-card">Carregando textos de base...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="retry-button" type="button" (click)="fetchData()">Tentar novamente</button>
+    </div>
+    } @else if (baseTexts().length === 0) {
+    <div class="state-card">Nenhum texto de base disponível no momento.</div>
+    } @else {
+    @if (quotaExhausted()) {
+    <div class="state-card warning">Você usou todas as redações deste período.</div>
+    }
+
+    <ul class="base-text-list">
+        @for (baseText of baseTexts(); track baseText.id) {
+        <li>
+            <button class="base-text-card" type="button" [class.selected]="selectedBaseTextId() === baseText.id"
+                [attr.aria-pressed]="selectedBaseTextId() === baseText.id" [disabled]="quotaExhausted()"
+                (click)="selectBaseText(baseText.id)">
+                <div class="badges">
+                    <span class="badge category">{{ getCategoryLabel(baseText.category) }}</span>
+                    <span class="badge language">{{ getLanguageLabel(baseText.language) }}</span>
+                    <span class="badge level">{{ getLevelLabel(baseText.recommendedLevel) }}</span>
+                </div>
+
+                <h2>{{ baseText.title }}</h2>
+                <p class="instructions">{{ baseText.instructions }}</p>
+
+                <span class="word-count">
+                    <mat-icon>notes</mat-icon>
+                    Mínimo de {{ baseText.minWordCount }} palavras
+                </span>
+            </button>
+        </li>
+        }
+    </ul>
+    }
+</section>

@@ -1,0 +1,64 @@
+@use 'tokens' as *;
+
+// Separado de sidebar.scss, que também é usado pelo DashboardLayout e está perto do budget de 4kB
+$sidebar-text-hover: $lavender;
+$sidebar-divider: rgba($lavender, 0.14);
+$sidebar-hover-background: rgba($lavender, 0.08);
+
+// Item de grupo: botão com a mesma aparência dos links do menu
+.submenu-toggle {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgba($lavender, 0.72);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover .menu-label,
+    &:focus-visible .menu-label {
+        color: $sidebar-text-hover;
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-radius: $radius-sm;
+        background: $sidebar-hover-background;
+    }
+}
+
+.submenu-chevron {
+    margin-left: auto;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+// Subitens alinhados ao texto do item pai (ícone 24px + gap 12px).
+// Aninhado em .sidebar para vencer `.sidebar li` e `.sidebar a:visited`
+.sidebar .submenu {
+    margin: 0 0 4px 36px;
+    padding: 0;
+
+    li {
+        margin-bottom: 4px;
+        font-size: 15px;
+    }
+
+    a {
+        display: block;
+        padding: 6px 12px;
+        border-left: 2px solid $sidebar-divider;
+        transition: color $transition, border-color $transition;
+
+        &:hover,
+        &.active {
+            color: $sidebar-text-hover;
+        }
+
+        &.active {
+            border-left-color: $primary;
+        }
+    }
+}

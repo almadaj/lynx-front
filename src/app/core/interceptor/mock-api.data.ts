@@ -3,6 +3,7 @@ import { CompanyResponseDTO } from '../../models/company.model'
 import { CourseClassResponseDTO, CourseClassSummaryDTO, StudentDTO } from '../../models/courseClass.model'
 import { ManagementDashboardDTO, TeacherDashboardDTO } from '../../models/dashboard.model'
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
+import { EssayBaseTextSummaryDTO, EssayCategory, EssayQuotaDTO, EssayRecommendedLevel } from '../../models/essay.model'
 import { Language, LanguageLevel } from '../../models/language.model'
 import { LanguageSkill, LearningGoal } from '../../models/learning-profile.model'
 import { NotificationCountResponse, NotificationResponse } from '../../models/notification.model'
@@ -437,3 +438,68 @@ export function mockNotificationCounts(): NotificationCountResponse {
         unread: MOCK_NOTIFICATIONS.filter(notification => notification.readAt === null).length
     }
 }
+
+// Redação
+
+export const MOCK_ESSAY_QUOTA: EssayQuotaDTO = {
+    used: 3,
+    limit: 10,
+    resetsAt: daysFromNow(12)
+}
+
+export const MOCK_ESSAY_BASE_TEXTS: EssayBaseTextSummaryDTO[] = [
+    {
+        id: 'ebt-1',
+        title: 'Le télétravail, une chance pour tous ?',
+        instructions: 'Vous écrivez un article pour le journal de votre ville : donnez votre opinion sur le télétravail en vous appuyant sur le document.',
+        category: EssayCategory.DAILY_LIFE,
+        language: Language.FRENCH,
+        recommendedLevel: EssayRecommendedLevel.B1_B2,
+        minWordCount: 160
+    },
+    {
+        id: 'ebt-2',
+        title: 'Mon jeu vidéo préféré',
+        instructions: 'Écrivez un message à un ami sur un jeu vidéo que vous aimez et expliquez pourquoi.',
+        category: EssayCategory.GAMES,
+        language: Language.FRENCH,
+        recommendedLevel: EssayRecommendedLevel.A1_A2,
+        minWordCount: 60
+    },
+    {
+        id: 'ebt-3',
+        title: 'Le football unit-il ou divise-t-il ?',
+        instructions: 'Écrivez un article pour un forum sur le rôle du football dans la société, avec des exemples.',
+        category: EssayCategory.SPORTS,
+        language: Language.FRENCH,
+        recommendedLevel: EssayRecommendedLevel.B1_B2,
+        minWordCount: 160
+    },
+    {
+        id: 'ebt-4',
+        title: "L'Union européenne face aux crises mondiales",
+        instructions: "Rédigez un essai argumenté sur le rôle de l'Union européenne dans la diplomatie internationale.",
+        category: EssayCategory.INTERNATIONAL_POLITICS,
+        language: Language.FRENCH,
+        recommendedLevel: EssayRecommendedLevel.C1_C2,
+        minWordCount: 250
+    },
+    {
+        id: 'ebt-5',
+        title: 'Les sanctions peuvent-elles empêcher les conflits armés ?',
+        instructions: "Rédigez un essai d'opinion pour discuter si les sanctions économiques sont efficaces pour empêcher les guerres.",
+        category: EssayCategory.CONFLICTS,
+        language: Language.FRENCH,
+        recommendedLevel: EssayRecommendedLevel.C1_C2,
+        minWordCount: 250
+    },
+    {
+        id: 'ebt-6',
+        title: "L'intelligence artificielle à l'école",
+        instructions: "Vous participez à un débat en ligne : prenez position sur l'usage de l'IA par les élèves et argumentez.",
+        category: EssayCategory.TECHNOLOGY,
+        language: Language.FRENCH,
+        recommendedLevel: EssayRecommendedLevel.B1_B2,
+        minWordCount: 250
+    }
+]
