@@ -1,14 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router'
 import { environment } from '../../../environments/environment'
-import { EssayBaseTextResponseDTO, EssayCategory, EssayDraft, EssayRecommendedLevel } from '../../../models/essay.model'
-import { Language } from '../../../models/language.model'
+import {
+    CertificationProfileSummaryDTO,
+    EssayBaseTextResponseDTO,
+    EssayCategory,
+    EssayDraft,
+    EssayRecommendedLevel
+} from '../../../models/essay.model'
+import { Language, LanguageLevel } from '../../../models/language.model'
 import { EssayDraftService } from '../essay-draft.service'
 import { EssayWrite } from './essay-write'
 
-const apiUrl = `${environment.apiUrl}/api/essay/base-text/b1`
+const essayUrl = `${environment.apiUrl}/api/essay`
+const apiUrl = `${essayUrl}/base-text/b1`
 
 const baseText: EssayBaseTextResponseDTO = {
     id: 'b1', title: 'Le télétravail', category: EssayCategory.DAILY_LIFE, language: Language.FRENCH,
@@ -16,6 +23,12 @@ const baseText: EssayBaseTextResponseDTO = {
     authorName: 'Prof', companyId: 'c-1', createdAt: '2026-12-01',
     content: 'Le télétravail change la vie des salariés.', instructions: 'Donnez votre opinion.'
 }
+
+const profiles: CertificationProfileSummaryDTO[] = [
+    { code: 'DALF_C1', label: 'DALF C1', language: Language.FRENCH, targetLevel: LanguageLevel.C1, maxScore: 25 },
+    { code: 'DELF_B2', label: 'DELF B2', language: Language.FRENCH, targetLevel: LanguageLevel.B2, maxScore: 25 },
+    { code: 'GOETHE_B1', label: 'Goethe B1', language: Language.GERMAN, targetLevel: LanguageLevel.B1, maxScore: 100 }
+]
 
 describe('EssayWrite', () => {
     let fixture: ComponentFixture<EssayWrite>
@@ -28,6 +41,8 @@ describe('EssayWrite', () => {
         fixture = TestBed.createComponent(EssayWrite)
         component = fixture.componentInstance
         http.expectOne(apiUrl).flush(baseText)
+        http.expectOne(`${essayUrl}/quota`).flush({ used: 2, limit: 10, resetsAt: '2027-01-01T00:00:00.000Z' })
+        http.expectOne(`${essayUrl}/profiles`).flush(profiles)
         fixture.detectChanges()
     }
 
@@ -112,5 +127,44 @@ describe('EssayWrite', () => {
         fixture.detectChanges()
 
         expect(textarea().value).toBe('Texte en cours')
+    })
+
+    it('offers only profiles of the essay language, with the recommended level first', () => {
+        create()
+
+        expect(component.availableProfiles().map(profile => profile.code)).toEqual(['DELF_B2', 'DALF_C1'])
+        expect(component.remainingEssays()).toBe(8)
+    })
+
+    it('sends the essay with the chosen options and clears the draft', () => {
+        create()
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
+        component.onInput('Mon texte final')
+
+        component.submitEssay({ profileCode: 'DELF_B2', feedbackLanguage: Language.PORTUGUESE, requestTeacherReview: true })
+
+        const request = http.expectOne(`${essayUrl}/correct`)
+        expect(request.request.body).toEqual({
+            baseTextId: 'b1',
+            text: 'Mon texte final',
+            profileCode: 'DELF_B2',
+            feedbackLanguage: Language.PORTUGUESE,
+            requestTeacherReview: true
+        })
+        request.flush({ score: 18, maxScore: 25 })
+
+        expect(draftService.clear).toHaveBeenCalledWith('b1')
+        expect(navigate).toHaveBeenCalledWith(['/academy/essay'])
+    })
+
+    it('keeps the draft when sending fails', () => {
+        create()
+        component.onInput('Mon texte final')
+
+        component.submitEssay({ profileCode: 'DELF_B2', feedbackLanguage: Language.FRENCH, requestTeacherReview: false })
+        http.expectOne(`${essayUrl}/correct`).flush(null, { status: 500, statusText: 'Server Error' })
+
+        expect(draftService.clear).not.toHaveBeenCalled()
+        expect(component.sending()).toBe(false)
     })
 })

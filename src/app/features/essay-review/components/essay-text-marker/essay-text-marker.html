@@ -1,0 +1,67 @@
+<p class="hint">
+    <mat-icon>touch_app</mat-icon>
+    Selecione uma palavra ou trecho para indicar um erro ao aluno.
+</p>
+
+<p #textContainer class="essay-text" (mouseup)="onSelectionEnd()" (keyup)="onSelectionEnd()" tabindex="0"
+    aria-label="Redação do aluno; selecione um trecho para marcar">@for (segment of segments(); track $index) {@if (segment.markIndex === null) {<span>{{ segment.text }}</span>} @else {<mark [class]="'category-' + (sortedMarks()[segment.markIndex].category ?? 'none').toLowerCase()" [attr.data-index]="segment.markIndex + 1" [attr.title]="markTitle(sortedMarks()[segment.markIndex])">{{ segment.text }}</mark>}}</p>
+
+@if (overlapWarning()) {
+<p class="warning">Esse trecho já tem uma marcação. Remova a anterior para marcar de novo.</p>
+}
+
+@if (pending(); as selection) {
+<div class="mark-form">
+    <span class="selected-excerpt">Trecho: <s>{{ selection.excerpt }}</s></span>
+
+    <div class="form-row">
+        <label>
+            Tipo de erro
+            <select [ngModel]="category()" (ngModelChange)="category.set($event)">
+                @for (option of categories; track option.label) {
+                <option [ngValue]="option.value">{{ option.label }}</option>
+                }
+            </select>
+        </label>
+
+        <label>
+            Como deveria ficar
+            <input type="text" [ngModel]="suggestion()" (ngModelChange)="suggestion.set($event)" />
+        </label>
+    </div>
+
+    <label>
+        Comentário para o aluno
+        <textarea rows="2" [ngModel]="comment()" (ngModelChange)="comment.set($event)"></textarea>
+    </label>
+
+    <div class="form-actions">
+        <button type="button" class="link-button" (click)="cancel()">Cancelar</button>
+        <button type="button" class="add-button" [disabled]="!canAdd()" (click)="addMark()">Marcar erro</button>
+    </div>
+</div>
+}
+
+@if (sortedMarks().length) {
+<ol class="mark-list">
+    @for (mark of sortedMarks(); track mark.startIndex) {
+    <li>
+        <div>
+            <s>{{ mark.excerpt }}</s>
+            @if (mark.suggestion) {
+            → <strong>{{ mark.suggestion }}</strong>
+            }
+            @if (mark.category) {
+            <span class="category">{{ categoryLabels[mark.category] }}</span>
+            }
+            @if (mark.comment) {
+            <small>{{ mark.comment }}</small>
+            }
+        </div>
+        <button type="button" class="remove-button" aria-label="Remover marcação" (click)="removeMark(mark)">
+            <mat-icon>close</mat-icon>
+        </button>
+    </li>
+    }
+</ol>
+}

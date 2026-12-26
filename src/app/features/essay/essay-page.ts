@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon'
 import { forkJoin } from 'rxjs'
 import { LanguageDescription } from '../../models/curriculum.model'
 import {
+    EssayBaseTextFilters,
     EssayBaseTextResponseDTO,
     EssayBaseTextSummaryDTO,
     EssayCategory,
@@ -16,12 +17,13 @@ import {
 import { Language } from '../../models/language.model'
 import { EssayService } from '../../services/api-services/essay.service'
 import { CommonModal } from '../../shared/common-modal/common-modal'
+import { EssayBaseTextFiltersBar } from './components/essay-base-text-filters/essay-base-text-filters'
 import { EssayDraftService } from './essay-draft.service'
 
 @Component({
     selector: 'app-essay-page',
     standalone: true,
-    imports: [DatePipe, MatIconModule, CommonModal],
+    imports: [DatePipe, MatIconModule, CommonModal, EssayBaseTextFiltersBar],
     templateUrl: './essay-page.html',
     styleUrl: './essay-page.scss'
 })
@@ -35,6 +37,12 @@ export class EssayPage {
     readonly selectedBaseTextId = signal<string | null>(null)
     readonly loading = signal(false)
     readonly error = signal<string | null>(null)
+    readonly filters = signal<EssayBaseTextFilters>({ search: '', privacy: null })
+
+    readonly hasActiveFilters = computed(() => {
+        const { search, privacy } = this.filters()
+        return !!search.trim() || privacy !== null
+    })
 
     // Modal com o texto de base completo, buscado só ao abrir
     readonly selectedBaseText = signal<EssayBaseTextResponseDTO | null>(null)
@@ -72,12 +80,11 @@ export class EssayPage {
 
         forkJoin({
             quota: this.essayService.getQuota(),
-            baseTexts: this.essayService.findBaseTexts()
+            baseTexts: this.essayService.findBaseTexts(this.filters())
         }).subscribe({
             next: ({ quota, baseTexts }) => {
                 this.quota.set(quota)
-                this.baseTexts.set(baseTexts)
-                this.draftIds.set(new Set(baseTexts.filter(item => this.draftService.has(item.id)).map(item => item.id)))
+                this.applyBaseTexts(baseTexts)
                 this.loading.set(false)
             },
             error: err => {
@@ -86,6 +93,29 @@ export class EssayPage {
                 this.loading.set(false)
             }
         })
+    }
+
+    onFiltersChange(filters: EssayBaseTextFilters): void {
+        this.filters.set(filters)
+        this.loading.set(true)
+        this.error.set(null)
+
+        this.essayService.findBaseTexts(filters).subscribe({
+            next: baseTexts => {
+                this.applyBaseTexts(baseTexts)
+                this.loading.set(false)
+            },
+            error: err => {
+                console.error('Erro ao buscar textos de base:', err)
+                this.error.set('Não foi possível carregar os textos de base.')
+                this.loading.set(false)
+            }
+        })
+    }
+
+    private applyBaseTexts(baseTexts: EssayBaseTextSummaryDTO[]): void {
+        this.baseTexts.set(baseTexts)
+        this.draftIds.set(new Set(baseTexts.filter(item => this.draftService.has(item.id)).map(item => item.id)))
     }
 
     selectBaseText(baseTextId: string): void {

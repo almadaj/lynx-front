@@ -8,10 +8,12 @@ import {
     EssayCriterionScore,
     EssayErrorCategoryDescription,
     EssayReviewStatus,
+    EssayTeacherComment,
     EssayTeacherReviewRequestDTO
 } from '../../../models/essay.model'
 import { EssayService } from '../../../services/api-services/essay.service'
 import { ToastService } from '../../../shared/toaster/toast.service'
+import { EssayTextMarker } from '../components/essay-text-marker/essay-text-marker'
 
 // Nota de cada critério em passos de 0,5, como na grade do DELF
 const SCORE_STEP = 0.5
@@ -19,7 +21,7 @@ const SCORE_STEP = 0.5
 @Component({
     selector: 'app-essay-review-detail',
     standalone: true,
-    imports: [DatePipe, FormsModule, MatIconModule],
+    imports: [DatePipe, FormsModule, MatIconModule, EssayTextMarker],
     templateUrl: './essay-review-detail.html',
     styleUrl: './essay-review-detail.scss'
 })
@@ -39,6 +41,8 @@ export class EssayReviewDetail {
     // Rascunho da revisão: começa na revisão anterior do professor ou na nota da IA
     readonly criteriaDraft = signal<EssayCriterionScore[]>([])
     readonly generalComment = signal('')
+    // Erros que o professor marca selecionando trechos da redação
+    readonly commentsDraft = signal<EssayTeacherComment[]>([])
 
     readonly errorLabels = EssayErrorCategoryDescription
     readonly scoreStep = SCORE_STEP
@@ -83,6 +87,7 @@ export class EssayReviewDetail {
         this.correction.set(correction)
         this.criteriaDraft.set((correction.teacherReview?.criteria ?? correction.criteria).map(criterion => ({ ...criterion })))
         this.generalComment.set(correction.teacherReview?.generalComment ?? '')
+        this.commentsDraft.set(correction.teacherReview?.comments ?? [])
     }
 
     aiScoreFor(code: string): number | null {
@@ -112,6 +117,7 @@ export class EssayReviewDetail {
 
         const dto: EssayTeacherReviewRequestDTO = {
             criteria: this.criteriaDraft().map(({ code, score, comment }) => ({ code, score, comment: comment.trim() })),
+            comments: this.commentsDraft(),
             generalComment: this.generalComment().trim()
         }
 

@@ -4,9 +4,11 @@ import { CourseClassResponseDTO, CourseClassSummaryDTO, StudentDTO } from '../..
 import { ManagementDashboardDTO, TeacherDashboardDTO } from '../../models/dashboard.model'
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
 import {
+    CertificationProfileSummaryDTO,
     EssayBaseTextResponseDTO,
     EssayBaseTextSummaryDTO,
     EssayCategory,
+    EssayCorrectionRequestDTO,
     EssayCorrectionDetailDTO,
     EssayCorrectionSummaryDTO,
     EssayCriterionScore,
@@ -611,9 +613,14 @@ function canSeeBaseText(baseText: EssayBaseTextResponseDTO, userId: string, comp
     return baseText.authorId === userId
 }
 
-export function mockVisibleBaseTexts(userId: string, companyId: string): EssayBaseTextSummaryDTO[] {
+export function mockVisibleBaseTexts(userId: string, companyId: string, params?: URLSearchParams): EssayBaseTextSummaryDTO[] {
+    const search = params?.get('search')?.toLowerCase() ?? ''
+    const privacy = params?.get('privacy')
+
     return MOCK_ESSAY_BASE_TEXTS
         .filter(baseText => canSeeBaseText(baseText, userId, companyId))
+        .filter(baseText => !privacy || baseText.privacy === Number(privacy))
+        .filter(baseText => !search || baseText.title.toLowerCase().includes(search))
         .map(toBaseTextSummary)
 }
 
@@ -621,13 +628,13 @@ export function mockBaseText(id: string, userId: string, companyId: string): Ess
     return MOCK_ESSAY_BASE_TEXTS.find(baseText => baseText.id === id && canSeeBaseText(baseText, userId, companyId)) ?? null
 }
 
-// Grade DELF B1/B2: 5 critérios de 0 a 5
+// Grade DELF/DALF: 5 critérios de 0 a 5 (rótulos em português na interface)
 const DELF_CRITERIA: Pick<EssayCriterionScore, 'code' | 'label'>[] = [
-    { code: 'TASK_COMPLETION', label: 'Réalisation de la tâche' },
-    { code: 'COHERENCE_COHESION', label: 'Cohérence et cohésion' },
-    { code: 'SOCIOLINGUISTIC', label: 'Adéquation sociolinguistique' },
-    { code: 'LEXICON', label: 'Lexique' },
-    { code: 'MORPHOSYNTAX', label: 'Morphosyntaxe' }
+    { code: 'TASK_COMPLETION', label: 'Realização da tarefa' },
+    { code: 'COHERENCE_COHESION', label: 'Coerência e coesão' },
+    { code: 'SOCIOLINGUISTIC', label: 'Adequação sociolinguística' },
+    { code: 'LEXICON', label: 'Léxico' },
+    { code: 'MORPHOSYNTAX', label: 'Morfossintaxe' }
 ]
 
 function delfCriteria(scores: number[], comments: string[]): EssayCriterionScore[] {
@@ -741,6 +748,16 @@ let essayCorrectionsState: EssayCorrectionDetailDTO[] = [
             criteria: reviewedCorrection.criteria.map(criterion =>
                 criterion.code === 'TASK_COMPLETION' ? { ...criterion, score: 4, comment: 'Exemplo da Copa conta.' } : criterion
             ),
+            comments: [
+                {
+                    excerpt: 'sont violent',
+                    startIndex: reviewedCorrection.text.indexOf('sont violent'),
+                    endIndex: reviewedCorrection.text.indexOf('sont violent') + 'sont violent'.length,
+                    category: EssayErrorCategory.AGREEMENT,
+                    suggestion: 'sont violents',
+                    comment: 'O adjetivo concorda com "supporters".'
+                }
+            ],
             generalComment: 'Bom trabalho. Revise a concordância dos adjetivos.',
             reviewedAt: daysFromNow(-4)
         }
@@ -807,6 +824,7 @@ export function mockEssayReview(id: string, dto: EssayTeacherReviewRequestDTO): 
             reviewerName: 'Usuário Mock',
             score,
             criteria,
+            comments: dto.comments,
             generalComment: dto.generalComment,
             reviewedAt: new Date().toISOString()
         }
@@ -814,4 +832,110 @@ export function mockEssayReview(id: string, dto: EssayTeacherReviewRequestDTO): 
 
     essayCorrectionsState = essayCorrectionsState.map(item => item.id === id ? updated : item)
     return updated
+}
+
+// Envio da redação
+
+export const MOCK_CERTIFICATION_PROFILES: CertificationProfileSummaryDTO[] = [
+    { code: 'DELF_B1', label: 'DELF B1', language: Language.FRENCH, targetLevel: LanguageLevel.B1, maxScore: 25 },
+    { code: 'DELF_B2', label: 'DELF B2', language: Language.FRENCH, targetLevel: LanguageLevel.B2, maxScore: 25 },
+    { code: 'DALF_C1', label: 'DALF C1', language: Language.FRENCH, targetLevel: LanguageLevel.C1, maxScore: 25 },
+    { code: 'DALF_C2', label: 'DALF C2', language: Language.FRENCH, targetLevel: LanguageLevel.C2, maxScore: 25 }
+]
+
+// Erros comuns de alunos de francês, que a "IA" do mock aponta na correção
+const MOCK_SPELLING_RULES: { wrong: string, suggestions: string[], explanation: string }[] = [
+    { wrong: 'tres', suggestions: ['très'], explanation: 'Falta o acento grave.' },
+    { wrong: 'meme', suggestions: ['même'], explanation: 'Falta o acento circunflexo.' },
+    { wrong: 'ecole', suggestions: ['école'], explanation: 'Falta o acento agudo.' },
+    { wrong: 'probleme', suggestions: ['problème'], explanation: 'Falta o acento grave.' },
+    { wrong: 'chateaux', suggestions: ['châteaux'], explanation: 'Falta o acento circunflexo.' },
+    { wrong: 'beacoup', suggestions: ['beaucoup'], explanation: 'Letras trocadas.' },
+    { wrong: 'aujourdhui', suggestions: ["aujourd'hui"], explanation: 'Leva apóstrofo.' },
+    { wrong: 'parce que il', suggestions: ["parce qu'il"], explanation: 'Elisão obrigatória antes de vogal.' },
+    { wrong: 'je pense que il', suggestions: ["je pense qu'il"], explanation: 'Elisão obrigatória antes de vogal.' },
+    { wrong: 'societe', suggestions: ['société'], explanation: 'Faltam os acentos agudos.' }
+]
+
+function mockSpellingErrors(text: string): EssayCorrectionDetailDTO['errors'] {
+    const lowerText = text.toLowerCase()
+
+    return MOCK_SPELLING_RULES
+        .flatMap(rule => {
+            const issues: { startIndex: number, error: EssayCorrectionDetailDTO['errors'][number] }[] = []
+            const pattern = new RegExp(`(?<![\\p{L}'])${rule.wrong}(?![\\p{L}])`, 'gu')
+
+            for (const match of lowerText.matchAll(pattern)) {
+                const startIndex = match.index ?? 0
+                issues.push({
+                    startIndex,
+                    error: {
+                        category: EssayErrorCategory.SPELLING,
+                        excerpt: text.slice(startIndex, startIndex + rule.wrong.length),
+                        suggestion: rule.suggestions[0],
+                        explanation: rule.explanation
+                    }
+                })
+            }
+
+            return issues
+        })
+        .sort((a, b) => a.startIndex - b.startIndex)
+        .map(issue => issue.error)
+}
+
+// Nota fictícia: tira pontos por palavra errada e por ficar abaixo do mínimo
+export function mockEssaySubmit(dto: EssayCorrectionRequestDTO, studentId: string, studentName: string): EssayCorrectionDetailDTO | null {
+    const baseText = MOCK_ESSAY_BASE_TEXTS.find(item => item.id === dto.baseTextId)
+    if (!baseText) return null
+
+    const spellingErrors = mockSpellingErrors(dto.text)
+    const wordCount = dto.text.trim().split(/\s+/).filter(Boolean).length
+    const belowMinimum = wordCount < baseText.minWordCount
+    const scores = [
+        belowMinimum ? 2.5 : 4,
+        3.5,
+        4,
+        Math.max(1, 4 - spellingErrors.length * 0.5),
+        3
+    ]
+    const criteria = delfCriteria(scores, [
+        belowMinimum ? `Abaixo do mínimo de ${baseText.minWordCount} palavras.` : 'Cumpre a tarefa pedida.',
+        'Ideias bem encadeadas.',
+        'Registro adequado.',
+        spellingErrors.length ? 'Atenção à ortografia.' : 'Vocabulário adequado.',
+        'Revise a concordância.'
+    ])
+    const aiScore = sumScores(criteria)
+    const now = new Date().toISOString()
+    const attemptNumber = essayCorrectionsState.filter(item => item.studentId === studentId && item.baseTextId === baseText.id).length + 1
+
+    const correction: EssayCorrectionDetailDTO = {
+        id: `ec-${Date.now()}`,
+        baseTextId: baseText.id,
+        baseTextTitle: baseText.title,
+        studentId,
+        studentName,
+        className: null,
+        language: baseText.language,
+        attemptNumber,
+        wordCount,
+        aiScore,
+        score: aiScore,
+        maxScore: 25,
+        correctedAt: now,
+        reviewStatus: dto.requestTeacherReview ? EssayReviewStatus.REQUESTED : EssayReviewStatus.NOT_REQUESTED,
+        reviewRequestedAt: dto.requestTeacherReview ? now : null,
+        instructions: baseText.instructions,
+        minWordCount: baseText.minWordCount,
+        text: dto.text,
+        criteria,
+        errors: spellingErrors,
+        generalFeedback: 'Correção gerada pelo mock. Revise os pontos de cada critério.',
+        teacherReview: null
+    }
+
+    essayCorrectionsState = [correction, ...essayCorrectionsState]
+    MOCK_ESSAY_QUOTA.used = Math.min(MOCK_ESSAY_QUOTA.used + 1, MOCK_ESSAY_QUOTA.limit)
+    return correction
 }

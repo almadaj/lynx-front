@@ -1,0 +1,22 @@
+<div class="filters">
+    <div class="privacy-filters" role="group" aria-label="Filtrar por visibilidade">
+        @for (filter of privacyFilters; track filter.label) {
+        <button type="button" class="privacy-filter" [class.active]="privacy() === filter.value"
+            [attr.aria-pressed]="privacy() === filter.value" (click)="selectPrivacy(filter.value)">
+            {{ filter.label }}
+        </button>
+        }
+    </div>
+
+    <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input type="search" placeholder="Buscar pelo título" aria-label="Buscar texto de base pelo título"
+            [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="emit()" />
+        @if (search()) {
+        <button type="button" class="clear-search" aria-label="Limpar busca" (click)="clearSearch()">
+            <mat-icon>close</mat-icon>
+        </button>
+        }
+        <button type="button" class="search-button" (click)="emit()">Buscar</button>
+    </div>
+</div>

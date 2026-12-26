@@ -1,4 +1,4 @@
-import { Language } from './language.model'
+import { Language, LanguageLevel } from './language.model'
 
 // Assunto do texto de base
 export enum EssayCategory {
@@ -74,7 +74,7 @@ export interface EssayQuotaDTO {
 // Texto de base completo, buscado por id: modal, tela de escrita e edição
 export interface EssayBaseTextResponseDTO extends EssayBaseTextSummaryDTO {
     content: string              // texto principal que o aluno lê
-    instructions: string         // consigne: o que escrever, para quem e com qual objetivo
+    instructions: string         // enunciado: o que escrever, para quem e com qual objetivo
 }
 
 // Cadastro e edição de texto de base pelo professor
@@ -129,10 +129,22 @@ export interface EssayCriterionScore {
     comment: string
 }
 
+// Marcação do professor num trecho da redação: palavra, frase ou linha selecionada no texto.
+// As posições vêm da seleção, então são exatas; categoria e sugestão são opcionais
+export interface EssayTeacherComment {
+    excerpt: string
+    startIndex: number
+    endIndex: number
+    category: EssayErrorCategory | null
+    suggestion: string
+    comment: string
+}
+
 export interface EssayTeacherReview {
     reviewerName: string
     score: number
     criteria: EssayCriterionScore[]
+    comments: EssayTeacherComment[]
     generalComment: string
     reviewedAt: string
 }
@@ -174,5 +186,30 @@ export interface EssayCorrectionFilters {
 // Revisão do professor: a nota final é a soma dos critérios revisados
 export interface EssayTeacherReviewRequestDTO {
     criteria: Pick<EssayCriterionScore, 'code' | 'score' | 'comment'>[]
+    comments: EssayTeacherComment[]
     generalComment: string
+}
+
+// Filtros da lista de textos de base; privacy null = todas as visibilidades permitidas
+export interface EssayBaseTextFilters {
+    search: string
+    privacy: number | null
+}
+
+// Perfil de certificação que define a grade da correção (só leitura no front)
+export interface CertificationProfileSummaryDTO {
+    code: string                 // 'DELF_B1', 'DELF_B2'...
+    label: string
+    language: Language
+    targetLevel: LanguageLevel | null
+    maxScore: number
+}
+
+// Envio da redação para a IA. Na primeira versão há uma tarefa por perfil, então vai um texto só
+export interface EssayCorrectionRequestDTO {
+    baseTextId: string
+    profileCode: string
+    text: string
+    feedbackLanguage: Language
+    requestTeacherReview: boolean
 }

@@ -3,6 +3,7 @@ import { Router } from '@angular/router'
 import { MatIconModule } from '@angular/material/icon'
 import { LanguageDescription } from '../../models/curriculum.model'
 import {
+    EssayBaseTextFilters,
     EssayBaseTextSummaryDTO,
     EssayCategoryDescription,
     EssayRecommendedLevelDescription
@@ -11,12 +12,13 @@ import { AuthService } from '../../services/api-services/auth.service'
 import { EssayService } from '../../services/api-services/essay.service'
 import { CommonModal } from '../../shared/common-modal/common-modal'
 import { ToastService } from '../../shared/toaster/toast.service'
+import { EssayBaseTextFiltersBar } from '../essay/components/essay-base-text-filters/essay-base-text-filters'
 import { ESSAY_PRIVACY_OPTIONS } from './essay-privacy'
 
 @Component({
     selector: 'app-essay-base-text',
     standalone: true,
-    imports: [MatIconModule, CommonModal],
+    imports: [MatIconModule, CommonModal, EssayBaseTextFiltersBar],
     templateUrl: './essay-base-text.html',
     styleUrl: './essay-base-text.scss'
 })
@@ -30,6 +32,7 @@ export class EssayBaseText {
     readonly loading = signal(false)
     readonly error = signal<string | null>(null)
     readonly pendingDeleteId = signal<string | null>(null)
+    readonly filters = signal<EssayBaseTextFilters>({ search: '', privacy: null })
 
     readonly categoryLabels = EssayCategoryDescription
     readonly languageLabels = LanguageDescription
@@ -43,7 +46,7 @@ export class EssayBaseText {
         this.loading.set(true)
         this.error.set(null)
 
-        this.essayService.findBaseTexts().subscribe({
+        this.essayService.findBaseTexts(this.filters()).subscribe({
             next: baseTexts => {
                 this.baseTexts.set(baseTexts)
                 this.loading.set(false)
@@ -54,6 +57,11 @@ export class EssayBaseText {
                 this.loading.set(false)
             }
         })
+    }
+
+    onFiltersChange(filters: EssayBaseTextFilters): void {
+        this.filters.set(filters)
+        this.fetchBaseTexts()
     }
 
     // Só o autor edita e exclui; o backend aplica a mesma regra

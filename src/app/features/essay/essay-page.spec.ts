@@ -117,6 +117,26 @@ describe('EssayPage', () => {
         expect(component.selectedHasDraft()).toBe(true)
     })
 
+    it('searches by title and visibility on the API', () => {
+        respond(quota(3))
+
+        component.onFiltersChange({ search: ' foot ', privacy: 1 })
+        http.expectOne(`${apiUrl}/base-text?search=foot&privacy=1`).flush([baseTexts[0]])
+        fixture.detectChanges()
+
+        expect(fixture.nativeElement.querySelectorAll('.base-text-row').length).toBe(1)
+    })
+
+    it('tells when no base text matches the filters', () => {
+        respond(quota(3))
+
+        component.onFiltersChange({ search: 'xyz', privacy: null })
+        http.expectOne(`${apiUrl}/base-text?search=xyz`).flush([])
+        fixture.detectChanges()
+
+        expect(fixture.nativeElement.querySelector('.state-card')?.textContent).toContain('Nenhum assunto encontrado')
+    })
+
     it('blocks selection when the quota is exhausted', () => {
         respond(quota(10))
 

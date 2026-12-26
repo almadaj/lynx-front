@@ -1,0 +1,23 @@
+<div class="panel-header">
+    <h2>Texto de base</h2>
+    <button type="button" class="collapse-button" (click)="toggle.emit()"
+        [attr.aria-label]="collapsed() ? 'Mostrar texto de base' : 'Ocultar texto de base'"
+        [attr.aria-expanded]="!collapsed()">
+        <mat-icon>{{ collapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+    </button>
+</div>
+
+<div class="panel-body">
+    <div class="badges">
+        <span class="badge">{{ categoryLabels[baseText().category] }}</span>
+        <span class="badge language">{{ languageLabels[baseText().language] }}</span>
+        <span class="badge level">Nível {{ levelLabels[baseText().recommendedLevel] }}</span>
+    </div>
+
+    <p class="content">{{ baseText().content }}</p>
+
+    <div class="instructions-box">
+        <span class="instructions-label">Enunciado</span>
+        <p>{{ baseText().instructions }}</p>
+    </div>
+</div>

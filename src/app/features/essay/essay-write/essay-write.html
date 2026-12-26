@@ -19,7 +19,7 @@
     } @else if (error()) {
     <div class="state-card error">
         <span>{{ error() }}</span>
-        <button class="retry-button" type="button" (click)="fetchBaseText()">Tentar novamente</button>
+        <button class="retry-button" type="button" (click)="fetchData()">Tentar novamente</button>
     </div>
     } @else if (baseText(); as current) {
 
@@ -36,37 +36,15 @@
     </div>
 
     <div class="write-layout" [class.collapsed]="baseTextCollapsed()">
-        <aside class="card base-text-panel" [class.mobile-hidden]="mobilePanel() !== 'base-text'">
-            <div class="panel-header">
-                <h2>Texto de base</h2>
-                <button type="button" class="icon-button collapse-button" (click)="toggleBaseText()"
-                    [attr.aria-label]="baseTextCollapsed() ? 'Mostrar texto de base' : 'Ocultar texto de base'"
-                    [attr.aria-expanded]="!baseTextCollapsed()">
-                    <mat-icon>{{ baseTextCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
-                </button>
-            </div>
-
-            <div class="panel-body">
-                <div class="badges">
-                    <span class="badge">{{ categoryLabels[current.category] }}</span>
-                    <span class="badge language">{{ languageLabels[current.language] }}</span>
-                    <span class="badge level">Nível {{ levelLabels[current.recommendedLevel] }}</span>
-                </div>
-
-                <p class="content">{{ current.content }}</p>
-
-                <div class="instructions-box">
-                    <span class="instructions-label">Consigne</span>
-                    <p>{{ current.instructions }}</p>
-                </div>
-            </div>
-        </aside>
+        <app-essay-base-text-panel class="base-text-panel" [class.mobile-hidden]="mobilePanel() !== 'base-text'"
+            [baseText]="current" [collapsed]="baseTextCollapsed()" (toggle)="toggleBaseText()" />
 
         <div class="card editor-panel" [class.mobile-hidden]="mobilePanel() !== 'essay'">
             <label class="editor-label" for="essay-editor">Minha redação</label>
             <textarea #editor id="essay-editor" class="editor" [value]="text()" [maxLength]="maxLength"
                 placeholder="Comece a escrever aqui..." (input)="onInput(editor.value)" (click)="onCaretMove()"
                 (keyup)="onCaretMove()" (blur)="saveNow()"></textarea>
+
 
             <footer class="editor-footer">
                 <span class="word-counter" [class.ok]="missingWords() === 0">
@@ -85,7 +63,19 @@
                     }
                 </span>
             </footer>
+
+            <div class="editor-actions">
+                <button type="button" class="primary-button" [disabled]="!text().trim()" (click)="openSubmit()">
+                    <mat-icon>send</mat-icon>
+                    Enviar para correção
+                </button>
+            </div>
         </div>
     </div>
+
+    <app-essay-submit-modal [isOpen]="submitOpen()" [profiles]="availableProfiles()"
+        [essayLanguage]="current.language" [wordCount]="wordCount()" [minWordCount]="current.minWordCount"
+        [remainingEssays]="remainingEssays()" [sending]="sending()" (closed)="closeSubmit()"
+        (submitted)="submitEssay($event)" />
     }
 </section>

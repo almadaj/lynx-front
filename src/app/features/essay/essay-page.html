@@ -23,6 +23,8 @@
         }
     </header>
 
+    <app-essay-base-text-filters (filtersChange)="onFiltersChange($event)" />
+
     @if (loading()) {
     <div class="state-card">Carregando textos de base...</div>
     } @else if (error()) {
@@ -31,7 +33,9 @@
         <button class="retry-button" type="button" (click)="fetchData()">Tentar novamente</button>
     </div>
     } @else if (baseTexts().length === 0) {
-    <div class="state-card">Nenhum texto de base disponível no momento.</div>
+    <div class="state-card">
+        {{ hasActiveFilters() ? 'Nenhum assunto encontrado com esses filtros.' : 'Nenhum texto de base disponível no momento.' }}
+    </div>
     } @else {
     @if (quotaExhausted()) {
     <div class="state-card warning">Você usou todas as redações deste período.</div>
@@ -81,7 +85,7 @@
         <p class="content">{{ baseText.content }}</p>
 
         <div class="instructions-box">
-            <span class="instructions-label">Consigne</span>
+            <span class="instructions-label">Enunciado</span>
             <p>{{ baseText.instructions }}</p>
         </div>
 

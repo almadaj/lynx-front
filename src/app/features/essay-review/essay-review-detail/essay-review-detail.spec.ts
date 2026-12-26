@@ -90,6 +90,7 @@ describe('EssayReviewDetail', () => {
         component.updateScore('LEXICON', 3.5)
         component.updateComment('LEXICON', ' Bom vocabulário ')
         component.generalComment.set('Revise a concordância.')
+        component.commentsDraft.set([{ excerpt: 'chance', startIndex: 23, endIndex: 29, category: null, suggestion: '', comment: 'Bom termo.' }])
 
         component.save()
 
@@ -100,6 +101,7 @@ describe('EssayReviewDetail', () => {
                 { code: 'TASK', score: 4, comment: '' },
                 { code: 'LEXICON', score: 3.5, comment: 'Bom vocabulário' }
             ],
+            comments: [{ excerpt: 'chance', startIndex: 23, endIndex: 29, category: null, suggestion: '', comment: 'Bom termo.' }],
             generalComment: 'Revise a concordância.'
         })
     })

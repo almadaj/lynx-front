@@ -12,27 +12,41 @@ import {
 } from '@angular/core'
 import { ActivatedRoute, Router } from '@angular/router'
 import { MatIconModule } from '@angular/material/icon'
-import { LanguageDescription } from '../../../models/curriculum.model'
+import { forkJoin } from 'rxjs'
 import {
+    CertificationProfileSummaryDTO,
     EssayBaseTextResponseDTO,
-    EssayCategoryDescription,
-    EssayRecommendedLevelDescription
+    EssayQuotaDTO,
+    EssayRecommendedLevel
 } from '../../../models/essay.model'
+import { LanguageLevel } from '../../../models/language.model'
 import { EssayService } from '../../../services/api-services/essay.service'
+import { EssayCorrectionService } from '../../../services/ia-integration/essay-correction.service'
+import { getRateLimitMessage, isRateLimitError } from '../../../shared/common-functions/rate-limit'
+import { ToastService } from '../../../shared/toaster/toast.service'
+import { EssayBaseTextPanel } from '../components/essay-base-text-panel/essay-base-text-panel'
+import { EssaySubmitModal, EssaySubmitOptions } from '../components/essay-submit-modal/essay-submit-modal'
 import { EssayDraftService } from '../essay-draft.service'
 
 // Espera depois da última tecla antes de salvar o rascunho
 const AUTOSAVE_DELAY_MS = 800
 
-// Limite de tamanho da spec (DELF): até 4.000 caracteres por redação
+// Limite de tamanho da spec (DELF/DALF): até 4.000 caracteres por redação
 export const ESSAY_MAX_LENGTH = 4000
+
+// Níveis de cada faixa recomendada, para sugerir primeiro a certificação do mesmo nível
+const LEVELS_BY_RANGE: Record<EssayRecommendedLevel, LanguageLevel[]> = {
+    [EssayRecommendedLevel.A1_A2]: [LanguageLevel.A1, LanguageLevel.A2],
+    [EssayRecommendedLevel.B1_B2]: [LanguageLevel.B1, LanguageLevel.B2],
+    [EssayRecommendedLevel.C1_C2]: [LanguageLevel.C1, LanguageLevel.C2]
+}
 
 type MobilePanel = 'base-text' | 'essay'
 
 @Component({
     selector: 'app-essay-write',
     standalone: true,
-    imports: [DatePipe, MatIconModule],
+    imports: [DatePipe, MatIconModule, EssayBaseTextPanel, EssaySubmitModal],
     templateUrl: './essay-write.html',
     styleUrl: './essay-write.scss',
     host: {
@@ -45,7 +59,9 @@ export class EssayWrite {
     private readonly router = inject(Router)
     private readonly injector = inject(Injector)
     private readonly essayService = inject(EssayService)
+    private readonly correctionService = inject(EssayCorrectionService)
     private readonly draftService = inject(EssayDraftService)
+    private readonly toastService = inject(ToastService)
 
     private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor')
     private readonly baseTextId = this.route.snapshot.paramMap.get('baseTextId') ?? ''
@@ -53,6 +69,8 @@ export class EssayWrite {
     private dirty = false
 
     readonly baseText = signal<EssayBaseTextResponseDTO | null>(null)
+    readonly quota = signal<EssayQuotaDTO | null>(null)
+    readonly profiles = signal<CertificationProfileSummaryDTO[]>([])
     readonly loading = signal(true)
     readonly error = signal<string | null>(null)
 
@@ -61,10 +79,10 @@ export class EssayWrite {
     readonly baseTextCollapsed = signal(false)
     readonly mobilePanel = signal<MobilePanel>('essay')
 
+    readonly submitOpen = signal(false)
+    readonly sending = signal(false)
+
     readonly maxLength = ESSAY_MAX_LENGTH
-    readonly categoryLabels = EssayCategoryDescription
-    readonly languageLabels = LanguageDescription
-    readonly levelLabels = EssayRecommendedLevelDescription
 
     readonly wordCount = computed(() => {
         const trimmed = this.text().trim()
@@ -76,18 +94,43 @@ export class EssayWrite {
         return Math.max(minimum - this.wordCount(), 0)
     })
 
+    readonly remainingEssays = computed(() => {
+        const quota = this.quota()
+        return quota ? Math.max(quota.limit - quota.used, 0) : null
+    })
+
+    // Certificações do idioma da redação, com as do nível recomendado primeiro
+    readonly availableProfiles = computed(() => {
+        const baseText = this.baseText()
+        if (!baseText) return []
+
+        const levels = LEVELS_BY_RANGE[baseText.recommendedLevel]
+        const matchesLevel = (profile: CertificationProfileSummaryDTO) =>
+            profile.targetLevel !== null && levels.includes(profile.targetLevel)
+
+        return this.profiles()
+            .filter(profile => profile.language === baseText.language)
+            .sort((a, b) => Number(matchesLevel(b)) - Number(matchesLevel(a)))
+    })
+
     constructor() {
         inject(DestroyRef).onDestroy(() => this.saveNow())
-        this.fetchBaseText()
+        this.fetchData()
     }
 
-    fetchBaseText(): void {
+    fetchData(): void {
         this.loading.set(true)
         this.error.set(null)
 
-        this.essayService.findBaseTextById(this.baseTextId).subscribe({
-            next: baseText => {
+        forkJoin({
+            baseText: this.essayService.findBaseTextById(this.baseTextId),
+            quota: this.essayService.getQuota(),
+            profiles: this.essayService.findProfiles()
+        }).subscribe({
+            next: ({ baseText, quota, profiles }) => {
                 this.baseText.set(baseText)
+                this.quota.set(quota)
+                this.profiles.set(profiles)
                 this.loading.set(false)
                 this.restoreDraft()
             },
@@ -119,8 +162,16 @@ export class EssayWrite {
 
     onInput(value: string): void {
         this.text.set(value)
-        this.dirty = true
+        this.scheduleSave()
+    }
 
+    // A posição do cursor muda sem digitar (clique, setas); guarda para voltar no mesmo ponto
+    onCaretMove(): void {
+        if (this.text().trim()) this.scheduleSave()
+    }
+
+    private scheduleSave(): void {
+        this.dirty = true
         clearTimeout(this.autosaveTimer)
         this.autosaveTimer = setTimeout(() => this.saveNow(), AUTOSAVE_DELAY_MS)
     }
@@ -150,13 +201,39 @@ export class EssayWrite {
         }
     }
 
-    // A posição do cursor muda sem digitar (clique, setas); guarda para voltar no mesmo ponto
-    onCaretMove(): void {
-        if (!this.text().trim()) return
+    openSubmit(): void {
+        this.saveNow()
+        this.submitOpen.set(true)
+    }
 
-        this.dirty = true
-        clearTimeout(this.autosaveTimer)
-        this.autosaveTimer = setTimeout(() => this.saveNow(), AUTOSAVE_DELAY_MS)
+    closeSubmit(): void {
+        if (!this.sending()) this.submitOpen.set(false)
+    }
+
+    submitEssay(options: EssaySubmitOptions): void {
+        if (this.sending()) return
+
+        this.sending.set(true)
+
+        this.correctionService.correct({ baseTextId: this.baseTextId, text: this.text(), ...options }).subscribe({
+            next: correction => {
+                this.draftService.clear(this.baseTextId)
+                this.dirty = false
+                this.sending.set(false)
+                this.submitOpen.set(false)
+
+                const teacherNote = options.requestTeacherReview ? ' Um professor também vai corrigir.' : ''
+                this.toastService.success(`Redação corrigida: nota ${correction.score}/${correction.maxScore}.${teacherNote}`)
+                this.router.navigate(['/academy/essay'])
+            },
+            error: err => {
+                console.error('Erro ao enviar redação:', err)
+                this.toastService.error(isRateLimitError(err)
+                    ? getRateLimitMessage(err)
+                    : 'Não foi possível enviar a redação. Seu rascunho continua salvo.')
+                this.sending.set(false)
+            }
+        })
     }
 
     toggleBaseText(): void {

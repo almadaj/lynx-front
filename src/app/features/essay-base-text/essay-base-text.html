@@ -12,6 +12,8 @@
         </button>
     </header>
 
+    <app-essay-base-text-filters (filtersChange)="onFiltersChange($event)" />
+
     @if (loading()) {
     <div class="state-card">Carregando textos de base...</div>
     } @else if (error()) {
@@ -20,7 +22,7 @@
         <button class="retry-button" type="button" (click)="fetchBaseTexts()">Tentar novamente</button>
     </div>
     } @else if (baseTexts().length === 0) {
-    <div class="state-card">Nenhum texto de base cadastrado ainda.</div>
+    <div class="state-card">Nenhum texto de base encontrado.</div>
     } @else {
     <ul class="base-text-list">
         @for (baseText of baseTexts(); track baseText.id) {

@@ -3,6 +3,8 @@ import { inject, Injectable } from '@angular/core'
 import { Observable } from 'rxjs'
 import { environment } from '../../environments/environment'
 import {
+    CertificationProfileSummaryDTO,
+    EssayBaseTextFilters,
     EssayBaseTextRequestDTO,
     EssayBaseTextResponseDTO,
     EssayBaseTextSummaryDTO,
@@ -24,9 +26,24 @@ export class EssayService {
         return this.http.get<EssayQuotaDTO>(`${this.apiUrl}/quota`)
     }
 
-    // Públicos, institucionais da instituição atual e privados do próprio usuário, com o texto resumido
-    findBaseTexts(): Observable<EssayBaseTextSummaryDTO[]> {
-        return this.http.get<EssayBaseTextSummaryDTO[]>(`${this.apiUrl}/base-text`)
+    // Públicos, institucionais da instituição atual e privados do próprio usuário, sem o texto principal
+    findBaseTexts(filters?: EssayBaseTextFilters): Observable<EssayBaseTextSummaryDTO[]> {
+        let params = new HttpParams()
+
+        if (filters?.search.trim()) {
+            params = params.set('search', filters.search.trim())
+        }
+
+        if (filters?.privacy !== null && filters?.privacy !== undefined) {
+            params = params.set('privacy', filters.privacy)
+        }
+
+        return this.http.get<EssayBaseTextSummaryDTO[]>(`${this.apiUrl}/base-text`, { params })
+    }
+
+    // Perfis de certificação ativos, para escolher a grade da correção
+    findProfiles(): Observable<CertificationProfileSummaryDTO[]> {
+        return this.http.get<CertificationProfileSummaryDTO[]>(`${this.apiUrl}/profiles`)
     }
 
     findBaseTextById(id: string): Observable<EssayBaseTextResponseDTO> {

@@ -37,11 +37,12 @@
 
     <div class="review-layout">
         <article class="card essay-card">
-            <h2>Consigne</h2>
+            <h2>Enunciado</h2>
             <p class="instructions">{{ current.instructions }}</p>
 
             <h2>Redação do aluno</h2>
-            <p class="essay-text">{{ current.text }}</p>
+            <app-essay-text-marker [text]="current.text" [marks]="commentsDraft()"
+                (marksChange)="commentsDraft.set($event)" />
             <span class="word-count" [class.below]="belowMinimum()">
                 {{ current.wordCount }} palavras · mínimo {{ current.minWordCount }}
             </span>

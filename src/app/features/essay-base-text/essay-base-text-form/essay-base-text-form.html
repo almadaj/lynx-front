@@ -8,7 +8,7 @@
         <div class="page-title">
             <span>ACERVO ACADÊMICO</span>
             <h1>{{ baseTextId ? 'Editar texto de base' : 'Novo texto de base' }}</h1>
-            <p>Defina o texto principal, a consigne e o nível recomendado para a redação.</p>
+            <p>Defina o texto principal, o enunciado e o nível recomendado para a redação.</p>
         </div>
     </header>
 
@@ -34,11 +34,11 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Consigne (enunciado)</mat-label>
+            <mat-label>Enunciado</mat-label>
             <textarea matInput formControlName="instructions" rows="5" maxlength="2000"></textarea>
             <mat-hint>O que o aluno deve escrever, para quem e com qual objetivo.</mat-hint>
             @if (form.controls.instructions.hasError('required')) {
-            <mat-error>Informe a consigne.</mat-error>
+            <mat-error>Informe o enunciado.</mat-error>
             }
         </mat-form-field>
 

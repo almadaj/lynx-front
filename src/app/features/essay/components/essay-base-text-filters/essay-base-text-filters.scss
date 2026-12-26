@@ -1,0 +1,98 @@
+@use 'tokens' as *;
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.privacy-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.privacy-filter {
+    padding: 8px 16px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background $transition, color $transition, border-color $transition;
+
+    &:hover {
+        color: $primary;
+    }
+
+    &.active {
+        border-color: $navy;
+        background: $navy;
+        color: $surface;
+    }
+}
+
+.search-box {
+    display: flex;
+    flex: 0 1 380px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px 0 12px;
+    border: 1px solid $border;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-tertiary;
+
+    input {
+        flex: 1;
+        min-width: 0;
+        height: 40px;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: $text-primary;
+        font: inherit;
+        font-size: 14px;
+    }
+
+    &:focus-within {
+        box-shadow: $focus-ring;
+    }
+}
+
+.clear-search {
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $text-tertiary;
+    cursor: pointer;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+}
+
+.search-button {
+    height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: $radius-pill;
+    background: $navy;
+    color: $surface;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: $breakpoint-md) {
+    .search-box {
+        flex-basis: 100%;
+    }
+}
