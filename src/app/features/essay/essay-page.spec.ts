@@ -1,17 +1,38 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
+import { provideRouter, Router } from '@angular/router'
 import { environment } from '../../environments/environment'
-import { EssayBaseTextSummaryDTO, EssayCategory, EssayQuotaDTO, EssayRecommendedLevel } from '../../models/essay.model'
+import {
+    EssayBaseTextResponseDTO,
+    EssayBaseTextSummaryDTO,
+    EssayCategory,
+    EssayQuotaDTO,
+    EssayRecommendedLevel
+} from '../../models/essay.model'
 import { Language } from '../../models/language.model'
+import { EssayDraftService } from './essay-draft.service'
 import { EssayPage } from './essay-page'
 
 const apiUrl = `${environment.apiUrl}/api/essay`
 
+function summary(id: string, title: string, category: EssayCategory, level: EssayRecommendedLevel): EssayBaseTextSummaryDTO {
+    return {
+        id, title, category, language: Language.FRENCH, recommendedLevel: level, minWordCount: 160,
+        privacy: 1, authorId: 't-1', authorName: 'Prof', companyId: 'c-1', createdAt: '2026-12-01'
+    }
+}
+
 const baseTexts: EssayBaseTextSummaryDTO[] = [
-    { id: 'b1', title: 'Texto B1', instructions: 'Consigne B1', category: EssayCategory.SPORTS, language: Language.FRENCH, recommendedLevel: EssayRecommendedLevel.B1_B2, minWordCount: 160 },
-    { id: 'b2', title: 'Texto B2', instructions: 'Consigne B2', category: EssayCategory.CONFLICTS, language: Language.FRENCH, recommendedLevel: EssayRecommendedLevel.C1_C2, minWordCount: 250 }
+    summary('b1', 'Texto B1', EssayCategory.SPORTS, EssayRecommendedLevel.B1_B2),
+    summary('b2', 'Texto B2', EssayCategory.CONFLICTS, EssayRecommendedLevel.C1_C2)
 ]
+
+const fullBaseText: EssayBaseTextResponseDTO = {
+    ...baseTexts[0],
+    content: 'Le football unit les gens.',
+    instructions: 'Donnez votre opinion.'
+}
 
 function quota(used: number, limit = 10): EssayQuotaDTO {
     return { used, limit, resetsAt: '2027-01-01T00:00:00.000Z' }
@@ -21,6 +42,7 @@ describe('EssayPage', () => {
     let fixture: ComponentFixture<EssayPage>
     let component: EssayPage
     let http: HttpTestingController
+    let draftIds: string[]
 
     function respond(quotaBody: EssayQuotaDTO, baseTextsBody: EssayBaseTextSummaryDTO[] = baseTexts): void {
         http.expectOne(`${apiUrl}/quota`).flush(quotaBody)
@@ -29,9 +51,16 @@ describe('EssayPage', () => {
     }
 
     beforeEach(() => {
+        draftIds = []
+
         TestBed.configureTestingModule({
             imports: [EssayPage],
-            providers: [provideHttpClient(), provideHttpClientTesting()]
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                provideRouter([]),
+                { provide: EssayDraftService, useValue: { has: (id: string) => draftIds.includes(id) } }
+            ]
         })
         http = TestBed.inject(HttpTestingController)
         fixture = TestBed.createComponent(EssayPage)
@@ -40,33 +69,52 @@ describe('EssayPage', () => {
 
     afterEach(() => http.verify())
 
-    it('shows the remaining quota as the title and lists the base texts', () => {
+    it('lists the base texts as rows with only title and pills', () => {
         respond(quota(3))
 
-        const element: HTMLElement = fixture.nativeElement
-        expect(element.querySelector('h1')?.textContent).toContain('Redação')
-        expect(element.querySelectorAll('.base-text-card').length).toBe(2)
+        const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.base-text-row'))
+        const badges = rows.map(row => Array.from(row.querySelectorAll('.badge')).map(badge => badge.textContent?.trim()))
+
+        expect(rows.length).toBe(2)
+        expect(rows[0].querySelector('h2')?.textContent).toContain('Texto B1')
+        expect(badges).toEqual([['Esporte', 'Francês', 'Nível B1/B2'], ['Conflitos', 'Francês', 'Nível C1/C2']])
         expect(component.quotaUsagePercent()).toBe(30)
     })
 
-    it('shows category, language and recommended level on each card', () => {
+    it('opens the modal with the full base text fetched by id', () => {
         respond(quota(3))
 
-        const badges = Array.from(fixture.nativeElement.querySelectorAll('.base-text-card .badge'))
-            .map(badge => (badge as HTMLElement).textContent?.trim())
-
-        expect(badges).toEqual(['Esporte', 'Francês', 'Nível B1/B2', 'Conflitos', 'Francês', 'Nível C1/C2'])
-    })
-
-    it('selects a base text on click', () => {
-        respond(quota(3))
-
-        const card: HTMLButtonElement = fixture.nativeElement.querySelector('.base-text-card')
-        card.click()
+        fixture.nativeElement.querySelector('.base-text-row').click()
+        http.expectOne(`${apiUrl}/base-text/b1`).flush(fullBaseText)
         fixture.detectChanges()
 
         expect(component.selectedBaseTextId()).toBe('b1')
-        expect(card.getAttribute('aria-pressed')).toBe('true')
+        expect(document.querySelector('.base-text-detail .content')?.textContent).toContain('Le football unit les gens.')
+        expect(document.querySelector('.instructions-box')?.textContent).toContain('Donnez votre opinion.')
+    })
+
+    it('goes to the writing page from the modal', () => {
+        respond(quota(3))
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
+
+        component.selectBaseText('b1')
+        http.expectOne(`${apiUrl}/base-text/b1`).flush(fullBaseText)
+        component.startWriting()
+
+        expect(navigate).toHaveBeenCalledWith(['/academy/essay/write', 'b1'])
+    })
+
+    it('marks base texts that already have a draft', () => {
+        draftIds = ['b2']
+        respond(quota(3))
+
+        const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.base-text-row'))
+        expect(rows[0].querySelector('.badge.draft')).toBeNull()
+        expect(rows[1].querySelector('.badge.draft')).not.toBeNull()
+
+        component.selectBaseText('b2')
+        http.expectOne(`${apiUrl}/base-text/b2`).flush({ ...fullBaseText, id: 'b2' })
+        expect(component.selectedHasDraft()).toBe(true)
     })
 
     it('blocks selection when the quota is exhausted', () => {

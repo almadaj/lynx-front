@@ -3,7 +3,19 @@ import { CompanyResponseDTO } from '../../models/company.model'
 import { CourseClassResponseDTO, CourseClassSummaryDTO, StudentDTO } from '../../models/courseClass.model'
 import { ManagementDashboardDTO, TeacherDashboardDTO } from '../../models/dashboard.model'
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
-import { EssayBaseTextSummaryDTO, EssayCategory, EssayQuotaDTO, EssayRecommendedLevel } from '../../models/essay.model'
+import {
+    EssayBaseTextResponseDTO,
+    EssayBaseTextSummaryDTO,
+    EssayCategory,
+    EssayCorrectionDetailDTO,
+    EssayCorrectionSummaryDTO,
+    EssayCriterionScore,
+    EssayErrorCategory,
+    EssayQuotaDTO,
+    EssayRecommendedLevel,
+    EssayReviewStatus,
+    EssayTeacherReviewRequestDTO
+} from '../../models/essay.model'
 import { Language, LanguageLevel } from '../../models/language.model'
 import { LanguageSkill, LearningGoal } from '../../models/learning-profile.model'
 import { NotificationCountResponse, NotificationResponse } from '../../models/notification.model'
@@ -19,6 +31,7 @@ import { Role } from '../../shared/enum/role.enum'
 // As datas são relativas a hoje para que status como "ativa" e "expirado" continuem coerentes.
 
 export const MOCK_COMPANY_ID = 'mock-company'
+export const MOCK_USER_ID = 'mock-user'
 const COMPANY_NAME = 'Escola Mock LTDA'
 const PUBLIC_NAME = 'Escola Mock'
 
@@ -447,59 +460,358 @@ export const MOCK_ESSAY_QUOTA: EssayQuotaDTO = {
     resetsAt: daysFromNow(12)
 }
 
-export const MOCK_ESSAY_BASE_TEXTS: EssayBaseTextSummaryDTO[] = [
+const MOCK_ESSAY_BASE_TEXTS: EssayBaseTextResponseDTO[] = [
     {
         id: 'ebt-1',
         title: 'Le télétravail, une chance pour tous ?',
+        content: "Depuis la crise sanitaire, le télétravail s'est installé dans de nombreuses entreprises françaises. Selon une enquête récente, près d'un salarié sur trois travaille au moins un jour par semaine à domicile. Les défenseurs du télétravail soulignent le temps gagné dans les transports, une meilleure concentration et un équilibre plus sain entre vie professionnelle et vie personnelle. Mais ses détracteurs rappellent que tous les métiers ne peuvent pas être exercés à distance, que l'isolement pèse sur le moral de certains salariés et que la frontière entre le travail et la maison devient de plus en plus floue. Les entreprises, de leur côté, hésitent entre économies de bureaux et perte de cohésion des équipes.",
         instructions: 'Vous écrivez un article pour le journal de votre ville : donnez votre opinion sur le télétravail en vous appuyant sur le document.',
         category: EssayCategory.DAILY_LIFE,
         language: Language.FRENCH,
         recommendedLevel: EssayRecommendedLevel.B1_B2,
-        minWordCount: 160
+        minWordCount: 160,
+        privacy: 1,
+        authorId: MOCK_USER_ID,
+        authorName: 'Usuário Mock',
+        companyId: MOCK_COMPANY_ID,
+        createdAt: daysFromNow(-30)
     },
     {
         id: 'ebt-2',
         title: 'Mon jeu vidéo préféré',
+        content: "Les jeux vidéo font partie de la vie de millions de jeunes. Certains préfèrent les jeux de construction, d'autres les jeux de sport ou d'aventure. On peut jouer seul, en famille ou en ligne avec des amis. Pour beaucoup, un jeu vidéo est un moyen de se détendre après l'école, mais aussi d'apprendre à collaborer et à résoudre des problèmes.",
         instructions: 'Écrivez un message à un ami sur un jeu vidéo que vous aimez et expliquez pourquoi.',
         category: EssayCategory.GAMES,
         language: Language.FRENCH,
         recommendedLevel: EssayRecommendedLevel.A1_A2,
-        minWordCount: 60
+        minWordCount: 60,
+        privacy: 2,
+        authorId: MOCK_USER_ID,
+        authorName: 'Usuário Mock',
+        companyId: MOCK_COMPANY_ID,
+        createdAt: daysFromNow(-25)
     },
     {
         id: 'ebt-3',
         title: 'Le football unit-il ou divise-t-il ?',
+        content: "Chaque week-end, des millions de personnes regardent un match de football. Dans les stades comme dans les cafés, des inconnus chantent ensemble et partagent les mêmes émotions. Pendant la Coupe du monde, des pays entiers s'arrêtent pour soutenir leur équipe. Pourtant, le football est aussi le théâtre de rivalités violentes, d'insultes racistes et de bagarres entre supporters. Certains clubs investissent dans des programmes sociaux, tandis que d'autres sont critiqués pour l'argent démesuré des transferts.",
         instructions: 'Écrivez un article pour un forum sur le rôle du football dans la société, avec des exemples.',
         category: EssayCategory.SPORTS,
         language: Language.FRENCH,
         recommendedLevel: EssayRecommendedLevel.B1_B2,
-        minWordCount: 160
+        minWordCount: 160,
+        privacy: 1,
+        authorId: 't-camille',
+        authorName: 'Camille Bernard',
+        companyId: MOCK_COMPANY_ID,
+        createdAt: daysFromNow(-18)
     },
     {
         id: 'ebt-4',
         title: "L'Union européenne face aux crises mondiales",
+        content: "Face à la guerre, aux crises énergétiques et au changement climatique, l'Union européenne cherche à parler d'une seule voix sur la scène internationale. Ses partisans estiment qu'aucun pays européen ne peut, seul, peser face aux grandes puissances, et que l'Union a déjà montré sa capacité à agir, par exemple avec des sanctions coordonnées ou des achats communs de vaccins. Ses critiques soulignent au contraire la lenteur des décisions, qui exigent souvent l'unanimité des États membres, et les divisions profondes entre pays sur la défense, l'immigration ou les relations avec la Chine. La question d'une véritable politique étrangère commune reste ouverte.",
         instructions: "Rédigez un essai argumenté sur le rôle de l'Union européenne dans la diplomatie internationale.",
         category: EssayCategory.INTERNATIONAL_POLITICS,
         language: Language.FRENCH,
         recommendedLevel: EssayRecommendedLevel.C1_C2,
-        minWordCount: 250
+        minWordCount: 250,
+        privacy: 0,
+        authorId: 't-lucas',
+        authorName: 'Lucas Ferreira',
+        companyId: MOCK_COMPANY_ID,
+        createdAt: daysFromNow(-12)
     },
     {
         id: 'ebt-5',
         title: 'Les sanctions peuvent-elles empêcher les conflits armés ?',
+        content: "Les sanctions économiques sont devenues l'un des principaux outils de la diplomatie : gel des avoirs, interdiction d'exporter certaines technologies, embargo sur le pétrole. Leurs défenseurs y voient une alternative à l'intervention militaire, capable d'affaiblir un régime sans faire couler le sang. Mais de nombreux économistes rappellent que les sanctions touchent d'abord les populations civiles, qu'elles sont souvent contournées grâce à des pays tiers et qu'elles mettent des années à produire des effets, quand elles en produisent.",
         instructions: "Rédigez un essai d'opinion pour discuter si les sanctions économiques sont efficaces pour empêcher les guerres.",
         category: EssayCategory.CONFLICTS,
         language: Language.FRENCH,
         recommendedLevel: EssayRecommendedLevel.C1_C2,
-        minWordCount: 250
+        minWordCount: 250,
+        privacy: 1,
+        authorId: MOCK_USER_ID,
+        authorName: 'Usuário Mock',
+        companyId: MOCK_COMPANY_ID,
+        createdAt: daysFromNow(-7)
     },
     {
         id: 'ebt-6',
         title: "L'intelligence artificielle à l'école",
+        content: "Des outils d'intelligence artificielle capables de rédiger un texte, de résoudre un exercice de mathématiques ou de traduire un document en quelques secondes sont désormais accessibles à tous les élèves. Certains enseignants les intègrent à leurs cours pour personnaliser l'apprentissage et aider les élèves en difficulté. D'autres craignent la triche généralisée et la perte de l'esprit critique. Plusieurs pays réfléchissent à des règles communes, entre interdiction pure et simple et apprentissage encadré de ces outils.",
         instructions: "Vous participez à un débat en ligne : prenez position sur l'usage de l'IA par les élèves et argumentez.",
         category: EssayCategory.TECHNOLOGY,
         language: Language.FRENCH,
         recommendedLevel: EssayRecommendedLevel.B1_B2,
-        minWordCount: 250
+        minWordCount: 250,
+        privacy: 1,
+        authorId: 't-julie',
+        authorName: 'Julie Martin',
+        companyId: MOCK_COMPANY_ID,
+        createdAt: daysFromNow(-2)
+    },
+    // Fora do alcance do usuário mock: somem pela regra de visibilidade, exceto o público de outra instituição
+    {
+        id: 'ebt-7',
+        title: 'Faut-il interdire les voitures en centre-ville ?',
+        content: "De plus en plus de villes européennes limitent l'accès des voitures à leur centre : zones piétonnes, péages urbains, vitesse réduite à 30 km/h. Les habitants profitent d'un air plus pur et de rues plus calmes, mais les commerçants et les personnes qui vivent loin des transports en commun s'inquiètent.",
+        instructions: 'Écrivez un article pour le blog de votre école : êtes-vous pour ou contre ?',
+        category: EssayCategory.ENVIRONMENT,
+        language: Language.FRENCH,
+        recommendedLevel: EssayRecommendedLevel.B1_B2,
+        minWordCount: 160,
+        privacy: 0,
+        authorId: 't-other-1',
+        authorName: 'Professora de outra escola',
+        companyId: 'other-company',
+        createdAt: daysFromNow(-40)
+    },
+    {
+        id: 'ebt-8',
+        title: 'Texte interne d\'une autre école',
+        content: "Texte réservé à une autre école.",
+        instructions: 'Institucional de outra instituição: não deve aparecer.',
+        category: EssayCategory.EDUCATION,
+        language: Language.FRENCH,
+        recommendedLevel: EssayRecommendedLevel.A1_A2,
+        minWordCount: 60,
+        privacy: 1,
+        authorId: 't-other-1',
+        authorName: 'Professora de outra escola',
+        companyId: 'other-company',
+        createdAt: daysFromNow(-35)
+    },
+    {
+        id: 'ebt-9',
+        title: 'Brouillon de Julie',
+        content: "Brouillon en cours d'écriture.",
+        instructions: 'Privado de outro professor: não deve aparecer.',
+        category: EssayCategory.CULTURE,
+        language: Language.FRENCH,
+        recommendedLevel: EssayRecommendedLevel.B1_B2,
+        minWordCount: 160,
+        privacy: 2,
+        authorId: 't-julie',
+        authorName: 'Julie Martin',
+        companyId: MOCK_COMPANY_ID,
+        createdAt: daysFromNow(-1)
     }
 ]
+
+function toBaseTextSummary(baseText: EssayBaseTextResponseDTO): EssayBaseTextSummaryDTO {
+    const { content, instructions, ...summary } = baseText
+    return summary
+}
+
+// Mesma regra do backend: públicos, institucionais da instituição e privados do autor
+function canSeeBaseText(baseText: EssayBaseTextResponseDTO, userId: string, companyId: string): boolean {
+    if (baseText.privacy === 0) return true
+    if (baseText.privacy === 1) return baseText.companyId === companyId
+    return baseText.authorId === userId
+}
+
+export function mockVisibleBaseTexts(userId: string, companyId: string): EssayBaseTextSummaryDTO[] {
+    return MOCK_ESSAY_BASE_TEXTS
+        .filter(baseText => canSeeBaseText(baseText, userId, companyId))
+        .map(toBaseTextSummary)
+}
+
+export function mockBaseText(id: string, userId: string, companyId: string): EssayBaseTextResponseDTO | null {
+    return MOCK_ESSAY_BASE_TEXTS.find(baseText => baseText.id === id && canSeeBaseText(baseText, userId, companyId)) ?? null
+}
+
+// Grade DELF B1/B2: 5 critérios de 0 a 5
+const DELF_CRITERIA: Pick<EssayCriterionScore, 'code' | 'label'>[] = [
+    { code: 'TASK_COMPLETION', label: 'Réalisation de la tâche' },
+    { code: 'COHERENCE_COHESION', label: 'Cohérence et cohésion' },
+    { code: 'SOCIOLINGUISTIC', label: 'Adéquation sociolinguistique' },
+    { code: 'LEXICON', label: 'Lexique' },
+    { code: 'MORPHOSYNTAX', label: 'Morphosyntaxe' }
+]
+
+function delfCriteria(scores: number[], comments: string[]): EssayCriterionScore[] {
+    return DELF_CRITERIA.map((criterion, index) => ({
+        ...criterion,
+        score: scores[index],
+        maxScore: 5,
+        comment: comments[index] ?? ''
+    }))
+}
+
+function sumScores(criteria: EssayCriterionScore[]): number {
+    return criteria.reduce((total, criterion) => total + criterion.score, 0)
+}
+
+function essayCorrection(
+    id: string,
+    studentIndex: number,
+    className: string,
+    baseTextIndex: number,
+    attemptNumber: number,
+    correctedOffset: number,
+    reviewStatus: EssayReviewStatus,
+    text: string,
+    scores: number[],
+    comments: string[],
+    errors: EssayCorrectionDetailDTO['errors'],
+    generalFeedback: string
+): EssayCorrectionDetailDTO {
+    const student = MOCK_STUDENTS[studentIndex]
+    const baseText = MOCK_ESSAY_BASE_TEXTS[baseTextIndex]
+    const criteria = delfCriteria(scores, comments)
+    const aiScore = sumScores(criteria)
+
+    return {
+        id,
+        baseTextId: baseText.id,
+        baseTextTitle: baseText.title,
+        studentId: student.id,
+        studentName: student.name,
+        className,
+        language: baseText.language,
+        attemptNumber,
+        wordCount: text.trim().split(/\s+/).length,
+        aiScore,
+        score: aiScore,
+        maxScore: 25,
+        correctedAt: daysFromNow(correctedOffset),
+        reviewStatus,
+        reviewRequestedAt: reviewStatus === EssayReviewStatus.NOT_REQUESTED ? null : daysFromNow(correctedOffset),
+        instructions: baseText.instructions,
+        minWordCount: baseText.minWordCount,
+        text,
+        criteria,
+        errors,
+        generalFeedback,
+        teacherReview: null
+    }
+}
+
+const reviewedCorrection = essayCorrection(
+    'ec-4', 6, 'Français Intermédiaire', 2, 1, -6, EssayReviewStatus.REVIEWED,
+    "Le football est le sport le plus populaire du monde. Pour moi, il unit les gens parce que tout le monde peut jouer, " +
+    "les riches et les pauvres. Pendant la Coupe du monde, toute la ville regarde les matchs ensemble. Mais parfois, " +
+    "les supporters sont violent et il y a des bagarres dans les stades. Je pense que le football unit plus qu'il divise.",
+    [3, 3, 4, 3, 2],
+    ['Opinião clara, mas faltam exemplos.', 'Boa ordem; falta conclusão.', 'Registro adequado ao fórum.', 'Vocabulário simples.', 'Erros de concordância.'],
+    [{ category: EssayErrorCategory.AGREEMENT, excerpt: 'sont violent', suggestion: 'sont violents', explanation: 'O adjetivo concorda com "supporters", no plural.' }],
+    'Texto claro, mas curto para o mínimo de 160 palavras. Desenvolva os exemplos.'
+)
+
+// Estado em memória: a revisão do professor atualiza a lista durante a sessão do mock
+let essayCorrectionsState: EssayCorrectionDetailDTO[] = [
+    essayCorrection(
+        'ec-1', 0, 'Français Débutant', 1, 1, -1, EssayReviewStatus.REQUESTED,
+        "Salut Paul ! Mon jeu vidéo préféré est Minecraft. Je joue avec mes amis le weekend. On construit des maisons " +
+        "et des chateaux. J'aime ce jeu parce que il est créatif et on peut jouer ensemble. Tu veux jouer avec nous ?",
+        [4, 3, 4, 3, 3],
+        ['Cumpre a tarefa.', 'Ideias encadeadas.', 'Bom tom para um amigo.', 'Vocabulário adequado.', 'Falta elisão.'],
+        [
+            { category: EssayErrorCategory.SPELLING, excerpt: 'chateaux', suggestion: 'châteaux', explanation: 'Falta o acento circunflexo.' },
+            { category: EssayErrorCategory.SYNTAX, excerpt: 'parce que il', suggestion: "parce qu'il", explanation: 'Elisão obrigatória antes de vogal.' }
+        ],
+        'Boa mensagem, direta e simpática. Atenção à elisão e aos acentos.'
+    ),
+    essayCorrection(
+        'ec-2', 1, 'Préparation DELF B2', 0, 1, -2, EssayReviewStatus.REQUESTED,
+        "Le télétravail est devenu une réalité pour beaucoup de travailleurs depuis la pandémie. D'un côté, il permet " +
+        "de gagner du temps et de mieux concilier vie professionnelle et vie familiale. De l'autre, il peut isoler les " +
+        "salariés et rendre la communication plus difficile. Selon le document, la moitié des employés voudraient " +
+        "travailler de chez eux deux jours par semaine. À mon avis, une solution hybride est la meilleur option.",
+        [3, 4, 3, 4, 3],
+        ['Posição clara, argumentos curtos.', 'Conectores bem usados.', 'Registro de jornal adequado.', 'Bom vocabulário.', 'Erro de concordância.'],
+        [{ category: EssayErrorCategory.AGREEMENT, excerpt: 'la meilleur option', suggestion: 'la meilleure option', explanation: '"Option" é feminino.' }],
+        'Argumentação equilibrada. Para o B2, desenvolva cada argumento com exemplos.'
+    ),
+    essayCorrection(
+        'ec-3', 2, 'Français Débutant', 1, 1, -3, EssayReviewStatus.NOT_REQUESTED,
+        "Bonjour Marie, mon jeu préféré est Mario Kart. C'est un jeu de course très amusant. Je joue avec ma soeur le soir.",
+        [3, 3, 4, 3, 4],
+        ['Tarefa cumprida.', 'Texto curto.', 'Registro adequado.', 'Vocabulário básico.', 'Frases corretas.'],
+        [],
+        'Mensagem correta. Explique melhor por que você gosta do jogo.'
+    ),
+    {
+        ...reviewedCorrection,
+        score: 16,
+        teacherReview: {
+            reviewerName: 'Usuário Mock',
+            score: 16,
+            criteria: reviewedCorrection.criteria.map(criterion =>
+                criterion.code === 'TASK_COMPLETION' ? { ...criterion, score: 4, comment: 'Exemplo da Copa conta.' } : criterion
+            ),
+            generalComment: 'Bom trabalho. Revise a concordância dos adjetivos.',
+            reviewedAt: daysFromNow(-4)
+        }
+    },
+    essayCorrection(
+        'ec-5', 9, 'Préparation DELF B2', 5, 2, -1, EssayReviewStatus.REQUESTED,
+        "L'intelligence artificielle est déjà présente dans les écoles. Certains professeurs pensent qu'elle aide les " +
+        "élèves à apprendre plus vite, d'autres craignent que les élèves ne réfléchissent plus par eux-mêmes. Je suis " +
+        "convaincu que l'IA peut être un outil utile, à condition que les enseignants apprend aux élèves à l'utiliser.",
+        [4, 4, 4, 4, 2],
+        ['Posição bem defendida.', 'Boa progressão.', 'Registro de debate.', 'Vocabulário rico.', 'Subjuntivo incorreto.'],
+        [{ category: EssayErrorCategory.SYNTAX, excerpt: 'apprend', suggestion: 'apprennent', explanation: '"À condition que" pede subjuntivo, no plural.' }],
+        'Ótima evolução em relação à primeira tentativa. Revise o subjuntivo.'
+    ),
+    essayCorrection(
+        'ec-6', 7, 'Français Intermédiaire', 2, 1, -9, EssayReviewStatus.NOT_REQUESTED,
+        "Le football divise parfois les gens. Les supporters de deux équipes peuvent se disputer. Mais il unit aussi " +
+        "les familles qui regardent les matchs ensemble le dimanche.",
+        [3, 3, 3, 3, 4],
+        ['Opinião pouco desenvolvida.', 'Texto curto.', 'Registro adequado.', 'Vocabulário simples.', 'Frases corretas.'],
+        [],
+        'Abaixo do mínimo de palavras. Acrescente exemplos e uma conclusão.'
+    )
+]
+
+function toCorrectionSummary(detail: EssayCorrectionDetailDTO): EssayCorrectionSummaryDTO {
+    const { instructions, minWordCount, text, criteria, errors, generalFeedback, teacherReview, ...summary } = detail
+    return summary
+}
+
+// Pedidos de correção primeiro, depois as mais recentes
+export function mockEssayCorrections(params: URLSearchParams): EssayCorrectionSummaryDTO[] {
+    const reviewStatus = params.get('reviewStatus')
+    const search = params.get('search')?.toLowerCase() ?? ''
+
+    return essayCorrectionsState
+        .filter(item => !reviewStatus || item.reviewStatus === reviewStatus)
+        .filter(item => !search || `${item.studentName} ${item.baseTextTitle}`.toLowerCase().includes(search))
+        .sort((a, b) =>
+            Number(b.reviewStatus === EssayReviewStatus.REQUESTED) - Number(a.reviewStatus === EssayReviewStatus.REQUESTED)
+            || b.correctedAt.localeCompare(a.correctedAt))
+        .map(toCorrectionSummary)
+}
+
+export function mockEssayCorrection(id: string): EssayCorrectionDetailDTO | null {
+    return essayCorrectionsState.find(item => item.id === id) ?? null
+}
+
+export function mockEssayReview(id: string, dto: EssayTeacherReviewRequestDTO): EssayCorrectionDetailDTO | null {
+    const correction = mockEssayCorrection(id)
+    if (!correction) return null
+
+    const criteria = correction.criteria.map(criterion => {
+        const reviewed = dto.criteria.find(item => item.code === criterion.code)
+        return reviewed ? { ...criterion, score: reviewed.score, comment: reviewed.comment } : criterion
+    })
+    const score = sumScores(criteria)
+
+    const updated: EssayCorrectionDetailDTO = {
+        ...correction,
+        score,
+        reviewStatus: EssayReviewStatus.REVIEWED,
+        teacherReview: {
+            reviewerName: 'Usuário Mock',
+            score,
+            criteria,
+            generalComment: dto.generalComment,
+            reviewedAt: new Date().toISOString()
+        }
+    }
+
+    essayCorrectionsState = essayCorrectionsState.map(item => item.id === id ? updated : item)
+    return updated
+}

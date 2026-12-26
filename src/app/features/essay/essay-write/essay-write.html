@@ -1,0 +1,91 @@
+<section class="write-page">
+    <header class="page-header">
+        <button type="button" class="back-button" (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+            Voltar para os assuntos
+        </button>
+
+        @if (baseText(); as current) {
+        <div class="page-title">
+            <span>REDAÇÃO</span>
+            <h1>{{ current.title }}</h1>
+            <p>Seu texto é salvo automaticamente neste navegador. Pode sair e voltar depois.</p>
+        </div>
+        }
+    </header>
+
+    @if (loading()) {
+    <div class="state-card">Carregando texto de base...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="retry-button" type="button" (click)="fetchBaseText()">Tentar novamente</button>
+    </div>
+    } @else if (baseText(); as current) {
+
+    <!-- Em telas pequenas, alterna entre o texto de base e a redação; os dois continuam na página -->
+    <div class="panel-switch" role="group" aria-label="Alternar painel">
+        <button type="button" [class.active]="mobilePanel() === 'base-text'" [attr.aria-pressed]="mobilePanel() === 'base-text'"
+            (click)="showPanel('base-text')">
+            Texto de base
+        </button>
+        <button type="button" [class.active]="mobilePanel() === 'essay'" [attr.aria-pressed]="mobilePanel() === 'essay'"
+            (click)="showPanel('essay')">
+            Minha redação
+        </button>
+    </div>
+
+    <div class="write-layout" [class.collapsed]="baseTextCollapsed()">
+        <aside class="card base-text-panel" [class.mobile-hidden]="mobilePanel() !== 'base-text'">
+            <div class="panel-header">
+                <h2>Texto de base</h2>
+                <button type="button" class="icon-button collapse-button" (click)="toggleBaseText()"
+                    [attr.aria-label]="baseTextCollapsed() ? 'Mostrar texto de base' : 'Ocultar texto de base'"
+                    [attr.aria-expanded]="!baseTextCollapsed()">
+                    <mat-icon>{{ baseTextCollapsed() ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+                </button>
+            </div>
+
+            <div class="panel-body">
+                <div class="badges">
+                    <span class="badge">{{ categoryLabels[current.category] }}</span>
+                    <span class="badge language">{{ languageLabels[current.language] }}</span>
+                    <span class="badge level">Nível {{ levelLabels[current.recommendedLevel] }}</span>
+                </div>
+
+                <p class="content">{{ current.content }}</p>
+
+                <div class="instructions-box">
+                    <span class="instructions-label">Consigne</span>
+                    <p>{{ current.instructions }}</p>
+                </div>
+            </div>
+        </aside>
+
+        <div class="card editor-panel" [class.mobile-hidden]="mobilePanel() !== 'essay'">
+            <label class="editor-label" for="essay-editor">Minha redação</label>
+            <textarea #editor id="essay-editor" class="editor" [value]="text()" [maxLength]="maxLength"
+                placeholder="Comece a escrever aqui..." (input)="onInput(editor.value)" (click)="onCaretMove()"
+                (keyup)="onCaretMove()" (blur)="saveNow()"></textarea>
+
+            <footer class="editor-footer">
+                <span class="word-counter" [class.ok]="missingWords() === 0">
+                    {{ wordCount() }} / {{ current.minWordCount }} palavras
+                    @if (missingWords() > 0) {
+                    · faltam {{ missingWords() }}
+                    }
+                </span>
+
+                <span class="save-status" aria-live="polite">
+                    @if (lastSavedAt(); as savedAt) {
+                    <mat-icon>cloud_done</mat-icon>
+                    Rascunho salvo às {{ savedAt | date: 'HH:mm' }}
+                    } @else {
+                    Nada salvo ainda
+                    }
+                </span>
+            </footer>
+        </div>
+    </div>
+    }
+</section>

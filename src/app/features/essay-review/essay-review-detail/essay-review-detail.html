@@ -1,0 +1,112 @@
+<section class="review-page">
+    <header class="page-header">
+        <button type="button" class="back-button" (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+            Voltar para correções
+        </button>
+
+        @if (correction(); as current) {
+        <div class="page-title">
+            <span>CORREÇÃO</span>
+            <h1>{{ current.studentName }}</h1>
+            <p>{{ current.baseTextTitle }} · {{ current.className ?? 'Sem turma' }} · tentativa {{ current.attemptNumber }}</p>
+        </div>
+        }
+    </header>
+
+    @if (loading()) {
+    <div class="state-card">Carregando redação...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="retry-button" type="button" (click)="fetchCorrection()">Tentar novamente</button>
+    </div>
+    } @else if (correction(); as current) {
+
+    @if (reviewRequested()) {
+    <div class="notice requested">
+        <mat-icon>flag</mat-icon>
+        O aluno pediu a correção de um professor em {{ current.reviewRequestedAt | date: 'dd/MM/yyyy' }}.
+    </div>
+    } @else if (current.teacherReview; as review) {
+    <div class="notice reviewed">
+        <mat-icon>task_alt</mat-icon>
+        Corrigida por {{ review.reviewerName }} em {{ review.reviewedAt | date: 'dd/MM/yyyy' }}. Você pode ajustar a correção.
+    </div>
+    }
+
+    <div class="review-layout">
+        <article class="card essay-card">
+            <h2>Consigne</h2>
+            <p class="instructions">{{ current.instructions }}</p>
+
+            <h2>Redação do aluno</h2>
+            <p class="essay-text">{{ current.text }}</p>
+            <span class="word-count" [class.below]="belowMinimum()">
+                {{ current.wordCount }} palavras · mínimo {{ current.minWordCount }}
+            </span>
+
+            <h2>Erros apontados pela IA</h2>
+            @if (current.errors.length === 0) {
+            <p class="empty">Nenhum erro apontado.</p>
+            } @else {
+            <ul class="error-list">
+                @for (essayError of current.errors; track $index) {
+                <li>
+                    <span class="badge" [class]="'error-' + essayError.category.toLowerCase()">
+                        {{ errorLabels[essayError.category] }}
+                    </span>
+                    <span><s>{{ essayError.excerpt }}</s> → <strong>{{ essayError.suggestion }}</strong></span>
+                    <small>{{ essayError.explanation }}</small>
+                </li>
+                }
+            </ul>
+            }
+
+            <h2>Feedback da IA</h2>
+            <p class="instructions">{{ current.generalFeedback }}</p>
+        </article>
+
+        <aside class="card review-card">
+            <div class="score-summary">
+                <div>
+                    <span class="label">Nota da IA</span>
+                    <strong>{{ current.aiScore }}<small>/{{ current.maxScore }}</small></strong>
+                </div>
+                <div class="final">
+                    <span class="label">Nota final</span>
+                    <strong>{{ finalScore() }}<small>/{{ current.maxScore }}</small></strong>
+                </div>
+            </div>
+
+            <h2>Critérios</h2>
+            @for (criterion of criteriaDraft(); track criterion.code) {
+            <div class="criterion" [class.invalid]="!isValidScore(criterion)">
+                <div class="criterion-header">
+                    <label [for]="'score-' + criterion.code">{{ criterion.label }}</label>
+                    <span class="ai-hint">IA: {{ aiScoreFor(criterion.code) }}</span>
+                    <input [id]="'score-' + criterion.code" type="number" min="0" [max]="criterion.maxScore"
+                        [step]="scoreStep" [ngModel]="criterion.score"
+                        (ngModelChange)="updateScore(criterion.code, $event)" />
+                    <span class="max">/{{ criterion.maxScore }}</span>
+                </div>
+                <textarea rows="2" placeholder="Comentário sobre este critério" [attr.aria-label]="'Comentário: ' + criterion.label"
+                    [ngModel]="criterion.comment" (ngModelChange)="updateComment(criterion.code, $event)"></textarea>
+            </div>
+            }
+
+            <label class="general-label" for="general-comment">Comentário geral para o aluno</label>
+            <textarea id="general-comment" rows="4" [ngModel]="generalComment()"
+                (ngModelChange)="generalComment.set($event)"></textarea>
+
+            @if (hasInvalidScore()) {
+            <p class="validation">Cada nota vai de 0 ao máximo do critério, em passos de {{ scoreStep }}.</p>
+            }
+
+            <button type="button" class="primary-button" [disabled]="saving() || hasInvalidScore()" (click)="save()">
+                {{ saving() ? 'Salvando...' : current.teacherReview ? 'Atualizar correção' : 'Salvar correção' }}
+            </button>
+        </aside>
+    </div>
+    }
+</section>

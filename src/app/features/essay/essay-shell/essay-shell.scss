@@ -1,0 +1,54 @@
+@use 'tokens' as *;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+.essay-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.essay-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background $transition, color $transition, border-color $transition;
+
+    &:hover {
+        color: $primary;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+
+    &.active {
+        border-color: $navy;
+        background: $navy;
+        color: $surface;
+    }
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+}

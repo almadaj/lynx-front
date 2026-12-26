@@ -1,0 +1,13 @@
+@if (visibleTabs().length > 1) {
+<nav class="essay-tabs" aria-label="Seções de redação">
+    @for (tab of visibleTabs(); track tab.route) {
+    <a class="essay-tab" [routerLink]="tab.route" routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: tab.route === '/academy/essay' }" ariaCurrentWhenActive="page">
+        <mat-icon>{{ tab.icon }}</mat-icon>
+        {{ tab.label }}
+    </a>
+    }
+</nav>
+}
+
+<router-outlet />

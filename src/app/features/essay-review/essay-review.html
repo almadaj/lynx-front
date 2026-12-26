@@ -1,0 +1,79 @@
+<section class="essay-review-page">
+    <header class="page-header">
+        <div class="page-title">
+            <span>{{ isManager() ? 'COORDENAÇÃO' : 'CORREÇÕES' }}</span>
+            <h1>Correções de redação</h1>
+            <p>
+                {{ isManager()
+                ? 'Redações de todos os alunos da instituição.'
+                : 'Redações dos alunos das suas turmas.' }}
+                Os pedidos de correção pelo professor aparecem primeiro.
+            </p>
+        </div>
+    </header>
+
+    <div class="toolbar">
+        <div class="status-filters" role="group" aria-label="Filtrar por situação">
+            @for (filter of statusFilters; track filter.value) {
+            <button type="button" class="status-filter" [class.active]="reviewStatus() === filter.value"
+                [attr.aria-pressed]="reviewStatus() === filter.value" (click)="selectStatus(filter.value)">
+                {{ filter.label }}
+            </button>
+            }
+        </div>
+
+        <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input type="text" placeholder="Buscar aluno ou texto de base" aria-label="Buscar aluno ou texto de base"
+                [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="fetchCorrections()" />
+            @if (search()) {
+            <button type="button" class="clear-search" aria-label="Limpar busca" (click)="clearSearch()">
+                <mat-icon>close</mat-icon>
+            </button>
+            }
+        </div>
+    </div>
+
+    @if (loading()) {
+    <div class="state-card">Carregando redações...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="retry-button" type="button" (click)="fetchCorrections()">Tentar novamente</button>
+    </div>
+    } @else if (corrections().length === 0) {
+    <div class="state-card">Nenhuma redação encontrada com esses filtros.</div>
+    } @else {
+    <ul class="correction-list">
+        @for (correction of corrections(); track correction.id) {
+        <li>
+            <button type="button" class="correction-card"
+                [class.requested]="correction.reviewStatus === ReviewStatus.REQUESTED"
+                (click)="openCorrection(correction.id)">
+                <div class="student">
+                    <strong>{{ correction.studentName }}</strong>
+                    <span>{{ correction.className ?? 'Sem turma' }}</span>
+                </div>
+
+                <div class="essay-info">
+                    <span class="essay-title">{{ correction.baseTextTitle }}</span>
+                    <span class="essay-meta">
+                        Tentativa {{ correction.attemptNumber }} · {{ correction.wordCount }} palavras ·
+                        {{ correction.correctedAt | date: 'dd/MM' }}
+                    </span>
+                </div>
+
+                <span class="score">{{ correction.score }}<small>/{{ correction.maxScore }}</small></span>
+
+                <span class="badge" [class]="'status-' + correction.reviewStatus.toLowerCase()">
+                    @if (correction.reviewStatus === ReviewStatus.REQUESTED) {
+                    <mat-icon>flag</mat-icon>
+                    }
+                    {{ statusLabels[correction.reviewStatus] }}
+                </span>
+            </button>
+        </li>
+        }
+    </ul>
+    }
+</section>

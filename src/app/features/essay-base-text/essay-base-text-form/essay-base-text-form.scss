@@ -1,0 +1,120 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.essay-form-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: $radius-xl;
+    background: $lavender;
+    color: $text-primary;
+}
+
+.page-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 4px 0;
+}
+
+.page-title {
+    @include page-heading;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+        color: $primary;
+    }
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+}
+
+.form-card {
+    @include card(24px);
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 16px;
+    color: $text-secondary;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+.primary-button {
+    @include pill-button;
+}
+
+.secondary-button {
+    @include pill-button;
+
+    border: 1px solid $border-strong;
+    background: $surface;
+    color: $text-primary;
+
+    &:hover:not(:disabled) {
+        background: $surface-hover;
+    }
+}
+
+@media (max-width: $breakpoint-md) {
+    .form-card {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .essay-form-page {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .page-title h1 {
+        font-size: 24px;
+    }
+
+    .form-card {
+        padding: 16px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+
+        button {
+            width: 100%;
+        }
+    }
+}

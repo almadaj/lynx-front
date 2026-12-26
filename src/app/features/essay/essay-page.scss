@@ -113,23 +113,23 @@
 }
 
 .base-text-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.base-text-card {
-    @include card(20px);
+.base-text-row {
+    @include card(14px 20px);
     @include hover-lift;
 
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
     width: 100%;
-    height: 100%;
     color: inherit;
     font: inherit;
     text-align: left;
@@ -142,7 +142,6 @@
 
     &.selected {
         border-color: $primary;
-        box-shadow: $focus-ring;
     }
 
     &:disabled {
@@ -153,10 +152,15 @@
     }
 
     h2 {
-        margin: 4px 0 0;
-        font-size: 17px;
+        flex: 1 1 260px;
+        margin: 0;
+        font-size: 16px;
         font-weight: 750;
     }
+}
+
+.chevron {
+    color: $text-tertiary;
 }
 
 .badges {
@@ -175,14 +179,47 @@
     &.level {
         @include tone(green);
     }
+
+    &.draft {
+        @include tone(yellow);
+    }
 }
 
-.instructions {
-    flex: 1;
+.base-text-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: $text-primary;
+}
+
+.content {
     margin: 0;
-    color: $text-secondary;
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+.instructions-box {
+    padding: 12px 16px;
+    border-radius: $radius-md;
+    background: $surface-soft;
+
+    p {
+        margin: 4px 0 0;
+        line-height: 1.5;
+    }
+}
+
+.instructions-label {
+    @include eyebrow;
+}
+
+.modal-state {
+    margin: 0;
+
+    &.error {
+        color: $danger;
+    }
 }
 
 .word-count {
@@ -217,10 +254,10 @@
     }
 
     .quota-card,
-    .base-text-card,
     .state-card {
         padding: 16px;
     }
+
 
     .quota-card {
         min-width: 0;

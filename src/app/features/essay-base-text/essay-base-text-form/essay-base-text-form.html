@@ -1,0 +1,97 @@
+<section class="essay-form-page">
+    <header class="page-header">
+        <button type="button" class="back-button" (click)="cancel()">
+            <mat-icon>arrow_back</mat-icon>
+            Voltar
+        </button>
+
+        <div class="page-title">
+            <span>ACERVO ACADÊMICO</span>
+            <h1>{{ baseTextId ? 'Editar texto de base' : 'Novo texto de base' }}</h1>
+            <p>Defina o texto principal, a consigne e o nível recomendado para a redação.</p>
+        </div>
+    </header>
+
+    @if (loading()) {
+    <div class="form-card">Carregando texto de base...</div>
+    } @else {
+    <form class="form-card" [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Título</mat-label>
+            <input matInput formControlName="title" maxlength="150" />
+            @if (form.controls.title.hasError('required')) {
+            <mat-error>Informe o título.</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Texto principal</mat-label>
+            <textarea matInput formControlName="content" rows="10" maxlength="6000"></textarea>
+            <mat-hint>O texto que o aluno lê antes de escrever, no modal e ao lado do editor.</mat-hint>
+            @if (form.controls.content.hasError('required')) {
+            <mat-error>Informe o texto principal.</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Consigne (enunciado)</mat-label>
+            <textarea matInput formControlName="instructions" rows="5" maxlength="2000"></textarea>
+            <mat-hint>O que o aluno deve escrever, para quem e com qual objetivo.</mat-hint>
+            @if (form.controls.instructions.hasError('required')) {
+            <mat-error>Informe a consigne.</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Assunto</mat-label>
+            <mat-select formControlName="category">
+                @for (category of categories; track category.value) {
+                <mat-option [value]="category.value">{{ category.label }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Idioma</mat-label>
+            <mat-select formControlName="language">
+                @for (language of languages; track language.value) {
+                <mat-option [value]="language.value">{{ language.label }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Nível recomendado</mat-label>
+            <mat-select formControlName="recommendedLevel">
+                @for (level of levels; track level.value) {
+                <mat-option [value]="level.value">{{ level.label }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Mínimo de palavras</mat-label>
+            <input matInput type="number" formControlName="minWordCount" min="20" max="1000" />
+            @if (form.controls.minWordCount.invalid) {
+            <mat-error>Entre 20 e 1000 palavras.</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Visibilidade</mat-label>
+            <mat-select formControlName="privacy">
+                @for (privacy of privacies; track privacy.value) {
+                <mat-option [value]="privacy.value">{{ privacy.label }}</mat-option>
+                }
+            </mat-select>
+        </mat-form-field>
+
+        <div class="form-actions full-width">
+            <button type="button" class="secondary-button" (click)="cancel()">Cancelar</button>
+            <button type="submit" class="primary-button" [disabled]="saving()">
+                {{ saving() ? 'Salvando...' : 'Salvar' }}
+            </button>
+        </div>
+    </form>
+    }
+</section>

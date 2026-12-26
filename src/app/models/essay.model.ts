@@ -40,15 +40,28 @@ export const EssayRecommendedLevelDescription: Record<EssayRecommendedLevel, str
     [EssayRecommendedLevel.C1_C2]: 'C1/C2'
 }
 
-// Texto de base de redação: entidade própria, separada de Question
+// Texto de base na lista: só título e metadados; o texto completo vem pelo id.
+// O backend devolve só os públicos, os institucionais da instituição atual e os privados do próprio usuário
 export interface EssayBaseTextSummaryDTO {
     id: string
     title: string
-    instructions: string
     category: EssayCategory
     language: Language
     recommendedLevel: EssayRecommendedLevel
     minWordCount: number
+    privacy: number
+    authorId: string
+    authorName: string
+    companyId: string
+    createdAt: string
+}
+
+// Rascunho salvo neste navegador, por usuário e texto de base
+export interface EssayDraft {
+    text: string
+    caret: number                // posição do cursor, para voltar de onde parou
+    scrollTop: number
+    updatedAt: string
 }
 
 // Cota de redações do aluno no período, somando todos os textos de base
@@ -56,4 +69,110 @@ export interface EssayQuotaDTO {
     used: number
     limit: number
     resetsAt: string
+}
+
+// Texto de base completo, buscado por id: modal, tela de escrita e edição
+export interface EssayBaseTextResponseDTO extends EssayBaseTextSummaryDTO {
+    content: string              // texto principal que o aluno lê
+    instructions: string         // consigne: o que escrever, para quem e com qual objetivo
+}
+
+// Cadastro e edição de texto de base pelo professor
+export interface EssayBaseTextRequestDTO {
+    title: string
+    content: string
+    instructions: string
+    category: EssayCategory
+    language: Language
+    recommendedLevel: EssayRecommendedLevel
+    minWordCount: number
+    privacy: number
+}
+
+// Correção humana: o aluno pode pedir que um professor corrija, além da IA
+export enum EssayReviewStatus {
+    NOT_REQUESTED = 'NOT_REQUESTED',
+    REQUESTED = 'REQUESTED',
+    REVIEWED = 'REVIEWED'
+}
+
+export const EssayReviewStatusDescription: Record<EssayReviewStatus, string> = {
+    [EssayReviewStatus.NOT_REQUESTED]: 'Só IA',
+    [EssayReviewStatus.REQUESTED]: 'Correção solicitada',
+    [EssayReviewStatus.REVIEWED]: 'Corrigida pelo professor'
+}
+
+export enum EssayErrorCategory {
+    SPELLING = 'SPELLING',
+    SYNTAX = 'SYNTAX',
+    AGREEMENT = 'AGREEMENT'
+}
+
+export const EssayErrorCategoryDescription: Record<EssayErrorCategory, string> = {
+    [EssayErrorCategory.SPELLING]: 'Ortografia',
+    [EssayErrorCategory.SYNTAX]: 'Sintaxe',
+    [EssayErrorCategory.AGREEMENT]: 'Concordância'
+}
+
+export interface EssayError {
+    category: EssayErrorCategory
+    excerpt: string
+    suggestion: string
+    explanation: string
+}
+
+export interface EssayCriterionScore {
+    code: string
+    label: string
+    score: number
+    maxScore: number
+    comment: string
+}
+
+export interface EssayTeacherReview {
+    reviewerName: string
+    score: number
+    criteria: EssayCriterionScore[]
+    generalComment: string
+    reviewedAt: string
+}
+
+// Redação enviada, na lista de correções do professor e da coordenação
+export interface EssayCorrectionSummaryDTO {
+    id: string
+    baseTextId: string
+    baseTextTitle: string
+    studentId: string
+    studentName: string
+    className: string | null
+    language: Language
+    attemptNumber: number
+    wordCount: number
+    aiScore: number
+    score: number
+    maxScore: number
+    correctedAt: string
+    reviewStatus: EssayReviewStatus
+    reviewRequestedAt: string | null
+}
+
+export interface EssayCorrectionDetailDTO extends EssayCorrectionSummaryDTO {
+    instructions: string
+    minWordCount: number
+    text: string
+    criteria: EssayCriterionScore[]
+    errors: EssayError[]
+    generalFeedback: string
+    teacherReview: EssayTeacherReview | null
+}
+
+export interface EssayCorrectionFilters {
+    reviewStatus: EssayReviewStatus | ''
+    search: string
+}
+
+// Revisão do professor: a nota final é a soma dos critérios revisados
+export interface EssayTeacherReviewRequestDTO {
+    criteria: Pick<EssayCriterionScore, 'code' | 'score' | 'comment'>[]
+    generalComment: string
 }

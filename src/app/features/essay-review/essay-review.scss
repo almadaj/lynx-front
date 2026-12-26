@@ -1,0 +1,256 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.essay-review-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: $radius-xl;
+    background: $lavender;
+    color: $text-primary;
+}
+
+.page-header {
+    padding: 8px 4px 0;
+}
+
+.page-title {
+    @include page-heading;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.status-filter {
+    padding: 8px 16px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background $transition, color $transition, border-color $transition;
+
+    &:hover {
+        color: $primary;
+    }
+
+    &.active {
+        border-color: $navy;
+        background: $navy;
+        color: $surface;
+    }
+}
+
+.search-box {
+    display: flex;
+    flex: 0 1 320px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid $border;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-tertiary;
+
+    input {
+        flex: 1;
+        min-width: 0;
+        height: 40px;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: $text-primary;
+        font: inherit;
+        font-size: 14px;
+    }
+
+    &:focus-within {
+        box-shadow: $focus-ring;
+    }
+}
+
+.clear-search {
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $text-tertiary;
+    cursor: pointer;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+}
+
+.state-card {
+    @include card(20px);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: $text-secondary;
+    font-size: 14px;
+
+    &.error {
+        color: $danger;
+    }
+}
+
+.retry-button {
+    @include pill-button;
+}
+
+.correction-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.correction-card {
+    @include card(16px 20px);
+    @include hover-lift;
+
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) minmax(200px, 2fr) auto 190px;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &.requested {
+        border-left: 4px solid $primary;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+}
+
+.student,
+.essay-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+
+    span {
+        color: $text-tertiary;
+        font-size: 12px;
+    }
+}
+
+.student strong,
+.essay-title {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.essay-info .essay-title {
+    color: $text-primary;
+}
+
+.score {
+    font-size: 20px;
+    font-weight: 800;
+
+    small {
+        color: $text-tertiary;
+        font-size: 12px;
+        font-weight: 600;
+    }
+}
+
+.badge {
+    @include badge;
+
+    justify-self: end;
+
+    mat-icon {
+        width: 14px;
+        height: 14px;
+        font-size: 14px;
+    }
+
+    &.status-requested {
+        @include tone(pink);
+    }
+
+    &.status-reviewed {
+        @include tone(green);
+    }
+
+    &.status-not_requested {
+        @include tone(blue);
+    }
+}
+
+@media (max-width: $breakpoint-md) {
+    .correction-card {
+        grid-template-columns: 1fr auto;
+    }
+
+    .essay-info {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .badge {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    .search-box {
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .essay-review-page {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .page-title h1 {
+        font-size: 24px;
+    }
+
+    .correction-card,
+    .state-card {
+        padding: 16px;
+    }
+}
