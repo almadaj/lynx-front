@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs'
 import { LanguageDescription } from '../../models/curriculum.model'
 import {
     EssayBaseTextFilters,
+    EssayCorrectionDetailDTO,
     EssayBaseTextResponseDTO,
     EssayBaseTextSummaryDTO,
     EssayCategory,
@@ -15,8 +16,10 @@ import {
     EssayRecommendedLevelDescription
 } from '../../models/essay.model'
 import { Language } from '../../models/language.model'
+import { AuthService } from '../../services/api-services/auth.service'
 import { EssayService } from '../../services/api-services/essay.service'
 import { CommonModal } from '../../shared/common-modal/common-modal'
+import { Role } from '../../shared/enum/role.enum'
 import { EssayBaseTextFiltersBar } from './components/essay-base-text-filters/essay-base-text-filters'
 import { EssayDraftService } from './essay-draft.service'
 
@@ -31,6 +34,7 @@ export class EssayPage {
     private readonly essayService = inject(EssayService)
     private readonly draftService = inject(EssayDraftService)
     private readonly router = inject(Router)
+    private readonly authService = inject(AuthService)
 
     readonly quota = signal<EssayQuotaDTO | null>(null)
     readonly baseTexts = signal<EssayBaseTextSummaryDTO[]>([])
@@ -38,6 +42,9 @@ export class EssayPage {
     readonly loading = signal(false)
     readonly error = signal<string | null>(null)
     readonly filters = signal<EssayBaseTextFilters>({ search: '', privacy: null })
+
+    // Privado é privado ao autor: só professor+ cria textos de base, então só ele tem privadas
+    readonly canAuthorBaseTexts = computed(() => this.authService.hasPermission(Role.TEACHER))
 
     readonly hasActiveFilters = computed(() => {
         const { search, privacy } = this.filters()
@@ -47,6 +54,8 @@ export class EssayPage {
     // Modal com o texto de base completo, buscado só ao abrir
     readonly selectedBaseText = signal<EssayBaseTextResponseDTO | null>(null)
     readonly detailLoading = signal(false)
+    // Tentativas anteriores do aluno para o texto aberto no modal
+    readonly attempts = signal<EssayCorrectionDetailDTO[]>([])
     readonly detailError = signal<string | null>(null)
 
     readonly remainingEssays = computed(() => {
@@ -118,13 +127,21 @@ export class EssayPage {
         this.draftIds.set(new Set(baseTexts.filter(item => this.draftService.has(item.id)).map(item => item.id)))
     }
 
+    // Sem cota o modal continua abrindo para consulta (texto e tentativas); só a escrita fica bloqueada
     selectBaseText(baseTextId: string): void {
-        if (this.quotaExhausted()) return
-
         this.selectedBaseTextId.set(baseTextId)
         this.selectedBaseText.set(null)
         this.detailError.set(null)
         this.detailLoading.set(true)
+        this.attempts.set([])
+
+        // Sem tentativas a lista só não aparece; uma falha aqui não impede abrir o texto
+        this.essayService.findAttempts(baseTextId).subscribe({
+            next: attempts => {
+                if (this.selectedBaseTextId() === baseTextId) this.attempts.set([...attempts].reverse())
+            },
+            error: err => console.error('Erro ao carregar tentativas:', err)
+        })
 
         this.essayService.findBaseTextById(baseTextId).subscribe({
             next: baseText => {
@@ -142,11 +159,16 @@ export class EssayPage {
     closeBaseText(): void {
         this.selectedBaseTextId.set(null)
         this.selectedBaseText.set(null)
+        this.attempts.set([])
+    }
+
+    openAttempt(correctionId: string): void {
+        this.router.navigate(['/academy/essay/correction', correctionId])
     }
 
     startWriting(): void {
         const id = this.selectedBaseTextId()
-        if (!id || !this.selectedBaseText()) return
+        if (!id || !this.selectedBaseText() || this.quotaExhausted()) return
 
         this.router.navigate(['/academy/essay/write', id])
     }

@@ -1,6 +1,6 @@
 <div class="filters">
     <div class="privacy-filters" role="group" aria-label="Filtrar por visibilidade">
-        @for (filter of privacyFilters; track filter.label) {
+        @for (filter of privacyFilters(); track filter.label) {
         <button type="button" class="privacy-filter" [class.active]="privacy() === filter.value"
             [attr.aria-pressed]="privacy() === filter.value" (click)="selectPrivacy(filter.value)">
             {{ filter.label }}

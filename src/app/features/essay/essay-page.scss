@@ -210,6 +210,55 @@
     }
 }
 
+.quota-note {
+    margin: 0;
+    color: $danger;
+    font-size: 13px;
+}
+
+.attempts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    ul {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+}
+
+.attempt-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background: transparent;
+    color: $text-primary;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    span {
+        flex: 1;
+    }
+
+    &:hover {
+        border-color: $primary;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+}
+
 .instructions-label {
     @include eyebrow;
 }

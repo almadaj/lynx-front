@@ -1,0 +1,50 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+}
+
+.essay-text {
+    margin: 0;
+    padding: 16px;
+    border-radius: $radius-md;
+    background: $surface-soft;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+// Mesmas cores da marcação do professor; sem categoria fica no tom purple
+mark {
+    padding: 1px 2px;
+    border-radius: 4px;
+    color: inherit;
+
+    @include tone(purple);
+
+    &.category-spelling {
+        @include tone(red);
+    }
+
+    &.category-syntax {
+        @include tone(blue);
+    }
+
+    &.category-agreement {
+        @include tone(yellow);
+    }
+
+    &.teacher {
+        text-decoration: underline wavy;
+        text-underline-offset: 3px;
+    }
+
+    // Número fora do texto, para não alterar as posições do trecho
+    &::after {
+        content: attr(data-index);
+        margin-left: 2px;
+        font-size: 10px;
+        font-weight: 800;
+        vertical-align: super;
+    }
+}

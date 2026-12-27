@@ -31,7 +31,9 @@ import {
     MOCK_USER_ID,
     mockBaseText,
     mockCourseStudents,
+    mockEssayAttempts,
     mockEssayCorrection,
+    mockEssayReviewRequest,
     mockEssayCorrections,
     mockEssayReview,
     mockEssaySubmit,
@@ -91,6 +93,9 @@ function mockGet(path: string, params: URLSearchParams): unknown {
     if (path === '/api/essay/base-text') return mockVisibleBaseTexts(MOCK_USER_ID, MOCK_COMPANY_ID, params)
     if (path === '/api/essay/profiles') return MOCK_CERTIFICATION_PROFILES
     if (path === '/api/essay/correction') return mockEssayCorrections(params)
+
+    const attemptsMatch = path.match(/^\/api\/essay\/base-text\/([^/]+)\/attempts$/)
+    if (attemptsMatch) return mockEssayAttempts(attemptsMatch[1], MOCK_USER_ID)
 
     const baseTextMatch = path.match(/^\/api\/essay\/base-text\/([^/]+)$/)
     if (baseTextMatch) return mockBaseText(baseTextMatch[1], MOCK_USER_ID, MOCK_COMPANY_ID)
@@ -162,6 +167,9 @@ function mockWrite(req: HttpRequest<unknown>, path: string): unknown {
         const baseText = mockBaseText(baseTextMatch[1], MOCK_USER_ID, MOCK_COMPANY_ID)
         return baseText?.authorId === MOCK_USER_ID ? { ...baseText, ...(req.body as EssayBaseTextRequestDTO) } : null
     }
+
+    const reviewRequestMatch = req.method === 'POST' && path.match(/^\/api\/essay\/correction\/([^/]+)\/review-request$/)
+    if (reviewRequestMatch) return mockEssayReviewRequest(reviewRequestMatch[1])
 
     const reviewMatch = req.method === 'PUT' && path.match(/^\/api\/essay\/correction\/([^/]+)\/review$/)
     if (reviewMatch) {

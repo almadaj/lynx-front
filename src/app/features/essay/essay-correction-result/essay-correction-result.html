@@ -1,0 +1,150 @@
+<section class="result-page">
+    <header class="page-header">
+        <button type="button" class="back-button" (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon>
+            Voltar para redações
+        </button>
+
+        @if (correction(); as current) {
+        <div class="page-title">
+            <span>RESULTADO</span>
+            <h1>{{ current.baseTextTitle }}</h1>
+            <p>Tentativa {{ current.attemptNumber }} · {{ current.correctedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+        }
+    </header>
+
+    @if (loading()) {
+    <div class="state-card">Carregando correção...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="retry-button" type="button" (click)="fetchCorrection()">Tentar novamente</button>
+    </div>
+    } @else if (correction(); as current) {
+
+    @if (current.eliminatory) {
+    <div class="notice eliminatory">
+        <mat-icon>warning</mat-icon>
+        Nota abaixo do mínimo eliminatório da prova.
+    </div>
+    }
+
+    @if (review(); as teacherReview) {
+    <div class="notice reviewed">
+        <mat-icon>task_alt</mat-icon>
+        Corrigida por {{ teacherReview.reviewerName }} em {{ teacherReview.reviewedAt | date: 'dd/MM/yyyy' }}.
+    </div>
+    } @else if (reviewRequested()) {
+    <div class="notice requested">
+        <mat-icon>flag</mat-icon>
+        Você pediu a correção de um professor em {{ current.reviewRequestedAt | date: 'dd/MM/yyyy' }}.
+    </div>
+    }
+
+    <div class="result-layout">
+        <article class="card essay-card">
+            <h2>Enunciado</h2>
+            <p class="instructions">{{ current.instructions }}</p>
+
+            <h2>Sua redação</h2>
+            <app-essay-highlighted-text [text]="current.text" [errors]="current.errors"
+                [comments]="review()?.comments ?? []" />
+            <span class="word-count" [class.below]="belowMinimum()">
+                {{ current.wordCount }} palavras · mínimo {{ current.minWordCount }}
+            </span>
+
+            <h2>Erros apontados pela IA</h2>
+            @if (current.errors.length === 0) {
+            <p class="empty">Nenhum erro apontado.</p>
+            } @else {
+            <ol class="error-list">
+                @for (essayError of current.errors; track $index) {
+                <li>
+                    <span class="badge" [class]="'error-' + essayError.category.toLowerCase()">
+                        {{ errorLabels[essayError.category] }}
+                    </span>
+                    <span><s>{{ essayError.excerpt }}</s> → <strong>{{ essayError.suggestion }}</strong></span>
+                    <small>{{ essayError.explanation }}</small>
+                </li>
+                }
+            </ol>
+            @if (unlocatedErrors() > 0) {
+            <p class="empty">Alguns erros não foram localizados no texto e aparecem só nesta lista.</p>
+            }
+            }
+
+            @if (review()?.comments?.length) {
+            <h2>Marcações do professor</h2>
+            <ol class="error-list">
+                @for (mark of review()!.comments; track $index) {
+                <li>
+                    <span class="badge teacher">P{{ $index + 1 }}@if (mark.category) { · {{ errorLabels[mark.category] }}}</span>
+                    <span><s>{{ mark.excerpt }}</s>@if (mark.suggestion) { → <strong>{{ mark.suggestion }}</strong>}</span>
+                    @if (mark.comment) {
+                    <small>{{ mark.comment }}</small>
+                    }
+                </li>
+                }
+            </ol>
+            }
+        </article>
+
+        <aside class="card score-card">
+            <div class="score-summary">
+                <div>
+                    <span class="label">Nota da IA</span>
+                    <strong>{{ current.aiScore }}<small>/{{ current.maxScore }}</small></strong>
+                </div>
+                <div class="final">
+                    <span class="label">Nota final</span>
+                    <strong>{{ current.score }}<small>/{{ current.maxScore }}</small></strong>
+                </div>
+            </div>
+
+            @if (current.achievedLevel) {
+            <p class="level">Nível atingido: <strong>{{ current.achievedLevel }}</strong></p>
+            }
+
+            <h2>Critérios</h2>
+            @for (criterion of criteria(); track criterion.code) {
+            <div class="criterion">
+                <div class="criterion-header">
+                    <span class="criterion-label">{{ criterion.label }}</span>
+                    @if (aiScoreFor(criterion) !== null) {
+                    <span class="ai-hint">IA: {{ aiScoreFor(criterion) }}</span>
+                    }
+                    <strong>{{ criterion.score }}</strong><span class="max">/{{ criterion.maxScore }}</span>
+                </div>
+                @if (criterion.comment) {
+                <p class="instructions">{{ criterion.comment }}</p>
+                }
+            </div>
+            }
+
+            @if (current.revisionSuggestions?.length) {
+            <h2>Sugestões de revisão</h2>
+            <ul class="suggestions">
+                @for (suggestion of current.revisionSuggestions; track $index) {
+                <li>{{ suggestion }}</li>
+                }
+            </ul>
+            }
+
+            <h2>Feedback da IA</h2>
+            <p class="instructions">{{ current.generalFeedback }}</p>
+
+            @if (review()?.generalComment) {
+            <h2>Comentário do professor</h2>
+            <p class="instructions">{{ review()!.generalComment }}</p>
+            }
+
+            @if (canRequestReview()) {
+            <button type="button" class="primary-button" [disabled]="requesting()" (click)="requestReview()">
+                {{ requesting() ? 'Enviando pedido...' : 'Pedir correção de um professor' }}
+            </button>
+            }
+        </aside>
+    </div>
+    }
+</section>

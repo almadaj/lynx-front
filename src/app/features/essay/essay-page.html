@@ -23,7 +23,7 @@
         }
     </header>
 
-    <app-essay-base-text-filters (filtersChange)="onFiltersChange($event)" />
+    <app-essay-base-text-filters [showPrivate]="canAuthorBaseTexts()" (filtersChange)="onFiltersChange($event)" />
 
     @if (loading()) {
     <div class="state-card">Carregando textos de base...</div>
@@ -38,14 +38,14 @@
     </div>
     } @else {
     @if (quotaExhausted()) {
-    <div class="state-card warning">Você usou todas as redações deste período.</div>
+    <div class="state-card warning">Você usou todas as redações deste período. Ainda dá para abrir os textos e ver suas tentativas.</div>
     }
 
     <ul class="base-text-list">
         @for (baseText of baseTexts(); track baseText.id) {
         <li>
             <button class="base-text-row" type="button" [class.selected]="selectedBaseTextId() === baseText.id"
-                [attr.aria-pressed]="selectedBaseTextId() === baseText.id" [disabled]="quotaExhausted()"
+                [attr.aria-pressed]="selectedBaseTextId() === baseText.id"
                 (click)="selectBaseText(baseText.id)">
                 <h2>{{ baseText.title }}</h2>
 
@@ -68,7 +68,7 @@
 
 <app-common-modal [isOpen]="!!selectedBaseTextId()" [title]="selectedBaseText()?.title ?? 'Texto de base'"
     cancelButtonText="Fechar" [confirmButtonText]="selectedHasDraft() ? 'Continuar redação' : 'Fazer redação'"
-    [confirmDisabled]="!selectedBaseText()" (close)="closeBaseText()" (cancel)="closeBaseText()"
+    [confirmDisabled]="!selectedBaseText() || quotaExhausted()" (close)="closeBaseText()" (cancel)="closeBaseText()"
     (confirm)="startWriting()">
     @if (detailLoading()) {
     <p class="modal-state">Carregando texto completo...</p>
@@ -93,6 +93,27 @@
             <mat-icon>notes</mat-icon>
             Mínimo de {{ baseText.minWordCount }} palavras
         </span>
+
+        @if (quotaExhausted()) {
+        <p class="quota-note">Sem redações disponíveis neste período: você pode ler o texto e ver suas tentativas.</p>
+        }
+
+        @if (attempts().length) {
+        <div class="attempts">
+            <span class="instructions-label">Suas tentativas</span>
+            <ul>
+                @for (attempt of attempts(); track attempt.id) {
+                <li>
+                    <button type="button" class="attempt-button" (click)="openAttempt(attempt.id)">
+                        <span>Tentativa {{ attempt.attemptNumber }} · {{ attempt.correctedAt | date: 'dd/MM/yyyy' }}</span>
+                        <strong>{{ attempt.score }}/{{ attempt.maxScore }}</strong>
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+                </li>
+                }
+            </ul>
+        </div>
+        }
     </div>
     }
 </app-common-modal>

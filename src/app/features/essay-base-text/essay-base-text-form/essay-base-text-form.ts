@@ -91,9 +91,16 @@ export class EssayBaseTextForm {
             return
         }
 
+        const companyId = this.authService.currentCompany()?.companyId
+        if (!companyId) {
+            this.toastService.warning('Selecione uma instituição antes de salvar o texto de base.')
+            return
+        }
+
         const value = this.form.getRawValue()
         const dto: EssayBaseTextRequestDTO = {
             ...value,
+            companyId,
             title: value.title.trim(),
             content: value.content.trim(),
             instructions: value.instructions.trim()

@@ -87,6 +87,7 @@ export interface EssayBaseTextRequestDTO {
     recommendedLevel: EssayRecommendedLevel
     minWordCount: number
     privacy: number
+    companyId: string            // instituição atual do professor, usada na visibilidade institucional
 }
 
 // Correção humana: o aluno pode pedir que um professor corrija, além da IA
@@ -114,9 +115,17 @@ export const EssayErrorCategoryDescription: Record<EssayErrorCategory, string> =
     [EssayErrorCategory.AGREEMENT]: 'Concordância'
 }
 
+export type EssayErrorSeverity = 'LOW' | 'MEDIUM' | 'HIGH'
+
+// Erro apontado pela IA. As posições são calculadas pelo backend no texto enviado;
+// -1 quando o trecho não foi encontrado (o erro aparece só na lista, sem destaque)
 export interface EssayError {
+    taskCode?: string
     category: EssayErrorCategory
+    severity?: EssayErrorSeverity
     excerpt: string
+    startIndex?: number
+    endIndex?: number
     suggestion: string
     explanation: string
 }
@@ -176,6 +185,13 @@ export interface EssayCorrectionDetailDTO extends EssayCorrectionSummaryDTO {
     errors: EssayError[]
     generalFeedback: string
     teacherReview: EssayTeacherReview | null
+    // Campos extras do backend, usados na tela de resultado do aluno
+    feedbackLanguage?: Language
+    eliminatory?: boolean
+    profileCode?: string
+    targetLevel?: LanguageLevel | null
+    achievedLevel?: LanguageLevel | null
+    revisionSuggestions?: string[]
 }
 
 export interface EssayCorrectionFilters {

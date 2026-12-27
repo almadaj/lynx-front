@@ -23,6 +23,15 @@ describe('EssayBaseTextFiltersBar', () => {
         expect(emitted).toEqual([{ search: '', privacy: 1 }])
     })
 
+    it('hides the private filter when showPrivate is false', () => {
+        fixture.componentRef.setInput('showPrivate', false)
+        fixture.detectChanges()
+
+        const pills: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('.privacy-filter'))
+
+        expect(pills.map(pill => pill.textContent?.trim())).toEqual(['Todas', 'Públicas', 'Da instituição'])
+    })
+
     it('emits the search together with the selected visibility', () => {
         fixture.componentInstance.selectPrivacy(0)
         fixture.componentInstance.search.set('football')

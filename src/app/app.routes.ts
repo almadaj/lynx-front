@@ -109,6 +109,13 @@ export const routes: Routes = [
                         .then(m => m.EssayWrite)
             },
             {
+                path: 'academy/essay/correction/:id',
+                canActivate: [roleGuard([Role.STUDENT])],
+                loadComponent: () =>
+                    import('./features/essay/essay-correction-result/essay-correction-result')
+                        .then(m => m.EssayCorrectionResult)
+            },
+            {
                 path: 'academy/essay/review/:id',
                 canActivate: [roleGuard([Role.TEACHER])],
                 loadComponent: () =>

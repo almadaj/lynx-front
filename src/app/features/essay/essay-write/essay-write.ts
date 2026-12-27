@@ -224,7 +224,7 @@ export class EssayWrite {
 
                 const teacherNote = options.requestTeacherReview ? ' Um professor também vai corrigir.' : ''
                 this.toastService.success(`Redação corrigida: nota ${correction.score}/${correction.maxScore}.${teacherNote}`)
-                this.router.navigate(['/academy/essay'])
+                this.router.navigate(['/academy/essay/correction', correction.id])
             },
             error: err => {
                 console.error('Erro ao enviar redação:', err)

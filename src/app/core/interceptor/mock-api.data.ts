@@ -806,6 +806,23 @@ export function mockEssayCorrection(id: string): EssayCorrectionDetailDTO | null
     return essayCorrectionsState.find(item => item.id === id) ?? null
 }
 
+// Tentativas do próprio aluno para um texto de base, da primeira à mais recente
+export function mockEssayAttempts(baseTextId: string, studentId: string): EssayCorrectionDetailDTO[] {
+    return essayCorrectionsState
+        .filter(item => item.baseTextId === baseTextId && item.studentId === studentId)
+        .sort((a, b) => a.attemptNumber - b.attemptNumber)
+}
+
+// Pedido de correção depois do resultado: idempotente; já corrigida não muda
+export function mockEssayReviewRequest(id: string): EssayCorrectionDetailDTO | null {
+    const correction = mockEssayCorrection(id)
+    if (!correction || correction.reviewStatus !== EssayReviewStatus.NOT_REQUESTED) return correction
+
+    const updated = { ...correction, reviewStatus: EssayReviewStatus.REQUESTED, reviewRequestedAt: new Date().toISOString() }
+    essayCorrectionsState = essayCorrectionsState.map(item => item.id === id ? updated : item)
+    return updated
+}
+
 export function mockEssayReview(id: string, dto: EssayTeacherReviewRequestDTO): EssayCorrectionDetailDTO | null {
     const correction = mockEssayCorrection(id)
     if (!correction) return null

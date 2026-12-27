@@ -11,6 +11,8 @@ import {
     EssayRecommendedLevel
 } from '../../models/essay.model'
 import { Language } from '../../models/language.model'
+import { AuthService } from '../../services/api-services/auth.service'
+import { Role, RoleHelper } from '../../shared/enum/role.enum'
 import { EssayDraftService } from './essay-draft.service'
 import { EssayPage } from './essay-page'
 
@@ -43,6 +45,7 @@ describe('EssayPage', () => {
     let component: EssayPage
     let http: HttpTestingController
     let draftIds: string[]
+    let role: Role
 
     function respond(quotaBody: EssayQuotaDTO, baseTextsBody: EssayBaseTextSummaryDTO[] = baseTexts): void {
         http.expectOne(`${apiUrl}/quota`).flush(quotaBody)
@@ -52,6 +55,7 @@ describe('EssayPage', () => {
 
     beforeEach(() => {
         draftIds = []
+        role = Role.STUDENT
 
         TestBed.configureTestingModule({
             imports: [EssayPage],
@@ -59,7 +63,8 @@ describe('EssayPage', () => {
                 provideHttpClient(),
                 provideHttpClientTesting(),
                 provideRouter([]),
-                { provide: EssayDraftService, useValue: { has: (id: string) => draftIds.includes(id) } }
+                { provide: EssayDraftService, useValue: { has: (id: string) => draftIds.includes(id) } },
+                { provide: AuthService, useValue: { hasPermission: (required: Role) => RoleHelper.hasPermission(role, required) } }
             ]
         })
         http = TestBed.inject(HttpTestingController)
@@ -85,6 +90,7 @@ describe('EssayPage', () => {
         respond(quota(3))
 
         fixture.nativeElement.querySelector('.base-text-row').click()
+        http.expectOne(`${apiUrl}/base-text/b1/attempts`).flush([])
         http.expectOne(`${apiUrl}/base-text/b1`).flush(fullBaseText)
         fixture.detectChanges()
 
@@ -98,6 +104,7 @@ describe('EssayPage', () => {
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
 
         component.selectBaseText('b1')
+        http.expectOne(`${apiUrl}/base-text/b1/attempts`).flush([])
         http.expectOne(`${apiUrl}/base-text/b1`).flush(fullBaseText)
         component.startWriting()
 
@@ -113,6 +120,7 @@ describe('EssayPage', () => {
         expect(rows[1].querySelector('.badge.draft')).not.toBeNull()
 
         component.selectBaseText('b2')
+        http.expectOne(`${apiUrl}/base-text/b2/attempts`).flush([])
         http.expectOne(`${apiUrl}/base-text/b2`).flush({ ...fullBaseText, id: 'b2' })
         expect(component.selectedHasDraft()).toBe(true)
     })
@@ -137,14 +145,29 @@ describe('EssayPage', () => {
         expect(fixture.nativeElement.querySelector('.state-card')?.textContent).toContain('Nenhum assunto encontrado')
     })
 
-    it('blocks selection when the quota is exhausted', () => {
+    it('opens the modal for reading but blocks writing when the quota is exhausted', () => {
         respond(quota(10))
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
 
         component.selectBaseText('b1')
+        http.expectOne(`${apiUrl}/base-text/b1/attempts`).flush([
+            { id: 'c-1', attemptNumber: 1, score: 12, maxScore: 25, correctedAt: '2026-12-20T10:00:00' }
+        ])
+        http.expectOne(`${apiUrl}/base-text/b1`).flush(fullBaseText)
+        fixture.detectChanges()
 
         expect(component.quotaExhausted()).toBe(true)
-        expect(component.selectedBaseTextId()).toBeNull()
+        expect(component.selectedBaseTextId()).toBe('b1')
         expect(fixture.nativeElement.querySelector('.state-card.warning')).not.toBeNull()
+        expect(document.querySelector('.quota-note')).not.toBeNull()
+        expect(document.querySelectorAll('.attempt-button').length).toBe(1)
+
+        component.startWriting()
+        expect(navigate).not.toHaveBeenCalled()
+
+        // As tentativas continuam acessíveis
+        component.openAttempt('c-1')
+        expect(navigate).toHaveBeenCalledWith(['/academy/essay/correction', 'c-1'])
     })
 
     it('shows an error when loading fails', () => {
@@ -154,5 +177,42 @@ describe('EssayPage', () => {
 
         expect(component.error()).toBe('Não foi possível carregar os textos de base.')
         expect(component.loading()).toBe(false)
+    })
+
+    function privacyPills(): (string | undefined)[] {
+        return Array.from(fixture.nativeElement.querySelectorAll('.privacy-filter') as NodeListOf<HTMLElement>)
+            .map(pill => pill.textContent?.trim())
+    }
+
+    it('hides the private filter for students, who never author base texts', () => {
+        respond(quota(3))
+
+        expect(privacyPills()).toEqual(['Todas', 'Públicas', 'Da instituição'])
+    })
+
+    it('shows the private filter for teachers', () => {
+        role = Role.TEACHER
+        respond(quota(3))
+
+        expect(privacyPills()).toEqual(['Todas', 'Públicas', 'Da instituição', 'Minhas privadas'])
+    })
+
+    it('lists previous attempts in the modal, newest first, and opens the result', () => {
+        respond(quota(3))
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
+
+        component.selectBaseText('b1')
+        http.expectOne(`${apiUrl}/base-text/b1/attempts`).flush([
+            { id: 'c-1', attemptNumber: 1, score: 12, maxScore: 25, correctedAt: '2026-12-20T10:00:00' },
+            { id: 'c-2', attemptNumber: 2, score: 18.5, maxScore: 25, correctedAt: '2026-12-27T10:00:00' }
+        ])
+        http.expectOne(`${apiUrl}/base-text/b1`).flush(fullBaseText)
+        fixture.detectChanges()
+
+        const buttons: HTMLButtonElement[] = Array.from(document.querySelectorAll('.attempt-button'))
+        expect(buttons.map(button => button.querySelector('strong')?.textContent)).toEqual(['18.5/25', '12/25'])
+
+        buttons[0].click()
+        expect(navigate).toHaveBeenCalledWith(['/academy/essay/correction', 'c-2'])
     })
 })

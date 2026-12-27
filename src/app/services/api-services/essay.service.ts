@@ -81,6 +81,16 @@ export class EssayService {
         return this.http.get<EssayCorrectionDetailDTO>(`${this.apiUrl}/correction/${id}`)
     }
 
+    // Tentativas do próprio aluno para um texto de base, da primeira à mais recente
+    findAttempts(baseTextId: string): Observable<EssayCorrectionDetailDTO[]> {
+        return this.http.get<EssayCorrectionDetailDTO[]>(`${this.apiUrl}/base-text/${baseTextId}/attempts`)
+    }
+
+    // Aluno pede a correção de um professor depois de ver o resultado da IA
+    requestReview(id: string): Observable<EssayCorrectionDetailDTO> {
+        return this.http.post<EssayCorrectionDetailDTO>(`${this.apiUrl}/correction/${id}/review-request`, {})
+    }
+
     reviewCorrection(id: string, dto: EssayTeacherReviewRequestDTO): Observable<EssayCorrectionDetailDTO> {
         return this.http.put<EssayCorrectionDetailDTO>(`${this.apiUrl}/correction/${id}/review`, dto)
     }

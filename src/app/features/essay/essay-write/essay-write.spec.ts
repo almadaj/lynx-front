@@ -151,10 +151,11 @@ describe('EssayWrite', () => {
             feedbackLanguage: Language.PORTUGUESE,
             requestTeacherReview: true
         })
-        request.flush({ score: 18, maxScore: 25 })
+        request.flush({ id: 'c-1', score: 18, maxScore: 25 })
 
         expect(draftService.clear).toHaveBeenCalledWith('b1')
-        expect(navigate).toHaveBeenCalledWith(['/academy/essay'])
+        // Depois do envio o aluno vai direto para o resultado
+        expect(navigate).toHaveBeenCalledWith(['/academy/essay/correction', 'c-1'])
     })
 
     it('keeps the draft when sending fails', () => {
