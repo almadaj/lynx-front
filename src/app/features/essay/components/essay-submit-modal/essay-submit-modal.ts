@@ -46,7 +46,7 @@ export class EssaySubmitModal {
     readonly quotaExhausted = computed(() => this.remainingEssays() === 0)
 
     readonly canSubmit = computed(() =>
-        !!this.profileCode() && !this.sending() && !this.quotaExhausted() && this.wordCount() > 0
+        !!this.profileCode() && !this.sending() && !this.quotaExhausted() && this.wordCount() > 0 && !this.belowMinimum()
     )
 
     submit(): void {

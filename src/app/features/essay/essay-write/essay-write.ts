@@ -32,7 +32,7 @@ import { EssayDraftService } from '../essay-draft.service'
 const AUTOSAVE_DELAY_MS = 800
 
 // Limite de tamanho da spec (DELF/DALF): até 4.000 caracteres por redação
-export const ESSAY_MAX_LENGTH = 4000
+export const ESSAY_MAX_LENGTH = 8000
 
 // Níveis de cada faixa recomendada, para sugerir primeiro a certificação do mesmo nível
 const LEVELS_BY_RANGE: Record<EssayRecommendedLevel, LanguageLevel[]> = {
@@ -84,9 +84,11 @@ export class EssayWrite {
 
     readonly maxLength = ESSAY_MAX_LENGTH
 
+    // Mesma regra do backend (EssayTextSanitizer.countWords): só conta trechos com letra ou número,
+    // para que pontuação solta como « » ou — não some palavras que o servidor não reconhece
     readonly wordCount = computed(() => {
         const trimmed = this.text().trim()
-        return trimmed ? trimmed.split(/\s+/).length : 0
+        return trimmed ? trimmed.split(/\s+/).filter(token => /[\p{L}\p{N}]/u.test(token)).length : 0
     })
 
     readonly missingWords = computed(() => {

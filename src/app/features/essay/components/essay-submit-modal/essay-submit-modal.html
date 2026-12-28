@@ -35,10 +35,10 @@
 
         <ul class="summary">
             <li [class.warning]="belowMinimum()">
-                <mat-icon>{{ belowMinimum() ? 'warning_amber' : 'check_circle' }}</mat-icon>
+                <mat-icon>{{ belowMinimum() ? 'block' : 'check_circle' }}</mat-icon>
                 {{ wordCount() }} de {{ minWordCount() }} palavras
                 @if (belowMinimum()) {
-                · abaixo do mínimo, a nota de realização da tarefa cai
+                · faltam {{ minWordCount() - wordCount() }} para poder enviar
                 }
             </li>
             @if (remainingEssays() !== null) {

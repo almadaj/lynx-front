@@ -55,10 +55,16 @@ describe('EssaySubmitModal', () => {
         expect(document.querySelector('.field .warning')?.textContent).toContain('Ainda não há certificação')
     })
 
-    it('warns when the essay is below the minimum but still allows sending', () => {
-        setInputs({ wordCount: 100 })
+    it('blocks the submit while the essay is below the minimum word count', () => {
+        setInputs({ wordCount: 159 })
 
         expect(component.belowMinimum()).toBe(true)
+        expect(component.canSubmit()).toBe(false)
+
+        component.submit()
+        expect(submitted).toBeNull()
+
+        setInputs({ wordCount: 160 })
         expect(component.canSubmit()).toBe(true)
     })
 })

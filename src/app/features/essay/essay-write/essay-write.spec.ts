@@ -94,6 +94,14 @@ describe('EssayWrite', () => {
         expect(component.missingWords()).toBe(0)
     })
 
+    it('counts words like the backend, ignoring loose punctuation', () => {
+        create()
+        component.onInput('Je pense « vraiment » — oui !')
+
+        expect(component.wordCount()).toBe(4)
+        expect(component.missingWords()).toBe(1)
+    })
+
     it('autosaves after the student stops typing', () => {
         vi.useFakeTimers()
         create()

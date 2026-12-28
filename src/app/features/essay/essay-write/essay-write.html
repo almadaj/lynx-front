@@ -65,7 +65,7 @@
             </footer>
 
             <div class="editor-actions">
-                <button type="button" class="primary-button" [disabled]="!text().trim()" (click)="openSubmit()">
+                <button type="button" class="primary-button" [disabled]="!text().trim() || missingWords() > 0" (click)="openSubmit()">
                     <mat-icon>send</mat-icon>
                     Enviar para correção
                 </button>
