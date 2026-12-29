@@ -14,16 +14,14 @@
         <div class="overview-card questions-overview">
             <div class="overview-content">
                 <span class="tag">STUDY PROGRESS</span>
-                <h2 style="font-size: 18px;">{{ overview.questionsAnswered }} questões</h2>
-                <p>Questões respondidas até agora</p>
+                <h2 style="font-size: 18px;">{{ overview.questionsAnswered }} resolvidas</h2>
+                <p>Questões resolvidas até agora</p>
 
                 <div class="progress-line">
-                    <div class="progress-value"
-                        [style.width.%]="(overview.questionsAnswered / overview.questionsGoal) * 100">
-                    </div>
+                    <div class="progress-value" [style.width.%]="questionsPercent"></div>
                 </div>
                 <strong class="progress-percent">
-                    {{ (overview.questionsAnswered / overview.questionsGoal * 100).toFixed(0) }}%
+                    {{ questionsPercent }}% de {{ overview.questionsGoal }}
                 </strong>
             </div>
 

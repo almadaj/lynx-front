@@ -82,6 +82,11 @@ export class StudentDashboard implements OnInit {
         questionsGoal: 0
     }
 
+    // Sem meta definida a divisão daria NaN; enquanto não houver endpoint, fica em 0%.
+    readonly questionsPercent = this.overview.questionsGoal
+        ? Math.round((this.overview.questionsAnswered / this.overview.questionsGoal) * 100)
+        : 0
+
     // Só redação existe no academy por enquanto; as demais ficam como "em breve" até ganharem rota.
     readonly competencies: Competency[] = [
         {
