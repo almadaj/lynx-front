@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common'
 import { Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core'
 import { FormsModule } from '@angular/forms'
 import { MatIconModule } from '@angular/material/icon'
+import { CommonModal } from '../../../../shared/common-modal/common-modal'
 import {
     EssayErrorCategory,
     EssayErrorCategoryDescription,
@@ -13,30 +14,43 @@ interface TextSegment {
     markIndex: number | null
 }
 
+// Posição do botão "Marcar erro", relativa ao bloco da redação
+interface ButtonPosition {
+    top: number
+    left: number
+}
+
+// Largura aproximada do botão, para ele não sair pela direita do bloco
+const MARK_BUTTON_WIDTH = 140
+
 interface PendingSelection {
     excerpt: string
     startIndex: number
     endIndex: number
 }
 
-// Redação do aluno com as marcações do professor. Selecionar um trecho abre o formulário para indicar o erro.
+// Redação do aluno com as marcações do professor. Selecionar um trecho mostra o botão "Marcar erro" junto da
+// seleção; ele abre um modal para indicar o erro, sem levar o professor ao fim de uma redação longa.
 // O texto é renderizado em segmentos com @for, sem innerHTML, para não interpretar o texto do aluno.
 @Component({
     selector: 'app-essay-text-marker',
     standalone: true,
-    imports: [FormsModule, MatIconModule],
+    imports: [FormsModule, MatIconModule, CommonModal],
     templateUrl: './essay-text-marker.html',
     styleUrl: './essay-text-marker.scss'
 })
 export class EssayTextMarker {
     private readonly document = inject(DOCUMENT)
     private readonly textContainer = viewChild<ElementRef<HTMLElement>>('textContainer')
+    private readonly textWrapper = viewChild<ElementRef<HTMLElement>>('textWrapper')
 
     readonly text = input.required<string>()
     readonly marks = input.required<EssayTeacherComment[]>()
     readonly marksChange = output<EssayTeacherComment[]>()
 
     readonly pending = signal<PendingSelection | null>(null)
+    readonly buttonPosition = signal<ButtonPosition>({ top: 0, left: 0 })
+    readonly formOpen = signal(false)
     readonly overlapWarning = signal(false)
     readonly category = signal<EssayErrorCategory | null>(EssayErrorCategory.SPELLING)
     readonly suggestion = signal('')
@@ -72,9 +86,17 @@ export class EssayTextMarker {
     readonly canAdd = computed(() => !!this.suggestion().trim() || !!this.comment().trim())
 
     onSelectionEnd(): void {
+        if (this.formOpen()) return
+
         const container = this.textContainer()?.nativeElement
         const selection = this.document.defaultView?.getSelection()
-        if (!container || !selection || selection.isCollapsed || !selection.rangeCount) return
+        if (!container || !selection) return
+
+        // Clique sem seleção no texto: esconde o botão
+        if (selection.isCollapsed || !selection.rangeCount) {
+            this.pending.set(null)
+            return
+        }
 
         const range = selection.getRangeAt(0)
         if (!container.contains(range.startContainer) || !container.contains(range.endContainer)) return
@@ -92,9 +114,30 @@ export class EssayTextMarker {
         this.overlapWarning.set(overlaps)
         if (overlaps) return
 
+        this.buttonPosition.set(this.positionBelow(range))
         this.pending.set({ excerpt: text.slice(startIndex, endIndex), startIndex, endIndex })
         this.suggestion.set(text.slice(startIndex, endIndex))
         this.comment.set('')
+    }
+
+    // Logo abaixo do fim da seleção, dentro do bloco da redação
+    private positionBelow(range: Range): ButtonPosition {
+        const wrapper = this.textWrapper()?.nativeElement
+        if (!wrapper || typeof range.getBoundingClientRect !== 'function') return { top: 0, left: 0 }
+
+        const rects = range.getClientRects()
+        const last = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect()
+        const bounds = wrapper.getBoundingClientRect()
+        const maxLeft = Math.max(bounds.width - MARK_BUTTON_WIDTH, 0)
+
+        return {
+            top: last.bottom - bounds.top + 6,
+            left: Math.min(Math.max(last.left - bounds.left, 0), maxLeft)
+        }
+    }
+
+    openForm(): void {
+        if (this.pending()) this.formOpen.set(true)
     }
 
     // Posição no texto original: o conteúdo do container é o texto sem alterações, mesmo com os destaques
@@ -127,6 +170,7 @@ export class EssayTextMarker {
     }
 
     cancel(): void {
+        this.formOpen.set(false)
         this.pending.set(null)
         this.document.defaultView?.getSelection()?.removeAllRanges()
     }

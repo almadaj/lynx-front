@@ -1,4 +1,3 @@
-@use 'sass:map';
 @use 'tokens' as *;
 @use 'mixins' as *;
 
@@ -74,17 +73,29 @@ mark {
     font-size: 13px;
 }
 
+.text-wrapper {
+    position: relative;
+}
+
+// Botão que aparece junto da seleção e abre o modal
+.mark-button {
+    @include pill-button;
+
+    position: absolute;
+    z-index: 1;
+    min-height: 34px;
+    padding: 0 14px;
+    box-shadow: $shadow-hover;
+    white-space: nowrap;
+}
+
 .mark-form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px 16px;
-    border: 1px solid map.get($tones, purple, border);
-    border-radius: $radius-md;
+    gap: 12px;
 
     label {
         display: flex;
-        flex: 1;
         flex-direction: column;
         gap: 4px;
         font-size: 13px;
@@ -109,34 +120,14 @@ mark {
     }
 }
 
-.selected-excerpt {
+.selected-excerpt,
+.form-hint {
+    margin: 0;
     font-size: 13px;
 }
 
-.form-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-}
-
-.link-button {
-    border: 0;
-    background: transparent;
-    color: $text-secondary;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.add-button {
-    @include pill-button;
-
-    min-height: 36px;
+.form-hint {
+    color: $text-tertiary;
 }
 
 .mark-list {

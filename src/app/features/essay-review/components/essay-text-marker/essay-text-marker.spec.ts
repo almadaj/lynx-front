@@ -74,6 +74,49 @@ describe('EssayTextMarker', () => {
         })
     })
 
+    it('shows the mark button next to the selection and opens the form in a modal', () => {
+        render([])
+        const element: HTMLElement = fixture.nativeElement
+
+        expect(element.querySelector('.mark-button')).toBeNull()
+
+        select('tres')
+        const button: HTMLButtonElement = element.querySelector('.mark-button')!
+        expect(button.textContent).toContain('Marcar erro')
+        expect(component.formOpen()).toBe(false)
+
+        button.click()
+        fixture.detectChanges()
+
+        expect(component.formOpen()).toBe(true)
+        expect(element.querySelector('.mark-form .selected-excerpt')?.textContent).toContain('tres')
+        expect(element.querySelector('.mark-button')).toBeNull()
+    })
+
+    it('closes the modal and drops the selection when cancelled', () => {
+        render([])
+        select('tres')
+        component.openForm()
+
+        component.cancel()
+        fixture.detectChanges()
+
+        expect(component.formOpen()).toBe(false)
+        expect(component.pending()).toBeNull()
+        expect(fixture.nativeElement.querySelector('.mark-button')).toBeNull()
+    })
+
+    it('hides the mark button when the selection is cleared', () => {
+        render([])
+        select('tres')
+
+        window.getSelection()?.removeAllRanges()
+        component.onSelectionEnd()
+        fixture.detectChanges()
+
+        expect(fixture.nativeElement.querySelector('.mark-button')).toBeNull()
+    })
+
     it('trims spaces around the selection', () => {
         render([])
 
