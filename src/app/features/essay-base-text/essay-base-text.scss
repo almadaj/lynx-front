@@ -1,0 +1,170 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.essay-base-text-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: $radius-xl;
+    background: $lavender;
+    color: $text-primary;
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: 8px 4px 0;
+}
+
+.page-title {
+    @include page-heading;
+
+    flex: 1 1 320px;
+}
+
+.primary-button,
+.retry-button {
+    @include pill-button;
+}
+
+.state-card {
+    @include card(20px);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: $text-secondary;
+    font-size: 14px;
+
+    &.error {
+        color: $danger;
+    }
+}
+
+.base-text-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.base-text-card {
+    @include card(20px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    h2 {
+        margin: 4px 0 0;
+        font-size: 17px;
+        font-weight: 750;
+    }
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.badge {
+    @include badge;
+
+    &.language {
+        @include tone(blue);
+    }
+
+    &.level {
+        @include tone(green);
+    }
+}
+
+.card-footer {
+    display: flex;
+    margin-top: auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid $border;
+}
+
+.meta,
+.author {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $text-tertiary;
+    font-size: 12px;
+    font-weight: 600;
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+    }
+}
+
+.actions {
+    display: flex;
+    gap: 4px;
+
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: $radius-pill;
+        background: transparent;
+        color: $text-secondary;
+        cursor: pointer;
+        transition: background $transition, color $transition;
+
+        &:hover {
+            background: $surface-hover;
+            color: $primary;
+        }
+
+        &.delete:hover {
+            color: $danger;
+        }
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .essay-base-text-page {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .page-title h1 {
+        font-size: 24px;
+    }
+
+    .base-text-card,
+    .state-card {
+        padding: 16px;
+    }
+
+    .primary-button {
+        width: 100%;
+    }
+}

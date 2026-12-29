@@ -2,11 +2,11 @@
 import { Injectable, inject } from '@angular/core';
 import { ToastService } from '../../../shared/toaster/toast.service';
 import { environment } from '../../../environments/environment';
-import { NotificationResponse } from '../../../models/notification.model';
+import { ESSAY_CORRECTION_FAILED, NotificationResponse } from '../../../models/notification.model';
 import { AuthService } from '../../api-services/auth.service';
 import { NotificationService } from '../../api-services/notification.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Observable, Subscription, catchError, switchMap, throwError } from 'rxjs';
+import { Observable, Subject, Subscription, catchError, switchMap, throwError } from 'rxjs';
 import { getRetryAfterSeconds, isRateLimitError } from '../../../shared/common-functions/rate-limit';
 
 const RECONNECT_DELAY_MS = 5000
@@ -30,6 +30,10 @@ export class NotificationStreamService {
     private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     private recoverySubscription: Subscription | null = null;
     private hasConnectedBefore = false;
+    private readonly notificationReceived = new Subject<NotificationResponse>();
+
+    // Notificações recebidas em tempo real, para telas que precisam reagir (ex.: correção da redação)
+    readonly notifications$ = this.notificationReceived.asObservable();
 
     private apiUrl = `${environment.apiUrl}/api/notifications/stream`;
     start(): void {
@@ -54,9 +58,13 @@ export class NotificationStreamService {
             try {
                 const data: NotificationResponse = JSON.parse(messageEvent.data)
                 this.notificationService.addNotification(data)
-                this.toastService.success(
-                    `${data.title}: ${data.message}`,
-                )
+                const toastMessage = `${data.title}: ${data.message}`
+                if (data.type === ESSAY_CORRECTION_FAILED) {
+                    this.toastService.error(toastMessage)
+                } else {
+                    this.toastService.success(toastMessage)
+                }
+                this.notificationReceived.next(data)
             } catch {
                 console.error(
                     'Não foi possível interpretar a notificação recebida.',

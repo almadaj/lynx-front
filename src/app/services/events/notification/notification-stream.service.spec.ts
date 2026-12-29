@@ -40,6 +40,7 @@ describe('NotificationStreamService', () => {
         refresh: ReturnType<typeof vi.fn>,
         addNotification: ReturnType<typeof vi.fn>,
     }
+    let toast: { success: ReturnType<typeof vi.fn>, error: ReturnType<typeof vi.fn> }
 
     const unauthorized = () => new HttpErrorResponse({ status: 401 })
 
@@ -53,11 +54,13 @@ describe('NotificationStreamService', () => {
             addNotification: vi.fn(),
         }
 
+        toast = { success: vi.fn(), error: vi.fn() }
+
         TestBed.configureTestingModule({
             providers: [
                 { provide: AuthService, useValue: authService },
                 { provide: NotificationService, useValue: notificationService },
-                { provide: ToastService, useValue: { success: vi.fn() } },
+                { provide: ToastService, useValue: toast },
             ],
         })
         service = TestBed.inject(NotificationStreamService)
@@ -66,6 +69,22 @@ describe('NotificationStreamService', () => {
     afterEach(() => {
         service.stop()
         vi.unstubAllGlobals()
+    })
+
+    it('repassa a notificação recebida e avisa a falha da correção com toast de erro', () => {
+        const received: string[] = []
+        service.notifications$.subscribe(notification => received.push(notification.referenceId ?? ''))
+
+        service.start()
+        FakeEventSource.latest().emit('notification', JSON.stringify({
+            id: 'n-1', title: 'Não foi possível corrigir sua redação', message: 'Abra a tentativa.',
+            type: 'ESSAY_CORRECTION_FAILED', createdAt: null, readAt: null, referenceId: 'c-1'
+        }))
+
+        expect(notificationService.addNotification).toHaveBeenCalled()
+        expect(toast.error).toHaveBeenCalled()
+        expect(toast.success).not.toHaveBeenCalled()
+        expect(received).toEqual(['c-1'])
     })
 
     it('renova o token e reconecta quando a sessão expirou', () => {

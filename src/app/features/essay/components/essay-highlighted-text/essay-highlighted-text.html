@@ -1,0 +1,1 @@
+<p class="essay-text">@for (segment of segments(); track $index) {@if (segment.source === null) {<span>{{ segment.text }}</span>} @else {<mark [class]="(segment.source === 'teacher' ? 'teacher ' : '') + 'category-' + (segment.category ?? 'none')" [attr.data-index]="segment.label" [attr.title]="segment.title">{{ segment.text }}</mark>}}</p>

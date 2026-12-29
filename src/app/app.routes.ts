@@ -86,6 +86,71 @@ export const routes: Routes = [
                     import('./features/home/dashboard/dashboard')
                         .then(m => m.Dashboard)
             },
+            // Formulário e correção ficam fora das abas e antes da rota com filhos
+            {
+                path: 'academy/essay/base-text/new',
+                canActivate: [roleGuard([Role.TEACHER])],
+                loadComponent: () =>
+                    import('./features/essay-base-text/essay-base-text-form/essay-base-text-form')
+                        .then(m => m.EssayBaseTextForm)
+            },
+            {
+                path: 'academy/essay/base-text/:id/edit',
+                canActivate: [roleGuard([Role.TEACHER])],
+                loadComponent: () =>
+                    import('./features/essay-base-text/essay-base-text-form/essay-base-text-form')
+                        .then(m => m.EssayBaseTextForm)
+            },
+            {
+                path: 'academy/essay/write/:baseTextId',
+                canActivate: [roleGuard([Role.STUDENT])],
+                loadComponent: () =>
+                    import('./features/essay/essay-write/essay-write')
+                        .then(m => m.EssayWrite)
+            },
+            {
+                path: 'academy/essay/correction/:id',
+                canActivate: [roleGuard([Role.STUDENT])],
+                loadComponent: () =>
+                    import('./features/essay/essay-correction-result/essay-correction-result')
+                        .then(m => m.EssayCorrectionResult)
+            },
+            {
+                path: 'academy/essay/review/:id',
+                canActivate: [roleGuard([Role.TEACHER])],
+                loadComponent: () =>
+                    import('./features/essay-review/essay-review-detail/essay-review-detail')
+                        .then(m => m.EssayReviewDetail)
+            },
+            {
+                path: 'academy/essay',
+                canActivate: [roleGuard([Role.STUDENT])],
+                loadComponent: () =>
+                    import('./features/essay/essay-shell/essay-shell')
+                        .then(m => m.EssayShell),
+                children: [
+                    {
+                        path: '',
+                        loadComponent: () =>
+                            import('./features/essay/essay-page')
+                                .then(m => m.EssayPage)
+                    },
+                    {
+                        path: 'base-text',
+                        canActivate: [roleGuard([Role.TEACHER])],
+                        loadComponent: () =>
+                            import('./features/essay-base-text/essay-base-text')
+                                .then(m => m.EssayBaseText)
+                    },
+                    {
+                        path: 'review',
+                        canActivate: [roleGuard([Role.TEACHER])],
+                        loadComponent: () =>
+                            import('./features/essay-review/essay-review')
+                                .then(m => m.EssayReview)
+                    }
+                ]
+            },
             {
                 path: 'unauthorized',
                 loadComponent: () =>

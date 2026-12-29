@@ -1,0 +1,133 @@
+<section class="essay-page">
+    <header class="page-header">
+        <div class="page-title">
+            <span>ACADÊMICO</span>
+            <h1>
+                Redação
+            </h1>
+            <p>Escolha um assunto para ler o texto completo e escrever sua redação.</p>
+        </div>
+
+        @if (quota(); as currentQuota) {
+        <div class="quota-card" [class.exhausted]="quotaExhausted()">
+            <div class="quota-info">
+                <span class="quota-label">Cota do período</span>
+                <strong>{{ currentQuota.used }} / {{ currentQuota.limit }} usadas</strong>
+            </div>
+            <div class="quota-bar" role="progressbar" aria-label="Redações usadas"
+                [attr.aria-valuenow]="currentQuota.used" aria-valuemin="0" [attr.aria-valuemax]="currentQuota.limit">
+                <div class="quota-bar-fill" [style.width.%]="quotaUsagePercent()"></div>
+            </div>
+            <span class="quota-reset">Renova em {{ currentQuota.resetsAt | date: 'dd/MM' }}</span>
+        </div>
+        }
+    </header>
+
+    <app-essay-base-text-filters [showPrivate]="canAuthorBaseTexts()" (filtersChange)="onFiltersChange($event)" />
+
+    @if (loading()) {
+    <div class="state-card">Carregando textos de base...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="retry-button" type="button" (click)="fetchData()">Tentar novamente</button>
+    </div>
+    } @else if (baseTexts().length === 0) {
+    <div class="state-card">
+        {{ hasActiveFilters() ? 'Nenhum assunto encontrado com esses filtros.' : 'Nenhum texto de base disponível no momento.' }}
+    </div>
+    } @else {
+    @if (quotaExhausted()) {
+    <div class="state-card warning">Você usou todas as redações deste período. Ainda dá para abrir os textos e ver suas tentativas.</div>
+    }
+
+    <ul class="base-text-list">
+        @for (baseText of baseTexts(); track baseText.id) {
+        <li>
+            <button class="base-text-row" type="button" [class.selected]="selectedBaseTextId() === baseText.id"
+                [attr.aria-pressed]="selectedBaseTextId() === baseText.id"
+                (click)="selectBaseText(baseText.id)">
+                <h2>{{ baseText.title }}</h2>
+
+                <div class="badges">
+                    <span class="badge category">{{ getCategoryLabel(baseText.category) }}</span>
+                    <span class="badge language">{{ getLanguageLabel(baseText.language) }}</span>
+                    <span class="badge level">{{ getLevelLabel(baseText.recommendedLevel) }}</span>
+                    @if (draftIds().has(baseText.id)) {
+                    <span class="badge draft">Rascunho</span>
+                    }
+                </div>
+
+                <mat-icon class="chevron">chevron_right</mat-icon>
+            </button>
+        </li>
+        }
+    </ul>
+    }
+</section>
+
+<app-common-modal [isOpen]="!!selectedBaseTextId()" [title]="selectedBaseText()?.title ?? 'Texto de base'"
+    cancelButtonText="Fechar" [confirmButtonText]="selectedHasDraft() ? 'Continuar redação' : 'Fazer redação'"
+    [confirmDisabled]="!selectedBaseText() || quotaExhausted()" (close)="closeBaseText()" (cancel)="closeBaseText()"
+    (confirm)="startWriting()">
+    @if (detailLoading()) {
+    <p class="modal-state">Carregando texto completo...</p>
+    } @else if (detailError()) {
+    <p class="modal-state error">{{ detailError() }}</p>
+    } @else if (selectedBaseText(); as baseText) {
+    <div class="base-text-detail">
+        <div class="badges">
+            <span class="badge category">{{ getCategoryLabel(baseText.category) }}</span>
+            <span class="badge language">{{ getLanguageLabel(baseText.language) }}</span>
+            <span class="badge level">{{ getLevelLabel(baseText.recommendedLevel) }}</span>
+        </div>
+
+        <p class="content">{{ baseText.content }}</p>
+
+        <div class="instructions-box">
+            <span class="instructions-label">Enunciado</span>
+            <p>{{ baseText.instructions }}</p>
+        </div>
+
+        <span class="word-count">
+            <mat-icon>notes</mat-icon>
+            Mínimo de {{ baseText.minWordCount }} palavras
+        </span>
+
+        @if (quotaExhausted()) {
+        <p class="quota-note">Sem redações disponíveis neste período: você pode ler o texto e ver suas tentativas.</p>
+        }
+
+        @if (attempts().length) {
+        <div class="attempts">
+            <span class="instructions-label">Suas tentativas</span>
+            <ul>
+                @for (attempt of attempts(); track attempt.id) {
+                <li>
+                    <button type="button" class="attempt-button" (click)="openAttempt(attempt.id)">
+                        <span>Tentativa {{ attempt.attemptNumber }} · {{ attempt.createdAt | date: 'dd/MM/yyyy' }}</span>
+                        @switch (attempt.aiStatus) {
+                        @case (aiStatus.PENDING) {
+                        <span class="attempt-status">Em correção</span>
+                        }
+                        @case (aiStatus.FAILED) {
+                        @if (attempt.score !== null) {
+                        <strong>{{ attempt.score }}/{{ attempt.maxScore }}</strong>
+                        } @else {
+                        <span class="attempt-status failed">Falhou</span>
+                        }
+                        }
+                        @default {
+                        <strong>{{ attempt.score }}/{{ attempt.maxScore }}</strong>
+                        }
+                        }
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+                </li>
+                }
+            </ul>
+        </div>
+        }
+    </div>
+    }
+</app-common-modal>

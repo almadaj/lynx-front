@@ -1,0 +1,178 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: $text-tertiary;
+    font-size: 12px;
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+    }
+}
+
+.essay-text {
+    margin: 0;
+    padding: 16px;
+    border-radius: $radius-md;
+    background: $surface-soft;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    cursor: text;
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+}
+
+// Mesmas cores dos erros da IA; marcação sem categoria fica no tom purple do professor
+mark {
+    padding: 1px 2px;
+    border-radius: 4px;
+    color: inherit;
+
+    @include tone(purple);
+
+    &.category-spelling {
+        @include tone(red);
+    }
+
+    &.category-syntax {
+        @include tone(blue);
+    }
+
+    &.category-agreement {
+        @include tone(yellow);
+    }
+
+    // Número da marcação fora do texto, para não alterar as posições calculadas da seleção
+    &::after {
+        content: attr(data-index);
+        margin-left: 2px;
+        font-size: 10px;
+        font-weight: 800;
+        vertical-align: super;
+    }
+}
+
+.warning {
+    margin: 0;
+    color: $danger;
+    font-size: 13px;
+}
+
+.text-wrapper {
+    position: relative;
+}
+
+// Botão que aparece junto da seleção e abre o modal
+.mark-button {
+    @include pill-button;
+
+    position: absolute;
+    z-index: 1;
+    min-height: 34px;
+    padding: 0 14px;
+    box-shadow: $shadow-hover;
+    white-space: nowrap;
+}
+
+.mark-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    select,
+    input,
+    textarea {
+        padding: 8px 10px;
+        border: 1px solid $border-strong;
+        border-radius: $radius-sm;
+        background: $surface;
+        font: inherit;
+        font-weight: 400;
+
+        &:focus {
+            outline: none;
+            border-color: $primary;
+            box-shadow: $focus-ring;
+        }
+    }
+}
+
+.selected-excerpt,
+.form-hint {
+    margin: 0;
+    font-size: 13px;
+}
+
+.form-hint {
+    color: $text-tertiary;
+}
+
+.mark-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding-left: 20px;
+    font-size: 14px;
+
+    li > div {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px 8px;
+    }
+
+    s {
+        color: $danger;
+    }
+
+    small {
+        flex-basis: 100%;
+        color: $text-secondary;
+    }
+}
+
+.category {
+    @include badge;
+
+    padding: 2px 8px;
+}
+
+.remove-button {
+    margin-left: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $text-tertiary;
+    vertical-align: middle;
+    cursor: pointer;
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+    }
+}

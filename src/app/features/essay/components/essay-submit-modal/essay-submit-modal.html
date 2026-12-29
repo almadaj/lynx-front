@@ -1,0 +1,60 @@
+<app-common-modal [isOpen]="isOpen()" title="Enviar para correção" cancelButtonText="Continuar escrevendo"
+    [confirmButtonText]="sending() ? 'Enviando...' : 'Enviar para correção'" [confirmDisabled]="!canSubmit()"
+    (close)="closed.emit()" (cancel)="closed.emit()" (confirm)="submit()">
+    <div class="submit-form">
+        <div class="field">
+            <label for="essay-profile">Estilo da correção (certificação)</label>
+            @if (profiles().length) {
+            <select id="essay-profile" [ngModel]="profileCode()" (ngModelChange)="profileCode.set($event)">
+                @for (profile of profiles(); track profile.code) {
+                <option [value]="profile.code">{{ profile.label }} · nota de 0 a {{ profile.maxScore }}</option>
+                }
+            </select>
+            <small>A IA usa a grade oficial dessa certificação para dar a nota e os comentários.</small>
+            } @else {
+            <p class="warning">Ainda não há certificação disponível para este idioma.</p>
+            }
+        </div>
+
+        <div class="field">
+            <label for="feedback-language">Idioma dos comentários</label>
+            <select id="feedback-language" [ngModel]="feedbackLanguage()" (ngModelChange)="feedbackLanguage.set($event)">
+                @for (language of languages; track language.value) {
+                <option [value]="language.value">{{ language.label }}</option>
+                }
+            </select>
+        </div>
+
+        <label class="teacher-review">
+            <input type="checkbox" [ngModel]="requestTeacherReview()" (ngModelChange)="requestTeacherReview.set($event)" />
+            <span>
+                <strong>Pedir correção de um professor</strong>
+                <small>Além da IA, um professor revisa a nota e comenta sua redação.</small>
+            </span>
+        </label>
+
+        <ul class="summary">
+            <li [class.warning]="belowMinimum()">
+                <mat-icon>{{ belowMinimum() ? 'block' : 'check_circle' }}</mat-icon>
+                {{ wordCount() }} de {{ minWordCount() }} palavras
+                @if (belowMinimum()) {
+                · faltam {{ minWordCount() - wordCount() }} para poder enviar
+                }
+            </li>
+            @if (remainingEssays() !== null) {
+            <li [class.warning]="quotaExhausted()">
+                <mat-icon>{{ quotaExhausted() ? 'block' : 'confirmation_number' }}</mat-icon>
+                @if (quotaExhausted()) {
+                Você usou todas as redações deste período.
+                } @else {
+                Este envio usa 1 das {{ remainingEssays() }} redações restantes.
+                }
+            </li>
+            }
+            <li>
+                <mat-icon>lock</mat-icon>
+                Depois de enviada, a redação não pode ser editada; você pode fazer uma nova tentativa.
+            </li>
+        </ul>
+    </div>
+</app-common-modal>

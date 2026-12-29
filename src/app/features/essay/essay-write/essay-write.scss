@@ -1,0 +1,199 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.write-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: $radius-xl;
+    background: $lavender;
+}
+
+.page-header {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    padding: 8px 4px 0;
+}
+
+.page-title {
+    @include page-heading;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $text-secondary;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+        color: $primary;
+    }
+}
+
+.state-card {
+    @include card(20px);
+
+    display: flex;
+    justify-content: space-between;
+    color: $text-secondary;
+
+    &.error {
+        color: $danger;
+    }
+}
+
+.retry-button {
+    @include pill-button;
+}
+
+// O texto de base fica fixo ao lado enquanto a redação rola
+.write-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 16px;
+
+    &.collapsed {
+        grid-template-columns: 56px minmax(0, 1fr);
+    }
+}
+
+.card {
+    @include card(20px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.base-text-panel {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+}
+
+.editor-label {
+    @include eyebrow;
+}
+
+.editor {
+    min-height: 420px;
+    padding: 16px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-md;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.7;
+    resize: vertical;
+
+    &:focus {
+        outline: none;
+        border-color: $primary;
+        box-shadow: $focus-ring;
+    }
+}
+
+.editor-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    color: $text-tertiary;
+    font-size: 13px;
+}
+
+.editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.primary-button {
+    @include pill-button;
+}
+
+.word-counter.ok {
+    color: $success;
+}
+
+.save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.panel-switch {
+    display: none;
+    gap: 8px;
+
+    button {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid $border-strong;
+        border-radius: $radius-pill;
+        background: $surface;
+        color: $text-secondary;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+
+        &.active {
+            border-color: $navy;
+            background: $navy;
+            color: $surface;
+        }
+    }
+}
+
+// Telas pequenas: um painel por vez, alternado pelo seletor; o recolher não se aplica
+@media (max-width: $breakpoint-md) {
+    .panel-switch {
+        display: flex;
+    }
+
+    .write-layout,
+    .write-layout.collapsed {
+        grid-template-columns: 1fr;
+    }
+
+    .mobile-hidden {
+        display: none;
+    }
+
+    .base-text-panel {
+        position: static;
+        max-height: none;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .write-page {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .page-title h1 {
+        font-size: 24px;
+    }
+
+    .card,
+    .state-card {
+        padding: 16px;
+    }
+}

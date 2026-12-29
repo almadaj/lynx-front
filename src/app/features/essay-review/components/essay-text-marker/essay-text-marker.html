@@ -1,0 +1,78 @@
+<p class="hint">
+    <mat-icon>touch_app</mat-icon>
+    Selecione uma palavra ou trecho e clique em "Marcar erro".
+</p>
+
+<div #textWrapper class="text-wrapper">
+    <p #textContainer class="essay-text" (mouseup)="onSelectionEnd()" (keyup)="onSelectionEnd()" (touchend)="onSelectionEnd()"
+        tabindex="0" aria-label="Redação do aluno; selecione um trecho para marcar">@for (segment of segments(); track $index) {@if (segment.markIndex === null) {<span>{{ segment.text }}</span>} @else {<mark [class]="'category-' + (sortedMarks()[segment.markIndex].category ?? 'none').toLowerCase()" [attr.data-index]="segment.markIndex + 1" [attr.title]="markTitle(sortedMarks()[segment.markIndex])">{{ segment.text }}</mark>}}</p>
+
+    @if (pending() && !formOpen()) {
+    <!-- mousedown sem ação padrão: o clique não desfaz a seleção do texto -->
+    <button type="button" class="mark-button" [style.top.px]="buttonPosition().top" [style.left.px]="buttonPosition().left"
+        (mousedown)="$event.preventDefault()" (click)="openForm()">
+        <mat-icon>edit</mat-icon>
+        Marcar erro
+    </button>
+    }
+
+    <app-common-modal [isOpen]="formOpen()" title="Marcar erro" confirmButtonText="Marcar erro"
+        [confirmDisabled]="!canAdd()" (close)="cancel()" (cancel)="cancel()" (confirm)="addMark()">
+        @if (pending(); as selection) {
+        <div class="mark-form">
+            <span class="selected-excerpt">Trecho: <s>{{ selection.excerpt }}</s></span>
+
+            <label>
+                Tipo de erro
+                <select [ngModel]="category()" (ngModelChange)="category.set($event)">
+                    @for (option of categories; track option.label) {
+                    <option [ngValue]="option.value">{{ option.label }}</option>
+                    }
+                </select>
+            </label>
+
+            <label>
+                Como deveria ficar
+                <input type="text" [ngModel]="suggestion()" (ngModelChange)="suggestion.set($event)" />
+            </label>
+
+            <label>
+                Comentário para o aluno
+                <textarea rows="3" [ngModel]="comment()" (ngModelChange)="comment.set($event)"></textarea>
+            </label>
+
+            @if (!canAdd()) {
+            <p class="form-hint">Informe como deveria ficar ou um comentário.</p>
+            }
+        </div>
+        }
+    </app-common-modal>
+</div>
+
+@if (overlapWarning()) {
+<p class="warning">Esse trecho já tem uma marcação. Remova a anterior para marcar de novo.</p>
+}
+
+@if (sortedMarks().length) {
+<ol class="mark-list">
+    @for (mark of sortedMarks(); track mark.startIndex) {
+    <li>
+        <div>
+            <s>{{ mark.excerpt }}</s>
+            @if (mark.suggestion) {
+            → <strong>{{ mark.suggestion }}</strong>
+            }
+            @if (mark.category) {
+            <span class="category">{{ categoryLabels[mark.category] }}</span>
+            }
+            @if (mark.comment) {
+            <small>{{ mark.comment }}</small>
+            }
+        </div>
+        <button type="button" class="remove-button" aria-label="Remover marcação" (click)="removeMark(mark)">
+            <mat-icon>close</mat-icon>
+        </button>
+    </li>
+    }
+</ol>
+}

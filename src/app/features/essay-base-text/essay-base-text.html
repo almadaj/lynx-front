@@ -1,0 +1,69 @@
+<section class="essay-base-text-page">
+    <header class="page-header">
+        <div class="page-title">
+            <span>ACERVO ACADÊMICO</span>
+            <h1>Textos de base</h1>
+            <p>Textos públicos e da sua instituição. Você edita e exclui os que criou.</p>
+        </div>
+
+        <button class="primary-button" type="button" (click)="createBaseText()">
+            <mat-icon>add</mat-icon>
+            Novo texto de base
+        </button>
+    </header>
+
+    <app-essay-base-text-filters (filtersChange)="onFiltersChange($event)" />
+
+    @if (loading()) {
+    <div class="state-card">Carregando textos de base...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="retry-button" type="button" (click)="fetchBaseTexts()">Tentar novamente</button>
+    </div>
+    } @else if (baseTexts().length === 0) {
+    <div class="state-card">Nenhum texto de base encontrado.</div>
+    } @else {
+    <ul class="base-text-list">
+        @for (baseText of baseTexts(); track baseText.id) {
+        <li class="base-text-card">
+            <div class="badges">
+                <span class="badge category">{{ categoryLabels[baseText.category] }}</span>
+                <span class="badge language">{{ languageLabels[baseText.language] }}</span>
+                <span class="badge level">Nível {{ levelLabels[baseText.recommendedLevel] }}</span>
+            </div>
+
+            <h2>{{ baseText.title }}</h2>
+
+            <footer class="card-footer">
+                <span class="meta">
+                    <mat-icon>{{ getPrivacy(baseText.privacy).icon }}</mat-icon>
+                    {{ getPrivacy(baseText.privacy).label }}
+                    · mín. {{ baseText.minWordCount }} palavras
+                </span>
+
+                @if (isAuthor(baseText)) {
+                <div class="actions">
+                    <button type="button" title="Editar" aria-label="Editar texto de base"
+                        (click)="editBaseText(baseText.id)">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button type="button" class="delete" title="Excluir" aria-label="Excluir texto de base"
+                        (click)="openDeleteModal(baseText.id)">
+                        <mat-icon>delete_outline</mat-icon>
+                    </button>
+                </div>
+                } @else {
+                <span class="author">{{ baseText.authorName }}</span>
+                }
+            </footer>
+        </li>
+        }
+    </ul>
+    }
+</section>
+
+<app-common-modal [isOpen]="!!pendingDeleteId()" title="Excluir texto de base"
+    [content]="'Tem certeza que deseja excluir este texto de base?\nAs redações já enviadas continuam no histórico.'"
+    confirmButtonText="Excluir" cancelButtonText="Cancelar" (close)="closeDeleteModal()"
+    (cancel)="closeDeleteModal()" (confirm)="confirmDelete()" />

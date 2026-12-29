@@ -4,6 +4,11 @@ import { environment } from '../../environments/environment'
 import { CreateCodeDTO } from '../../models/accessCode.model'
 import { UpdateCompanyDTO } from '../../models/company.model'
 import { CompanyCurriculumDTO } from '../../models/curriculum.model'
+import {
+    EssayBaseTextRequestDTO,
+    EssayCorrectionRequestDTO,
+    EssayTeacherReviewRequestDTO
+} from '../../models/essay.model'
 import { SocialNetworkRequestDTO } from '../../models/socialNetwork'
 import { AuthUser } from '../../models/user.model'
 import { Role } from '../../shared/enum/role.enum'
@@ -11,9 +16,11 @@ import {
     MOCK_ACCESS_CODES,
     MOCK_COMPANY,
     MOCK_COMPANY_ID,
+    MOCK_CERTIFICATION_PROFILES,
     MOCK_COURSES,
     MOCK_COURSE_SUMMARIES,
     MOCK_CURRICULUM,
+    MOCK_ESSAY_QUOTA,
     MOCK_MANAGEMENT_DASHBOARD,
     MOCK_MEMBERS,
     MOCK_QUESTIONS,
@@ -21,10 +28,19 @@ import {
     MOCK_STUDENTS,
     MOCK_TEACHER_DASHBOARD,
     MOCK_TEACHERS,
+    MOCK_USER_ID,
+    mockBaseText,
     mockCourseStudents,
+    mockEssayAttempts,
+    mockEssayCorrection,
+    mockEssayReviewRequest,
+    mockEssayCorrections,
+    mockEssayReview,
+    mockEssaySubmit,
     mockNewAccessCode,
     mockNotificationCounts,
     mockNotificationPage,
+    mockVisibleBaseTexts,
     mockQuestionPage
 } from './mock-api.data'
 
@@ -33,7 +49,7 @@ import {
 const MOCK_ROLE: Role = Role.ADMIN
 
 const MOCK_USER: AuthUser = {
-    id: 'mock-user',
+    id: MOCK_USER_ID,
     name: 'Usuário Mock',
     email: 'mock@ploomi.dev',
     profilePhoto: '',
@@ -73,6 +89,19 @@ function mockGet(path: string, params: URLSearchParams): unknown {
     if (path === '/api/notifications/counts') return mockNotificationCounts()
     if (path === '/api/question') return mockQuestionPage(params)
     if (path === '/api/course/my') return MOCK_COURSE_SUMMARIES
+    if (path === '/api/essay/quota') return MOCK_ESSAY_QUOTA
+    if (path === '/api/essay/base-text') return mockVisibleBaseTexts(MOCK_USER_ID, MOCK_COMPANY_ID, params)
+    if (path === '/api/essay/profiles') return MOCK_CERTIFICATION_PROFILES
+    if (path === '/api/essay/correction') return mockEssayCorrections(params)
+
+    const attemptsMatch = path.match(/^\/api\/essay\/base-text\/([^/]+)\/attempts$/)
+    if (attemptsMatch) return mockEssayAttempts(attemptsMatch[1], MOCK_USER_ID)
+
+    const baseTextMatch = path.match(/^\/api\/essay\/base-text\/([^/]+)$/)
+    if (baseTextMatch) return mockBaseText(baseTextMatch[1], MOCK_USER_ID, MOCK_COMPANY_ID)
+
+    const correctionMatch = path.match(/^\/api\/essay\/correction\/([^/]+)$/)
+    if (correctionMatch) return mockEssayCorrection(correctionMatch[1])
 
     const [, , resource, id, child, childId] = path.split('/')
 
@@ -115,6 +144,36 @@ function mockWrite(req: HttpRequest<unknown>, path: string): unknown {
     if (revokeMatch) {
         const code = MOCK_ACCESS_CODES.find(item => item.id === revokeMatch[1])
         return code ? { ...code, active: false } : null
+    }
+
+    if (req.method === 'POST' && path === '/api/essay/correct') {
+        return mockEssaySubmit(req.body as EssayCorrectionRequestDTO, MOCK_USER_ID, MOCK_USER.name)
+    }
+
+    if (req.method === 'POST' && path === '/api/essay/base-text') {
+        const dto = req.body as EssayBaseTextRequestDTO
+        return {
+            ...dto,
+            id: `ebt-${Date.now()}`,
+            authorId: MOCK_USER_ID,
+            authorName: MOCK_USER.name,
+            companyId: MOCK_COMPANY_ID,
+            createdAt: new Date().toISOString()
+        }
+    }
+
+    const baseTextMatch = req.method === 'PUT' && path.match(/^\/api\/essay\/base-text\/([^/]+)$/)
+    if (baseTextMatch) {
+        const baseText = mockBaseText(baseTextMatch[1], MOCK_USER_ID, MOCK_COMPANY_ID)
+        return baseText?.authorId === MOCK_USER_ID ? { ...baseText, ...(req.body as EssayBaseTextRequestDTO) } : null
+    }
+
+    const reviewRequestMatch = req.method === 'POST' && path.match(/^\/api\/essay\/correction\/([^/]+)\/review-request$/)
+    if (reviewRequestMatch) return mockEssayReviewRequest(reviewRequestMatch[1])
+
+    const reviewMatch = req.method === 'PUT' && path.match(/^\/api\/essay\/correction\/([^/]+)\/review$/)
+    if (reviewMatch) {
+        return mockEssayReview(reviewMatch[1], req.body as EssayTeacherReviewRequestDTO)
     }
 
     if (req.method === 'PUT' && path === `/api/company/${MOCK_COMPANY_ID}`) {
