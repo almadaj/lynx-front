@@ -59,9 +59,9 @@
 
     <!-- Competências -->
     <section class="competencies-grid">
-        @for (competency of competencies; track competency.name) {
-        <button type="button" class="competency-card" [attr.data-skill]="competency.name.toLowerCase()"
-            (click)="onCompetencyClick(competency.name)">
+        @for (competency of competencies; track competency.key) {
+        <button type="button" class="competency-card" [attr.data-skill]="competency.key"
+            [disabled]="!competency.route" (click)="onCompetencyClick(competency)">
             <div class="skill-art">
                 <mat-icon>{{ competency.icon }}</mat-icon>
             </div>
@@ -71,9 +71,13 @@
                 <p>{{ competency.description }}</p>
             </div>
 
+            @if (competency.route) {
             <span class="skill-action">
-                Start <mat-icon>arrow_forward</mat-icon>
+                Acessar <mat-icon>arrow_forward</mat-icon>
             </span>
+            } @else {
+            <span class="skill-soon">Em breve</span>
+            }
         </button>
         }
     </section>

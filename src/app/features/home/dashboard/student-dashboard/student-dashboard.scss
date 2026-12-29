@@ -284,6 +284,35 @@
         border-color: #f5cada;
         color: #bb527b;
     }
+
+    // Competências sem rota no academy ainda: cinza e sem interação.
+    &:disabled {
+        background: $surface-soft;
+        border-color: $border;
+        color: $text-tertiary;
+        cursor: default;
+        transform: none;
+        box-shadow: none;
+
+        h2,
+        p {
+            color: $text-tertiary;
+        }
+    }
+}
+
+.skill-soon {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    padding: 4px 10px;
+    border-radius: $radius-pill;
+    background: $border;
+    color: $text-secondary;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
 }
 
 .skill-art {
