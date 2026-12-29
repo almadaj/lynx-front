@@ -1,3 +1,5 @@
+@use 'tokens' as *;
+
 :host {
     display: block;
 }
@@ -30,6 +32,12 @@
 }
 
 .page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+
     h1 {
         margin: 6px 0;
         color: #1e293b;
@@ -41,6 +49,23 @@
         margin: 0;
         color: #64748b;
         font-size: 14px;
+    }
+}
+
+.new-question-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: $radius-pill;
+    background: $navy;
+    color: $surface;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+        background: $navy-hover;
     }
 }
 

@@ -16,6 +16,14 @@ interface GoalCountdown {
     minutes: number
 }
 
+interface Competency {
+    key: 'reading' | 'listening' | 'writing' | 'speaking'
+    name: string
+    description: string
+    icon: string
+    route: string | null
+}
+
 const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
@@ -74,34 +82,40 @@ export class StudentDashboard implements OnInit {
         questionsGoal: 0
     }
 
-    readonly competencies = [
+    // Sem meta definida a divisão daria NaN; enquanto não houver endpoint, fica em 0%.
+    readonly questionsPercent = this.overview.questionsGoal
+        ? Math.round((this.overview.questionsAnswered / this.overview.questionsGoal) * 100)
+        : 0
+
+    // Só redação existe no academy por enquanto; as demais ficam como "em breve" até ganharem rota.
+    readonly competencies: Competency[] = [
         {
-            name: 'Reading',
-            description: 'Compreensão escrita',
-            icon: 'menu_book',
-            score: 78,
-            level: 'Bom desempenho'
-        },
-        {
-            name: 'Listening',
-            description: 'Compreensão oral',
-            icon: 'headphones',
-            score: 64,
-            level: 'Em desenvolvimento'
-        },
-        {
-            name: 'Writing',
+            key: 'writing',
+            name: 'Redação',
             description: 'Expressão escrita',
             icon: 'edit_note',
-            score: 52,
-            level: 'Precisa praticar'
+            route: '/academy/essay'
         },
         {
-            name: 'Speaking',
+            key: 'reading',
+            name: 'Leitura',
+            description: 'Compreensão escrita',
+            icon: 'menu_book',
+            route: null
+        },
+        {
+            key: 'listening',
+            name: 'Escuta',
+            description: 'Compreensão oral',
+            icon: 'headphones',
+            route: null
+        },
+        {
+            key: 'speaking',
+            name: 'Fala',
             description: 'Expressão oral',
             icon: 'record_voice_over',
-            score: 71,
-            level: 'Bom desempenho'
+            route: null
         }
     ]
 
@@ -158,8 +172,9 @@ export class StudentDashboard implements OnInit {
         })
     }
 
-    onCompetencyClick(competency: string): void {
-        console.log(`Competência selecionada: ${competency}`)
+    onCompetencyClick(competency: Competency): void {
+        if (!competency.route) return
+        this.router.navigate([competency.route])
     }
 
     onLearningClick(title: string): void {
