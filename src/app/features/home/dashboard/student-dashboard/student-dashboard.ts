@@ -85,6 +85,13 @@ export class StudentDashboard implements OnInit {
     // Só redação existe no academy por enquanto; as demais ficam como "em breve" até ganharem rota.
     readonly competencies: Competency[] = [
         {
+            key: 'writing',
+            name: 'Redação',
+            description: 'Expressão escrita',
+            icon: 'edit_note',
+            route: '/academy/essay'
+        },
+        {
             key: 'reading',
             name: 'Leitura',
             description: 'Compreensão escrita',
@@ -97,13 +104,6 @@ export class StudentDashboard implements OnInit {
             description: 'Compreensão oral',
             icon: 'headphones',
             route: null
-        },
-        {
-            key: 'writing',
-            name: 'Redação',
-            description: 'Expressão escrita',
-            icon: 'edit_note',
-            route: '/academy/essay'
         },
         {
             key: 'speaking',

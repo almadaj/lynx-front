@@ -34,7 +34,7 @@
 
         <div class="overview-card cefr-overview">
             <div class="cefr-content">
-                <span>Your CEFR Level</span>
+                <span>Meu Nível CEFR</span>
                 @if (loading()) {
                 <p>Carregando...</p>
                 } @else if (error()) {
@@ -60,8 +60,8 @@
     <!-- Competências -->
     <section class="competencies-grid">
         @for (competency of competencies; track competency.key) {
-        <button type="button" class="competency-card" [attr.data-skill]="competency.key"
-            [disabled]="!competency.route" (click)="onCompetencyClick(competency)">
+        <button type="button" class="competency-card" [attr.data-skill]="competency.key" [disabled]="!competency.route"
+            (click)="onCompetencyClick(competency)">
             <div class="skill-art">
                 <mat-icon>{{ competency.icon }}</mat-icon>
             </div>
@@ -155,7 +155,7 @@
                     @if (goalPassed()) {
                     A data da sua meta já passou. Que tal definir uma nova?
                     } @else {
-                    You're in the sweet spot. Keep the momentum going.
+                    Você está no caminho certo. Mantenha o foco!
                     }
                 </p>
 
