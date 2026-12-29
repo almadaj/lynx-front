@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideRouter } from '@angular/router'
 import { environment } from '../../environments/environment'
-import { EssayCorrectionSummaryDTO, EssayReviewStatus } from '../../models/essay.model'
+import { EssayAiStatus, EssayCorrectionSummaryDTO, EssayReviewStatus } from '../../models/essay.model'
 import { Language } from '../../models/language.model'
 import { EssayReview } from './essay-review'
 
@@ -24,6 +24,8 @@ function correction(id: string, reviewStatus: EssayReviewStatus): EssayCorrectio
         score: 17,
         maxScore: 25,
         correctedAt: '2026-12-20T10:00:00.000Z',
+        aiStatus: EssayAiStatus.COMPLETED,
+        createdAt: '2026-12-20T10:00:00.000Z',
         reviewStatus,
         reviewRequestedAt: null
     }

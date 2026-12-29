@@ -35,6 +35,18 @@
     </div>
     }
 
+    @if (aiPending()) {
+    <div class="notice ai">
+        <mat-icon>hourglass_top</mat-icon>
+        A IA ainda está corrigindo esta redação. Você já pode corrigir; a sua nota prevalece.
+    </div>
+    } @else if (aiFailed()) {
+    <div class="notice ai">
+        <mat-icon>error_outline</mat-icon>
+        A correção da IA falhou para esta redação. Dê a nota de cada critério.
+    </div>
+    }
+
     <div class="review-layout">
         <article class="card essay-card">
             <h2>Enunciado</h2>
@@ -47,12 +59,13 @@
                 {{ current.wordCount }} palavras · mínimo {{ current.minWordCount }}
             </span>
 
+            @if (current.errors; as aiErrors) {
             <h2>Erros apontados pela IA</h2>
-            @if (current.errors.length === 0) {
+            @if (aiErrors.length === 0) {
             <p class="empty">Nenhum erro apontado.</p>
             } @else {
             <ul class="error-list">
-                @for (essayError of current.errors; track $index) {
+                @for (essayError of aiErrors; track $index) {
                 <li>
                     <span class="badge" [class]="'error-' + essayError.category.toLowerCase()">
                         {{ errorLabels[essayError.category] }}
@@ -63,16 +76,19 @@
                 }
             </ul>
             }
+            }
 
+            @if (current.generalFeedback) {
             <h2>Feedback da IA</h2>
             <p class="instructions">{{ current.generalFeedback }}</p>
+            }
         </article>
 
         <aside class="card review-card">
             <div class="score-summary">
                 <div>
                     <span class="label">Nota da IA</span>
-                    <strong>{{ current.aiScore }}<small>/{{ current.maxScore }}</small></strong>
+                    <strong>{{ current.aiScore ?? '—' }}<small>/{{ current.maxScore }}</small></strong>
                 </div>
                 <div class="final">
                     <span class="label">Nota final</span>
@@ -85,7 +101,9 @@
             <div class="criterion" [class.invalid]="!isValidScore(criterion)">
                 <div class="criterion-header">
                     <label [for]="'score-' + criterion.code">{{ criterion.label }}</label>
+                    @if (aiScoreFor(criterion.code) !== null) {
                     <span class="ai-hint">IA: {{ aiScoreFor(criterion.code) }}</span>
+                    }
                     <input [id]="'score-' + criterion.code" type="number" min="0" [max]="criterion.maxScore"
                         [step]="scoreStep" [ngModel]="criterion.score"
                         (ngModelChange)="updateScore(criterion.code, $event)" />

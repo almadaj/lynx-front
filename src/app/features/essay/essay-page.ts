@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon'
 import { forkJoin } from 'rxjs'
 import { LanguageDescription } from '../../models/curriculum.model'
 import {
+    EssayAiStatus,
     EssayBaseTextFilters,
     EssayCorrectionDetailDTO,
     EssayBaseTextResponseDTO,
@@ -42,6 +43,7 @@ export class EssayPage {
     readonly loading = signal(false)
     readonly error = signal<string | null>(null)
     readonly filters = signal<EssayBaseTextFilters>({ search: '', privacy: null })
+    readonly aiStatus = EssayAiStatus
 
     // Privado é privado ao autor: só professor+ cria textos de base, então só ele tem privadas
     readonly canAuthorBaseTexts = computed(() => this.authService.hasPermission(Role.TEACHER))

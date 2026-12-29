@@ -5,6 +5,7 @@ import { ManagementDashboardDTO, TeacherDashboardDTO } from '../../models/dashbo
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
 import {
     CertificationProfileSummaryDTO,
+    EssayAiStatus,
     EssayBaseTextResponseDTO,
     EssayBaseTextSummaryDTO,
     EssayCategory,
@@ -12,6 +13,7 @@ import {
     EssayCorrectionDetailDTO,
     EssayCorrectionSummaryDTO,
     EssayCriterionScore,
+    EssayError,
     EssayErrorCategory,
     EssayQuotaDTO,
     EssayRecommendedLevel,
@@ -661,7 +663,7 @@ function essayCorrection(
     text: string,
     scores: number[],
     comments: string[],
-    errors: EssayCorrectionDetailDTO['errors'],
+    errors: EssayError[],
     generalFeedback: string
 ): EssayCorrectionDetailDTO {
     const student = MOCK_STUDENTS[studentIndex]
@@ -683,6 +685,9 @@ function essayCorrection(
         score: aiScore,
         maxScore: 25,
         correctedAt: daysFromNow(correctedOffset),
+        aiStatus: EssayAiStatus.COMPLETED,
+        createdAt: daysFromNow(correctedOffset),
+        requestTeacherReview: reviewStatus !== EssayReviewStatus.NOT_REQUESTED,
         reviewStatus,
         reviewRequestedAt: reviewStatus === EssayReviewStatus.NOT_REQUESTED ? null : daysFromNow(correctedOffset),
         instructions: baseText.instructions,
@@ -745,7 +750,7 @@ let essayCorrectionsState: EssayCorrectionDetailDTO[] = [
         teacherReview: {
             reviewerName: 'Usuário Mock',
             score: 16,
-            criteria: reviewedCorrection.criteria.map(criterion =>
+            criteria: (reviewedCorrection.criteria ?? []).map(criterion =>
                 criterion.code === 'TASK_COMPLETION' ? { ...criterion, score: 4, comment: 'Exemplo da Copa conta.' } : criterion
             ),
             comments: [
@@ -784,7 +789,10 @@ let essayCorrectionsState: EssayCorrectionDetailDTO[] = [
 ]
 
 function toCorrectionSummary(detail: EssayCorrectionDetailDTO): EssayCorrectionSummaryDTO {
-    const { instructions, minWordCount, text, criteria, errors, generalFeedback, teacherReview, ...summary } = detail
+    const {
+        instructions, minWordCount, text, criteria, errors, generalFeedback, teacherReview, requestTeacherReview, rubric,
+        ...summary
+    } = detail
     return summary
 }
 
@@ -798,7 +806,7 @@ export function mockEssayCorrections(params: URLSearchParams): EssayCorrectionSu
         .filter(item => !search || `${item.studentName} ${item.baseTextTitle}`.toLowerCase().includes(search))
         .sort((a, b) =>
             Number(b.reviewStatus === EssayReviewStatus.REQUESTED) - Number(a.reviewStatus === EssayReviewStatus.REQUESTED)
-            || b.correctedAt.localeCompare(a.correctedAt))
+            || b.createdAt.localeCompare(a.createdAt))
         .map(toCorrectionSummary)
 }
 
@@ -827,7 +835,7 @@ export function mockEssayReview(id: string, dto: EssayTeacherReviewRequestDTO): 
     const correction = mockEssayCorrection(id)
     if (!correction) return null
 
-    const criteria = correction.criteria.map(criterion => {
+    const criteria = (correction.criteria ?? []).map(criterion => {
         const reviewed = dto.criteria.find(item => item.code === criterion.code)
         return reviewed ? { ...criterion, score: reviewed.score, comment: reviewed.comment } : criterion
     })
@@ -874,12 +882,12 @@ const MOCK_SPELLING_RULES: { wrong: string, suggestions: string[], explanation: 
     { wrong: 'societe', suggestions: ['société'], explanation: 'Faltam os acentos agudos.' }
 ]
 
-function mockSpellingErrors(text: string): EssayCorrectionDetailDTO['errors'] {
+function mockSpellingErrors(text: string): EssayError[] {
     const lowerText = text.toLowerCase()
 
     return MOCK_SPELLING_RULES
         .flatMap(rule => {
-            const issues: { startIndex: number, error: EssayCorrectionDetailDTO['errors'][number] }[] = []
+            const issues: { startIndex: number, error: EssayError }[] = []
             const pattern = new RegExp(`(?<![\\p{L}'])${rule.wrong}(?![\\p{L}])`, 'gu')
 
             for (const match of lowerText.matchAll(pattern)) {
@@ -941,6 +949,10 @@ export function mockEssaySubmit(dto: EssayCorrectionRequestDTO, studentId: strin
         score: aiScore,
         maxScore: 25,
         correctedAt: now,
+        // O mock não tem fila nem SSE: a "IA" responde na hora
+        aiStatus: EssayAiStatus.COMPLETED,
+        createdAt: now,
+        requestTeacherReview: dto.requestTeacherReview,
         reviewStatus: dto.requestTeacherReview ? EssayReviewStatus.REQUESTED : EssayReviewStatus.NOT_REQUESTED,
         reviewRequestedAt: dto.requestTeacherReview ? now : null,
         instructions: baseText.instructions,

@@ -249,6 +249,16 @@
         flex: 1;
     }
 
+    .attempt-status {
+        flex: none;
+        @include badge;
+        @include tone(purple);
+
+        &.failed {
+            @include tone(red);
+        }
+    }
+
     &:hover {
         border-color: $primary;
     }

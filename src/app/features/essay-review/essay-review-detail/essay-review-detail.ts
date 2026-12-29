@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router } from '@angular/router'
 import { MatIconModule } from '@angular/material/icon'
 import {
+    EssayAiStatus,
     EssayCorrectionDetailDTO,
     EssayCriterionScore,
     EssayErrorCategoryDescription,
@@ -56,6 +57,8 @@ export class EssayReviewDetail {
     )
 
     readonly reviewRequested = computed(() => this.correction()?.reviewStatus === EssayReviewStatus.REQUESTED)
+    readonly aiPending = computed(() => this.correction()?.aiStatus === EssayAiStatus.PENDING)
+    readonly aiFailed = computed(() => this.correction()?.aiStatus === EssayAiStatus.FAILED)
 
     readonly belowMinimum = computed(() => {
         const correction = this.correction()
@@ -85,13 +88,21 @@ export class EssayReviewDetail {
 
     private applyCorrection(correction: EssayCorrectionDetailDTO): void {
         this.correction.set(correction)
-        this.criteriaDraft.set((correction.teacherReview?.criteria ?? correction.criteria).map(criterion => ({ ...criterion })))
+        this.criteriaDraft.set(this.initialCriteria(correction))
         this.generalComment.set(correction.teacherReview?.generalComment ?? '')
         this.commentsDraft.set(correction.teacherReview?.comments ?? [])
     }
 
+    // Revisão anterior, senão a nota da IA; sem resultado da IA, a grade do perfil zerada
+    private initialCriteria(correction: EssayCorrectionDetailDTO): EssayCriterionScore[] {
+        const criteria = correction.teacherReview?.criteria ?? correction.criteria
+        if (criteria) return criteria.map(criterion => ({ ...criterion }))
+
+        return (correction.rubric ?? []).map(({ code, label, maxScore }) => ({ code, label, maxScore, score: 0, comment: '' }))
+    }
+
     aiScoreFor(code: string): number | null {
-        return this.correction()?.criteria.find(criterion => criterion.code === code)?.score ?? null
+        return this.correction()?.criteria?.find(criterion => criterion.code === code)?.score ?? null
     }
 
     updateScore(code: string, value: number | string): void {

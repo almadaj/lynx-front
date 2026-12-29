@@ -15,6 +15,7 @@ import { MatIconModule } from '@angular/material/icon'
 import { forkJoin } from 'rxjs'
 import {
     CertificationProfileSummaryDTO,
+    EssayAiStatus,
     EssayBaseTextResponseDTO,
     EssayQuotaDTO,
     EssayRecommendedLevel
@@ -224,8 +225,12 @@ export class EssayWrite {
                 this.sending.set(false)
                 this.submitOpen.set(false)
 
-                const teacherNote = options.requestTeacherReview ? ' Um professor também vai corrigir.' : ''
-                this.toastService.success(`Redação corrigida: nota ${correction.score}/${correction.maxScore}.${teacherNote}`)
+                // A IA corrige em segundo plano; a tela da tentativa mostra o andamento
+                if (correction.aiStatus === EssayAiStatus.FAILED) {
+                    this.toastService.error('Redação salva, mas não foi possível enviá-la para correção agora.')
+                } else {
+                    this.toastService.success('Redação enviada! Avisaremos quando a correção ficar pronta.')
+                }
                 this.router.navigate(['/academy/essay/correction', correction.id])
             },
             error: err => {

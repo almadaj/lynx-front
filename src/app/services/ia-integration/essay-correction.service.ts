@@ -12,8 +12,14 @@ export class EssayCorrectionService {
     private readonly http = inject(HttpClient)
     private readonly apiUrl = `${environment.apiUrl}/api/essay`
 
-    // Corrige e grava uma tentativa nova; gasta uma redação da cota
+    // Grava uma tentativa nova como PENDING; a IA corrige em segundo plano e o aluno é avisado
+    // por notificação. Gasta uma redação da cota (devolvida se a IA falhar)
     correct(dto: EssayCorrectionRequestDTO): Observable<EssayCorrectionDetailDTO> {
         return this.http.post<EssayCorrectionDetailDTO>(`${this.apiUrl}/correct`, dto)
+    }
+
+    // Pede a IA de novo para uma tentativa que falhou; gasta uma redação da cota
+    retryAi(correctionId: string): Observable<EssayCorrectionDetailDTO> {
+        return this.http.post<EssayCorrectionDetailDTO>(`${this.apiUrl}/correction/${correctionId}/ai-retry`, {})
     }
 }

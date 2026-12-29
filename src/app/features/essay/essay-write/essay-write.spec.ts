@@ -159,10 +159,10 @@ describe('EssayWrite', () => {
             feedbackLanguage: Language.PORTUGUESE,
             requestTeacherReview: true
         })
-        request.flush({ id: 'c-1', score: 18, maxScore: 25 })
+        request.flush({ id: 'c-1', aiStatus: 'PENDING', score: null, maxScore: 25 })
 
         expect(draftService.clear).toHaveBeenCalledWith('b1')
-        // Depois do envio o aluno vai direto para o resultado
+        // A IA corrige em segundo plano: o aluno vai direto para a tentativa, sem esperar a nota
         expect(navigate).toHaveBeenCalledWith(['/academy/essay/correction', 'c-1'])
     })
 

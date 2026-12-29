@@ -59,11 +59,11 @@
                     <span class="essay-title">{{ correction.baseTextTitle }}</span>
                     <span class="essay-meta">
                         Tentativa {{ correction.attemptNumber }} · {{ correction.wordCount }} palavras ·
-                        {{ correction.correctedAt | date: 'dd/MM' }}
+                        {{ (correction.correctedAt ?? correction.createdAt) | date: 'dd/MM' }}
                     </span>
                 </div>
 
-                <span class="score">{{ correction.score }}<small>/{{ correction.maxScore }}</small></span>
+                <span class="score">{{ correction.score ?? '—' }}<small>/{{ correction.maxScore }}</small></span>
 
                 <span class="badge" [class]="'status-' + correction.reviewStatus.toLowerCase()">
                     @if (correction.reviewStatus === ReviewStatus.REQUESTED) {

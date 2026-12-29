@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
 import { environment } from '../../../environments/environment'
-import { EssayCorrectionDetailDTO, EssayReviewStatus } from '../../../models/essay.model'
+import { EssayAiStatus, EssayCorrectionDetailDTO, EssayReviewStatus } from '../../../models/essay.model'
 import { Language } from '../../../models/language.model'
 import { EssayReviewDetail } from './essay-review-detail'
 
@@ -23,6 +23,9 @@ const detail: EssayCorrectionDetailDTO = {
     score: 7,
     maxScore: 10,
     correctedAt: '2026-12-20T10:00:00.000Z',
+    aiStatus: EssayAiStatus.COMPLETED,
+    createdAt: '2026-12-20T10:00:00.000Z',
+    requestTeacherReview: true,
     reviewStatus: EssayReviewStatus.REQUESTED,
     reviewRequestedAt: '2026-12-20T10:00:00.000Z',
     instructions: 'Donnez votre opinion.',
@@ -66,6 +69,25 @@ describe('EssayReviewDetail', () => {
         expect(component.reviewRequested()).toBe(true)
         expect(component.belowMinimum()).toBe(true)
         expect(fixture.nativeElement.querySelector('.notice.requested')).not.toBeNull()
+    })
+
+    it('starts from the profile rubric when the AI failed', () => {
+        fixture = TestBed.createComponent(EssayReviewDetail)
+        component = fixture.componentInstance
+        http.expectOne(apiUrl).flush({
+            ...detail,
+            aiStatus: EssayAiStatus.FAILED, aiScore: null, score: null, correctedAt: null,
+            criteria: null, errors: null, generalFeedback: null,
+            rubric: [{ code: 'TASK', label: 'Tâche', maxScore: 5 }, { code: 'LEXICON', label: 'Lexique', maxScore: 5 }]
+        })
+        fixture.detectChanges()
+        const element: HTMLElement = fixture.nativeElement
+
+        expect(component.criteriaDraft().map(criterion => [criterion.code, criterion.score])).toEqual([['TASK', 0], ['LEXICON', 0]])
+        expect(component.aiScoreFor('TASK')).toBeNull()
+        expect(element.querySelector('.notice.ai')?.textContent).toContain('falhou')
+        expect(element.querySelector('.ai-hint')).toBeNull()
+        expect(element.textContent).not.toContain('Feedback da IA')
     })
 
     it('recomputes the final score and keeps the AI score apart', () => {

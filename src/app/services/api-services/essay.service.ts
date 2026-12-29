@@ -91,6 +91,11 @@ export class EssayService {
         return this.http.post<EssayCorrectionDetailDTO>(`${this.apiUrl}/correction/${id}/review-request`, {})
     }
 
+    // O aluno desiste da correção do professor que marcou no envio, depois de uma falha da IA
+    declineReview(id: string): Observable<EssayCorrectionDetailDTO> {
+        return this.http.delete<EssayCorrectionDetailDTO>(`${this.apiUrl}/correction/${id}/review-request`)
+    }
+
     reviewCorrection(id: string, dto: EssayTeacherReviewRequestDTO): Observable<EssayCorrectionDetailDTO> {
         return this.http.put<EssayCorrectionDetailDTO>(`${this.apiUrl}/correction/${id}/review`, dto)
     }

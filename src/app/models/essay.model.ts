@@ -103,6 +103,13 @@ export const EssayReviewStatusDescription: Record<EssayReviewStatus, string> = {
     [EssayReviewStatus.REVIEWED]: 'Corrigida pelo professor'
 }
 
+// Correção da IA, feita em segundo plano depois do envio
+export enum EssayAiStatus {
+    PENDING = 'PENDING',
+    COMPLETED = 'COMPLETED',
+    FAILED = 'FAILED'
+}
+
 export enum EssayErrorCategory {
     SPELLING = 'SPELLING',
     SYNTAX = 'SYNTAX',
@@ -158,7 +165,9 @@ export interface EssayTeacherReview {
     reviewedAt: string
 }
 
-// Redação enviada, na lista de correções do professor e da coordenação
+// Redação enviada, na lista de correções do professor e da coordenação.
+// aiScore e correctedAt ficam nulos enquanto a IA não termina ou se ela falhar;
+// score também, até a IA ou o professor darem uma nota
 export interface EssayCorrectionSummaryDTO {
     id: string
     baseTextId: string
@@ -169,10 +178,12 @@ export interface EssayCorrectionSummaryDTO {
     language: Language
     attemptNumber: number
     wordCount: number
-    aiScore: number
-    score: number
+    aiScore: number | null
+    score: number | null
     maxScore: number
-    correctedAt: string
+    correctedAt: string | null
+    aiStatus: EssayAiStatus
+    createdAt: string
     reviewStatus: EssayReviewStatus
     reviewRequestedAt: string | null
 }
@@ -181,10 +192,14 @@ export interface EssayCorrectionDetailDTO extends EssayCorrectionSummaryDTO {
     instructions: string
     minWordCount: number
     text: string
-    criteria: EssayCriterionScore[]
-    errors: EssayError[]
-    generalFeedback: string
+    criteria: EssayCriterionScore[] | null
+    errors: EssayError[] | null
+    generalFeedback: string | null
     teacherReview: EssayTeacherReview | null
+    // O aluno marcou "Pedir correção de um professor"; vira REQUESTED quando a IA termina
+    requestTeacherReview: boolean
+    // Grade do perfil, só para quem revisa: base da nota quando a IA não deu os critérios
+    rubric?: EssayRubricCriterion[]
     // Campos extras do backend, usados na tela de resultado do aluno
     feedbackLanguage?: Language
     eliminatory?: boolean
@@ -192,6 +207,12 @@ export interface EssayCorrectionDetailDTO extends EssayCorrectionSummaryDTO {
     targetLevel?: LanguageLevel | null
     achievedLevel?: LanguageLevel | null
     revisionSuggestions?: string[]
+}
+
+export interface EssayRubricCriterion {
+    code: string
+    label: string
+    maxScore: number
 }
 
 export interface EssayCorrectionFilters {

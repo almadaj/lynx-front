@@ -105,8 +105,22 @@
                 @for (attempt of attempts(); track attempt.id) {
                 <li>
                     <button type="button" class="attempt-button" (click)="openAttempt(attempt.id)">
-                        <span>Tentativa {{ attempt.attemptNumber }} · {{ attempt.correctedAt | date: 'dd/MM/yyyy' }}</span>
+                        <span>Tentativa {{ attempt.attemptNumber }} · {{ attempt.createdAt | date: 'dd/MM/yyyy' }}</span>
+                        @switch (attempt.aiStatus) {
+                        @case (aiStatus.PENDING) {
+                        <span class="attempt-status">Em correção</span>
+                        }
+                        @case (aiStatus.FAILED) {
+                        @if (attempt.score !== null) {
                         <strong>{{ attempt.score }}/{{ attempt.maxScore }}</strong>
+                        } @else {
+                        <span class="attempt-status failed">Falhou</span>
+                        }
+                        }
+                        @default {
+                        <strong>{{ attempt.score }}/{{ attempt.maxScore }}</strong>
+                        }
+                        }
                         <mat-icon>chevron_right</mat-icon>
                     </button>
                 </li>

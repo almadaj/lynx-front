@@ -57,11 +57,7 @@
         ) {
         <article class="notification-item" [class.unread]="notification.readAt === null">
             <div class="notification-icon">
-                <mat-icon>
-                    {{ notification.type === 'CLASS_CREATED'
-                    ? 'school'
-                    : 'notifications' }}
-                </mat-icon>
+                <mat-icon>{{ iconFor(notification) }}</mat-icon>
             </div>
 
             <div class="notification-content">
@@ -74,6 +70,13 @@
                 </div>
 
                 <p>{{ notification.message }}</p>
+
+                @if (essayCorrectionLink(notification); as link) {
+                <a class="reference-link" [routerLink]="link" (click)="markAsRead(notification.id)">
+                    Ver correção
+                    <mat-icon>chevron_right</mat-icon>
+                </a>
+                }
 
                 <time>
                     @if (notification.createdAt) {

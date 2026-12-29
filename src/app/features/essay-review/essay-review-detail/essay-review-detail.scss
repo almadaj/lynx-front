@@ -78,6 +78,10 @@
     &.reviewed {
         @include tone(green);
     }
+
+    &.ai {
+        @include tone(purple);
+    }
 }
 
 .review-layout {
