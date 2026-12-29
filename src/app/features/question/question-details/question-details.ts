@@ -75,6 +75,10 @@ export class QuestionDetails implements OnInit {
         this.router.navigate(['/question'])
     }
 
+    createQuestion() {
+        this.router.navigate(['/question/new'])
+    }
+
     getDifficultyLabel(difficulty: string): string {
         const labels: Record<string, string> = {
             VERY_EASY: 'Muito fácil',
