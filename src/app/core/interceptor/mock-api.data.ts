@@ -194,9 +194,16 @@ export const MOCK_COURSES: CourseClassResponseDTO[] = [
     course('c-06', 'Français Avancé', Language.FRENCH, LanguageLevel.C1, 6, [6], -200, -15)
 ]
 
-// Função para que a listagem reflita edições feitas no modo mock
-export function mockCourseSummaries(): CourseClassSummaryDTO[] {
-    return MOCK_COURSES.map(({ students, teacher, ...rest }) => ({
+// Função para que a listagem reflita edições feitas no modo mock.
+// Mesma regra do backend: aluno só recebe turmas ativas.
+export function mockCourseSummaries(status: string, role: Role): CourseClassSummaryDTO[] {
+    const now = new Date()
+    const isActive = (endDate: string) => !endDate || new Date(endDate) >= now
+    const wantsActive = status !== 'INACTIVE'
+
+    if (!wantsActive && role === Role.STUDENT) return []
+
+    return MOCK_COURSES.filter(item => isActive(item.endDate) === wantsActive).map(({ students, teacher, ...rest }) => ({
         ...rest,
         teacher: teacher ? { id: teacher.id, name: teacher.name } : null,
         studentCount: students.length

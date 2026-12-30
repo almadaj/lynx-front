@@ -32,6 +32,41 @@
     @include pill-button;
 }
 
+.status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.status-filter {
+    padding: 8px 16px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background $transition, color $transition, border-color $transition;
+
+    &:hover {
+        color: $primary;
+    }
+
+    &.active {
+        border-color: $navy;
+        background: $navy;
+        color: $surface;
+    }
+}
+
+.loading-text {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 14px;
+}
+
 .turmas-list {
     display: flex;
     flex-direction: column;

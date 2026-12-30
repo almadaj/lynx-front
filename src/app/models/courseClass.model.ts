@@ -10,6 +10,9 @@ export type DayOfWeek =
     | 'SATURDAY'
     | 'SUNDAY';
 
+// Ativa: sem data de término ou com término ainda não alcançado
+export type CourseClassStatus = 'ACTIVE' | 'INACTIVE';
+
 // Horários no formato HH:mm (o backend pode devolver HH:mm:ss)
 export interface CourseClassScheduleDTO {
     dayOfWeek: DayOfWeek;

@@ -92,7 +92,7 @@ function mockGet(path: string, params: URLSearchParams): unknown {
     if (path === '/api/notifications') return mockNotificationPage(params)
     if (path === '/api/notifications/counts') return mockNotificationCounts()
     if (path === '/api/question') return mockQuestionPage(params)
-    if (path === '/api/course/my') return mockCourseSummaries()
+    if (path === '/api/course/my') return mockCourseSummaries(params.get('status') ?? 'ACTIVE', MOCK_ROLE)
     if (path === '/api/essay/quota') return MOCK_ESSAY_QUOTA
     if (path === '/api/essay/base-text') return mockVisibleBaseTexts(MOCK_USER_ID, MOCK_COMPANY_ID, params)
     if (path === '/api/essay/profiles') return MOCK_CERTIFICATION_PROFILES

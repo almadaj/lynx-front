@@ -34,11 +34,14 @@ export class ViewClass implements OnInit {
     error = signal<string | null>(null)
     isEditOpen = signal(false)
 
-    // Mesma regra do backend: editar a turma e mexer nos alunos exige coordenador ou acima
+    // Mesma regra do backend: editar a turma e mexer nos alunos exige coordenador ou acima;
+    // turma encerrada só pode ser alterada pela direção
     canManage = computed(() => {
         const course = this.course()
-        return !!course && this.isActive() &&
-            this.authService.hasPermissionInCompany(course.companyId, Role.HEADTEACHER)
+        if (!course) return false
+
+        const required = this.isActive() ? Role.HEADTEACHER : Role.PRINCIPAL
+        return this.authService.hasPermissionInCompany(course.companyId, required)
     })
 
     availableSeats = computed(() => {
