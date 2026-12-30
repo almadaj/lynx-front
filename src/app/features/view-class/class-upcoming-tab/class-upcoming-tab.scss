@@ -1,0 +1,40 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.empty-state {
+    @include card(32px);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    border-style: dashed;
+    border-color: $border-strong;
+    color: $text-primary;
+    text-align: center;
+
+    h2 {
+        margin: 12px 0 8px;
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    p {
+        max-width: 380px;
+        margin: 0;
+        color: $text-secondary;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+}
+
+.empty-icon {
+    @include icon-blob(68px, 34px, 50%);
+
+    margin-bottom: 14px;
+}
+
+.soon-badge {
+    @include badge;
+}

@@ -8,13 +8,21 @@ import { CourseClassResponseDTO } from "../../models/courseClass.model";
 import { DateFormatter, ScheduleFormatter } from '../../shared/common-functions/shared.functions';
 import { ClassStudents } from "./class-students/class-students";
 import { EditClassModal } from "./edit-class-modal/edit-class-modal";
+import { ClassUpcomingTab } from "./class-upcoming-tab/class-upcoming-tab";
 import { AuthService } from "../../services/api-services/auth.service";
 import { Role } from "../../shared/enum/role.enum";
+
+interface UpcomingTab {
+    label: string
+    icon: string
+    title: string
+    description: string
+}
 
 
 @Component({
     selector: 'app-view-class',
-    imports: [MatIconModule, MatTabsModule, ClassStudents, EditClassModal],
+    imports: [MatIconModule, MatTabsModule, ClassStudents, EditClassModal, ClassUpcomingTab],
     templateUrl: './view-class.html',
     styleUrl: './view-class.scss',
 })
@@ -33,6 +41,28 @@ export class ViewClass implements OnInit {
     loading = signal(false)
     error = signal<string | null>(null)
     isEditOpen = signal(false)
+
+    // Abas de conceitos que ainda não existem no sistema; mostram um estado "Em breve"
+    readonly upcomingTabs: readonly UpcomingTab[] = [
+        {
+            label: 'Questões',
+            icon: 'quiz',
+            title: 'Questões da turma',
+            description: 'Em breve você poderá reunir aqui as questões trabalhadas com a turma.'
+        },
+        {
+            label: 'Provas',
+            icon: 'assignment',
+            title: 'Provas da turma',
+            description: 'Em breve você poderá aplicar provas e acompanhar os resultados dos alunos por aqui.'
+        },
+        {
+            label: 'Materiais',
+            icon: 'menu_book',
+            title: 'Materiais de estudo',
+            description: 'Em breve você poderá compartilhar apostilas, arquivos e links com a turma.'
+        }
+    ]
 
     // Mesma regra do backend: editar a turma e mexer nos alunos exige coordenador ou acima;
     // turma encerrada só pode ser alterada pela direção

@@ -5,6 +5,7 @@ import { MatIcon, MatIconModule } from "@angular/material/icon";
 import { CommonModal } from "../../../shared/common-modal/common-modal";
 import { ToastService } from "../../../shared/toaster/toast.service";
 import { AddStudentsModal } from "./add-students-modal/add-students-modal";
+import { DateFormatter } from "../../../shared/common-functions/shared.functions";
 
 @Component({
     selector: 'app-class-students',
@@ -24,11 +25,13 @@ export class ClassStudents implements OnInit {
 
     private courseService = inject(CourseClassService);
     private toast = inject(ToastService);
+    readonly DateFormatter = DateFormatter;
 
     students = signal<StudentDTO[]>([]);
     loading = signal(false);
     error = signal<string | null>(null);
     isAddModalOpen = signal(false);
+    studentToView = signal<StudentDTO | null>(null);
     studentToRemove = signal<StudentDTO | null>(null);
     removing = signal(false);
 

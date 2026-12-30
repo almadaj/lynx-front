@@ -2,103 +2,87 @@
 <div class="class-page">
     <header class="page-header">
         <div class="header-content">
-            <button class="back-btn" (click)="goBack()">
-                <span class="material-symbols-outlined">
-                    <mat-icon>arrow_back</mat-icon>
-                </span>
+            <button class="back-btn" type="button" (click)="goBack()">
+                <mat-icon>arrow_back</mat-icon>
                 Voltar para turmas
             </button>
 
-            <div class="title-section">
-                <div>
+            <div class="page-heading">
+                <span>Turma</span>
+                <div class="title-row">
                     <h1>{{ course()?.name || 'Nome da turma' }}</h1>
-                    <p>Visualização dos detalhes da turma</p>
+                    <span class="status" [class.active]="isActive()">
+                        {{ isActive() ? 'Ativa' : 'Encerrada' }}
+                    </span>
                 </div>
-
-                <span class="status" [class.active]="isActive()">
-                    {{ isActive() ? 'Ativa' : 'Encerrada' }}
-                </span>
+                <p>Visualização dos detalhes da turma</p>
             </div>
         </div>
 
         @if (canManage()) {
-        <div class="header-actions">
-            <button class="secondary-btn" type="button" (click)="isEditOpen.set(true)">
-                <span class="material-symbols-outlined">
-                    <mat-icon>edit</mat-icon>
-                </span>
-                Editar turma
-            </button>
-        </div>
+        <button class="edit-btn" type="button" (click)="isEditOpen.set(true)">
+            <mat-icon>edit</mat-icon>
+            Editar turma
+        </button>
         }
     </header>
-    <main class="page-content">
-        <mat-tab-group animationDuration="200ms" class="class-tabs">
-            <!-- INFORMAÇÕES -->
-            <mat-tab label="Informações">
-                <div class="tab-content">
 
+    <mat-tab-group animationDuration="200ms" class="class-tabs">
+        <!-- INFORMAÇÕES -->
+        <mat-tab label="Informações">
+            <div class="tab-content">
+                <section class="overview-grid">
+                    <article class="info-card">
+                        <div class="card-icon blue">
+                            <mat-icon>calendar_month</mat-icon>
+                        </div>
+                        <div class="card-info">
+                            <span class="card-label">Data de início</span>
+                            <strong>{{ DateFormatter.formatDate(course()!.startDate) }}</strong>
+                        </div>
+                    </article>
 
-                    <section class="overview-grid">
-                        <article class="info-card">
-                            <div class="card-icon">
-                                <span class="material-symbols-outlined">
-                                    <mat-icon>calendar_month</mat-icon>
-                                </span>
-                            </div>
+                    <article class="info-card">
+                        <div class="card-icon pink">
+                            <mat-icon>event_busy</mat-icon>
+                        </div>
+                        <div class="card-info">
+                            <span class="card-label">Data de encerramento</span>
+                            <strong>{{ DateFormatter.formatDate(course()!.endDate) }}</strong>
+                        </div>
+                    </article>
 
-                            <div class="card-info">
-                                <span class="card-label">Data de início</span>
-                                <strong>{{ DateFormatter.formatDate(course()!.startDate) }}</strong>
-                            </div>
-                        </article>
+                    <article class="info-card">
+                        <div class="card-icon green">
+                            <mat-icon>groups</mat-icon>
+                        </div>
+                        <div class="card-info">
+                            <span class="card-label">Alunos matriculados</span>
+                            <strong>
+                                {{course()?.students?.length ? course()?.students?.length + '/' +
+                                course()?.maxStudents + ' alunos': '-'}}
+                            </strong>
+                        </div>
+                    </article>
 
-                        <article class="info-card">
-                            <div class="card-icon">
-                                <span class="material-symbols-outlined">
-                                    <mat-icon>event_busy</mat-icon>
-                                </span>
-                            </div>
+                    <article class="info-card">
+                        <div class="card-icon yellow">
+                            <mat-icon>school</mat-icon>
+                        </div>
+                        <div class="card-info">
+                            <span class="card-label">Modalidade</span>
+                            <strong>{{course()?.language}} {{course()?.level}}</strong>
+                        </div>
+                    </article>
+                </section>
 
-                            <div class="card-info">
-                                <span class="card-label">Data de encerramento</span>
-                                <strong>{{ DateFormatter.formatDate(course()!.endDate)}}</strong>
-                            </div>
-                        </article>
-
-                        <article class="info-card">
-                            <div class="card-icon">
-                                <span class="material-symbols-outlined">
-                                    <mat-icon>groups</mat-icon>
-                                </span>
-                            </div>
-
-                            <div class="card-info">
-                                <span class="card-label">Alunos matriculados</span>
-                                <strong>
-                                    {{course()?.students?.length ? course()?.students?.length + '/' +
-                                    course()?.maxStudents + ' alunos': '-'}}
-                                </strong>
-                            </div>
-                        </article>
-
-                        <article class="info-card">
-                            <div class="card-icon">
-                                <span class="material-symbols-outlined">
-                                    <mat-icon>school</mat-icon>
-                                </span>
-                            </div>
-
-                            <div class="card-info">
-                                <span class="card-label">Modalidade</span>
-                                <strong>{{course()?.language}} {{course()?.level}}</strong>
-                            </div>
-                        </article>
-                    </section>
-
+                <div class="details-row">
                     <!-- Informações gerais -->
                     <section class="details-card">
                         <div class="section-header">
+                            <div class="section-icon">
+                                <mat-icon>info</mat-icon>
+                            </div>
                             <div>
                                 <h2>Informações gerais</h2>
                                 <p>Dados cadastrais e configurações da turma.</p>
@@ -130,6 +114,9 @@
 
                     <section class="details-card">
                         <div class="section-header">
+                            <div class="section-icon">
+                                <mat-icon>schedule</mat-icon>
+                            </div>
                             <div>
                                 <h2>Horários das aulas</h2>
                                 <p>Dias e horários em que a turma se encontra toda semana.</p>
@@ -144,58 +131,50 @@
                             }
                         </p>
                         } @else {
-                        <div class="details-grid">
+                        <ul class="schedule-list">
                             @for (item of sortedSchedules(); track $index) {
-                            <div class="detail-item">
-                                <span>{{ ScheduleFormatter.label(item.dayOfWeek) }}</span>
+                            <li>
+                                <span class="day">{{ ScheduleFormatter.label(item.dayOfWeek) }}</span>
                                 <strong>{{ ScheduleFormatter.time(item.startTime) }} às {{
                                     ScheduleFormatter.time(item.endTime) }}</strong>
-                            </div>
+                            </li>
                             }
-                        </div>
+                        </ul>
                         }
                     </section>
-
                 </div>
-            </mat-tab>
+            </div>
+        </mat-tab>
 
-            <!-- ALUNOS -->
-            <mat-tab label="Alunos">
-                <ng-template matTabContent>
+        <!-- ALUNOS -->
+        <mat-tab label="Alunos">
+            <ng-template matTabContent>
+                <div class="tab-content">
                     <app-class-students [classId]="classId()" [companyId]="course()!.companyId"
                         [canManage]="canManage()" [availableSeats]="availableSeats()"
                         (changed)="refreshClass()" />
-                </ng-template>
-            </mat-tab>
+                </div>
+            </ng-template>
+        </mat-tab>
 
-            <!-- QUESTÕES -->
-            <mat-tab label="Questões">
-                <ng-template matTabContent>
-                    <!-- <app-class-questions [classId]="classId()" /> -->
-                </ng-template>
-            </mat-tab>
-
-            <!-- PROVAS -->
-            <mat-tab label="Provas">
-                <ng-template matTabContent>
-                    <!-- <app-class-assessments [classId]="classId()" /> -->
-                </ng-template>
-            </mat-tab>
-
-            <!-- MATERIAIS -->
-            <mat-tab label="Materiais">
-                <ng-template matTabContent>
-                    <!-- <app-class-materials [classId]="classId()" /> -->
-                </ng-template>
-            </mat-tab>
-        </mat-tab-group>
-    </main>
+        <!-- QUESTÕES, PROVAS E MATERIAIS: conceitos ainda não existem no sistema -->
+        @for (tab of upcomingTabs; track tab.label) {
+        <mat-tab [label]="tab.label">
+            <ng-template matTabContent>
+                <div class="tab-content">
+                    <app-class-upcoming-tab [icon]="tab.icon" [title]="tab.title"
+                        [description]="tab.description" />
+                </div>
+            </ng-template>
+        </mat-tab>
+        }
+    </mat-tab-group>
 </div>
 
 @if (isEditOpen()) {
 <app-edit-class-modal [classId]="classId()" (saved)="onClassSaved($event)" (close)="isEditOpen.set(false)" />
 }
 
-}@else {
+} @else {
 <p>Carregando...</p>
 }

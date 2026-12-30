@@ -4,7 +4,7 @@
 
 @use 'tokens' as app;
 
-$wine: #7a1f2b;
+$wine: app.$brand-red;
 $wine-hover: #651824;
 $wine-soft: #f3e4e2;
 $navy: app.$navy;
