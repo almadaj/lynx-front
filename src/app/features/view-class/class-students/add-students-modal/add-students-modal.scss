@@ -1,0 +1,73 @@
+.add-students {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    background: #fafafa;
+    font-size: 14px;
+    color: #222;
+    box-sizing: border-box;
+}
+
+.hint {
+    margin: 0;
+    font-size: 13px;
+    color: #7b8798;
+
+    &.error {
+        color: #dc3545;
+    }
+}
+
+.candidate-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.candidate {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &.selected {
+        border-color: #315fce;
+        background: #f5f8ff;
+    }
+
+    input {
+        flex-shrink: 0;
+    }
+}
+
+.candidate-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    strong {
+        font-size: 14px;
+        color: #263449;
+    }
+
+    span {
+        font-size: 12px;
+        color: #7b8798;
+    }
+}

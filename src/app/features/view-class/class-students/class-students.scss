@@ -80,3 +80,78 @@
     text-align: center;
     color: #777;
 }
+.students-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.add-students-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #315fce;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+    }
+
+    &:disabled {
+        background: #b8c4dd;
+        cursor: not-allowed;
+    }
+}
+
+.remove-student-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: #9aa3b2;
+    font-size: 12px;
+    cursor: pointer;
+
+    mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover {
+        border-color: #f5c2c7;
+        background: #fdecee;
+        color: #dc3545;
+    }
+}
+
+.remove-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #687386;
+
+    strong {
+        color: #263449;
+    }
+}
+
+@media (max-width: 480px) {
+    .remove-student-btn span {
+        display: none;
+    }
+}
