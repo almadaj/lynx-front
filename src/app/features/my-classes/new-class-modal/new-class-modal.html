@@ -116,6 +116,8 @@
                     (input)="onEndDateChange($any($event.target).value)" />
             </div>
         </div>
+
+        <app-schedule-editor [(schedules)]="schedules" />
     </div>
     } @else {
     <div class="confirm-text">
@@ -133,6 +135,8 @@
                 newClass()?.maxStudents + ' alunos': 'Individual'}}</strong> para o período entre <strong>{{
                 newClass()?.startDate
                 }}</strong> e <strong>{{ newClass()?.endDate }}</strong></p>
+
+        <p>Horários: <strong>{{ ScheduleFormatter.format(schedules()) || 'Não definidos' }}</strong></p>
     </div>
     }
 

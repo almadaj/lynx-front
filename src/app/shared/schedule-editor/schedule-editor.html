@@ -1,0 +1,38 @@
+<div class="schedule-editor">
+    <div class="schedule-header">
+        <span class="label">Horários das aulas <span class="optional">(opcional)</span></span>
+        <button class="add-btn" type="button" (click)="addSchedule()">
+            <mat-icon>add</mat-icon>
+            Adicionar horário
+        </button>
+    </div>
+
+    @if (schedules().length === 0) {
+    <p class="empty">Nenhum horário cadastrado.</p>
+    } @else {
+    <div class="schedule-list">
+        @for (item of schedules(); track $index; let i = $index) {
+        <div class="schedule-row">
+            <select class="input day" [value]="item.dayOfWeek" aria-label="Dia da semana"
+                (change)="onDayChange(i, $any($event.target).value)">
+                @for (day of days; track day.value) {
+                <option [value]="day.value" [selected]="day.value === item.dayOfWeek">{{ day.label }}</option>
+                }
+            </select>
+
+            <input class="input time" type="time" aria-label="Início" [value]="time(item.startTime)"
+                (input)="updateSchedule(i, 'startTime', $any($event.target).value)" />
+
+            <span class="separator">às</span>
+
+            <input class="input time" type="time" aria-label="Término" [value]="time(item.endTime)"
+                (input)="updateSchedule(i, 'endTime', $any($event.target).value)" />
+
+            <button class="remove-btn" type="button" aria-label="Remover horário" (click)="removeSchedule(i)">
+                <mat-icon>delete</mat-icon>
+            </button>
+        </div>
+        }
+    </div>
+    }
+</div>

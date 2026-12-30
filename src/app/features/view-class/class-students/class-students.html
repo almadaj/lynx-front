@@ -5,9 +5,20 @@
             <p>Gerencie e consulte os alunos desta turma.</p>
         </div>
 
-        <span class="students-count">
-            {{ students().length }} alunos
-        </span>
+        <div class="students-actions">
+            <span class="students-count">
+                {{ students().length === 1 ? '1 aluno' : students().length + ' alunos' }}
+            </span>
+
+            @if (canManage) {
+            <button class="add-students-btn" type="button" (click)="isAddModalOpen.set(true)"
+                [disabled]="availableSeats === 0"
+                [attr.title]="availableSeats === 0 ? 'A turma atingiu o limite de alunos' : null">
+                <mat-icon>person_add</mat-icon>
+                Adicionar alunos
+            </button>
+            }
+        </div>
     </header>
 
     @if (loading()) {
@@ -21,19 +32,20 @@
     </div>
     } @else if (students().length === 0) {
     <div class="empty-state">
+        <div class="empty-icon">
+            <mat-icon>group_off</mat-icon>
+        </div>
         <p>Nenhum aluno ativo encontrado nesta turma.</p>
     </div>
     } @else {
-    <div class="students-list">
+    <ul class="students-list">
         @for (student of students(); track student.id) {
-        <article class="student-card">
+        <li class="student-row">
             <div class="student-avatar">
                 @if (student.profilePhoto) {
                 <img [src]="student.profilePhoto" [alt]="student.name">
                 } @else {
-                <span class="material-symbols-outlined">
-                    <mat-icon>person</mat-icon>
-                </span>
+                <mat-icon>person</mat-icon>
                 }
             </div>
 
@@ -41,8 +53,64 @@
                 <h3>{{ student.name }}</h3>
                 <p>{{ student.email }}</p>
             </div>
-        </article>
+
+            <div class="row-actions">
+                <button class="row-btn" type="button" [attr.aria-label]="'Visualizar ' + student.name"
+                    (click)="studentToView.set(student)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>Visualizar</span>
+                </button>
+
+                @if (canManage) {
+                <button class="row-btn danger" type="button" [attr.aria-label]="'Remover ' + student.name"
+                    (click)="studentToRemove.set(student)">
+                    <mat-icon>person_remove</mat-icon>
+                    <span>Remover</span>
+                </button>
+                }
+            </div>
+        </li>
         }
-    </div>
+    </ul>
     }
 </section>
+@if (isAddModalOpen()) {
+<app-add-students-modal [classId]="classId" [companyId]="companyId" [enrolledIds]="enrolledIds()"
+    [availableSeats]="availableSeats" (added)="onStudentsAdded()" (close)="isAddModalOpen.set(false)" />
+}
+
+<app-common-modal [isOpen]="!!studentToRemove()" [title]="'Remover aluno'" [cancelButtonText]="'Cancelar'"
+    [confirmButtonText]="removing() ? 'Removendo...' : 'Remover'" [confirmDisabled]="removing()"
+    (close)="studentToRemove.set(null)" (cancel)="studentToRemove.set(null)" (confirm)="confirmRemove()">
+    <p class="remove-text">
+        Deseja remover <strong>{{ studentToRemove()?.name }}</strong> desta turma?
+        O aluno continua vinculado à instituição.
+    </p>
+</app-common-modal>
+
+<app-common-modal [isOpen]="!!studentToView()" [title]="'Dados do aluno'" [showCancel]="false"
+    [confirmButtonText]="'Fechar'" (close)="studentToView.set(null)" (confirm)="studentToView.set(null)">
+    @if (studentToView(); as student) {
+    <div class="student-details">
+        <div class="student-avatar large">
+            @if (student.profilePhoto) {
+            <img [src]="student.profilePhoto" [alt]="student.name">
+            } @else {
+            <mat-icon>person</mat-icon>
+            }
+        </div>
+        <h3>{{ student.name }}</h3>
+
+        <dl>
+            <div>
+                <dt>E-mail</dt>
+                <dd>{{ student.email || 'Não informado' }}</dd>
+            </div>
+            <div>
+                <dt>Data de nascimento</dt>
+                <dd>{{ DateFormatter.formatDate(student.birth) }}</dd>
+            </div>
+        </dl>
+    </div>
+    }
+</app-common-modal>

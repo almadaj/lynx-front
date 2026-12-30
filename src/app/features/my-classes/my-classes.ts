@@ -1,16 +1,19 @@
-import { Component, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
-import { CourseClassSummaryDTO } from '../../models/courseClass.model';
+import { CourseClassStatus, CourseClassSummaryDTO } from '../../models/courseClass.model';
 import { CourseClassService } from '../../services/api-services/courseClass.service';
 import { UserCompanyResponse } from '../../models/user.model';
 import { UserService } from '../../services/api-services/user.service';
 import { Role, RoleHelper } from '../../shared/enum/role.enum';
 import { NewClassModal } from './new-class-modal/new-class-modal';
 import { Router } from '@angular/router';
+import { EditClassModal } from '../view-class/edit-class-modal/edit-class-modal';
+import { ScheduleFormatter } from '../../shared/common-functions/shared.functions';
+import { AuthService } from '../../services/api-services/auth.service';
 
 @Component({
   selector: 'app-my-classes',
-  imports: [MatIcon, NewClassModal],
+  imports: [MatIcon, NewClassModal, EditClassModal],
   templateUrl: './my-classes.html',
   styleUrl: './my-classes.scss',
 })
@@ -21,10 +24,32 @@ export class MyClasses implements OnInit {
   readonly modalAction = signal<'class' | null>(null);
   readonly selectedCompany = signal<UserCompanyResponse | null>(null);
   isLoading = signal(false)
-  currentDate = signal<number>(0)
-  courses = signal<CourseClassSummaryDTO[]>([])
   error = signal<string | null>(null)
   private router = inject(Router)
+  private authService = inject(AuthService)
+  readonly ScheduleFormatter = ScheduleFormatter
+  editingClassId = signal<string | null>(null)
+
+  readonly statusFilters: { value: CourseClassStatus, label: string }[] = [
+    { value: 'ACTIVE', label: 'Ativas' },
+    { value: 'INACTIVE', label: 'Encerradas' },
+  ]
+  statusFilter = signal<CourseClassStatus>('ACTIVE')
+  loadingCourses = signal(false)
+
+  // null = ainda não buscadas: as encerradas só são pedidas quando o filtro é escolhido
+  private readonly coursesByStatus = signal<Record<CourseClassStatus, CourseClassSummaryDTO[] | null>>({
+    ACTIVE: null,
+    INACTIVE: null,
+  })
+
+  readonly courses = computed(() => this.coursesByStatus()[this.statusFilter()] ?? [])
+  readonly showingActive = computed(() => this.statusFilter() === 'ACTIVE')
+
+  // Aluno só vê turmas ativas; o filtro aparece para professor ou acima
+  readonly canFilterStatus = computed(() =>
+    this.userCompanies().some(company => RoleHelper.hasPermission(company.role, Role.TEACHER))
+  )
 
   constructor(
     private courseService: CourseClassService,
@@ -41,20 +66,16 @@ export class MyClasses implements OnInit {
   }
 
   ngOnInit(): void {
-    this.fetchMyCourses();
+    this.fetchMyCourses('ACTIVE');
     this.fetchCompanyInfo()
   }
 
-  isCourseActive(endDate?: string | Date): boolean {
-    if (!endDate) return true;
+  selectStatus(status: CourseClassStatus): void {
+    this.statusFilter.set(status)
 
-    const today = new Date();
-    const courseEndDate = new Date(endDate);
-
-    today.setHours(0, 0, 0, 0);
-    courseEndDate.setHours(0, 0, 0, 0);
-
-    return courseEndDate > today;
+    if (this.coursesByStatus()[status] === null) {
+      this.fetchMyCourses(status)
+    }
   }
 
   handleModalNovaTurma(): void {
@@ -71,6 +92,25 @@ export class MyClasses implements OnInit {
 
   closeModal(): void {
     this.isModalNovaTurmaOpen.set(false)
+  }
+
+  // Mesma regra do backend: turma encerrada só pode ser alterada pela direção
+  canEdit(course: CourseClassSummaryDTO): boolean {
+    const required = this.showingActive() ? Role.HEADTEACHER : Role.PRINCIPAL
+    return this.authService.hasPermissionInCompany(course.companyId, required)
+  }
+
+  editClass(id: string): void {
+    this.editingClassId.set(id)
+  }
+
+  // A edição pode mover a turma entre ativas e encerradas (data de término):
+  // recarrega a lista atual e descarta a outra, que é buscada de novo se for aberta
+  onClassSaved(): void {
+    this.editingClassId.set(null)
+    const current = this.statusFilter()
+    this.coursesByStatus.set({ ACTIVE: null, INACTIVE: null })
+    this.fetchMyCourses(current)
   }
 
   fetchCompanyInfo(): void {
@@ -105,19 +145,17 @@ export class MyClasses implements OnInit {
     }
   }
 
-  fetchMyCourses(): void {
-    this.isLoading.set(true);
+  fetchMyCourses(status: CourseClassStatus): void {
+    this.loadingCourses.set(true);
 
-    this.courseService.getMyCourseClasses().subscribe({
+    this.courseService.getMyCourseClasses(status).subscribe({
       next: (data) => {
-        this.courses.set(data);
+        this.coursesByStatus.update(current => ({ ...current, [status]: data }));
+        this.loadingCourses.set(false);
       },
       error: (err) => {
         console.error(err);
-        this.isLoading.set(false);
-      },
-      complete: () => {
-        this.isLoading.set(false);
+        this.loadingCourses.set(false);
       }
     });
   }

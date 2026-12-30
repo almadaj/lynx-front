@@ -4,6 +4,7 @@ import { environment } from '../../environments/environment'
 import { CreateCodeDTO } from '../../models/accessCode.model'
 import { UpdateCompanyDTO } from '../../models/company.model'
 import { CompanyCurriculumDTO } from '../../models/curriculum.model'
+import { UpdateCourseClassDTO } from '../../models/courseClass.model'
 import {
     EssayBaseTextRequestDTO,
     EssayCorrectionRequestDTO,
@@ -18,7 +19,6 @@ import {
     MOCK_COMPANY_ID,
     MOCK_CERTIFICATION_PROFILES,
     MOCK_COURSES,
-    MOCK_COURSE_SUMMARIES,
     MOCK_CURRICULUM,
     MOCK_ESSAY_QUOTA,
     MOCK_MANAGEMENT_DASHBOARD,
@@ -30,7 +30,11 @@ import {
     MOCK_TEACHERS,
     MOCK_USER_ID,
     mockBaseText,
+    mockAddCourseStudents,
     mockCourseStudents,
+    mockCourseSummaries,
+    mockRemoveCourseStudent,
+    mockUpdateCourse,
     mockEssayAttempts,
     mockEssayCorrection,
     mockEssayReviewRequest,
@@ -88,7 +92,7 @@ function mockGet(path: string, params: URLSearchParams): unknown {
     if (path === '/api/notifications') return mockNotificationPage(params)
     if (path === '/api/notifications/counts') return mockNotificationCounts()
     if (path === '/api/question') return mockQuestionPage(params)
-    if (path === '/api/course/my') return MOCK_COURSE_SUMMARIES
+    if (path === '/api/course/my') return mockCourseSummaries(params.get('status') ?? 'ACTIVE', MOCK_ROLE)
     if (path === '/api/essay/quota') return MOCK_ESSAY_QUOTA
     if (path === '/api/essay/base-text') return mockVisibleBaseTexts(MOCK_USER_ID, MOCK_COMPANY_ID, params)
     if (path === '/api/essay/profiles') return MOCK_CERTIFICATION_PROFILES
@@ -144,6 +148,21 @@ function mockWrite(req: HttpRequest<unknown>, path: string): unknown {
     if (revokeMatch) {
         const code = MOCK_ACCESS_CODES.find(item => item.id === revokeMatch[1])
         return code ? { ...code, active: false } : null
+    }
+
+    const courseMatch = req.method === 'PATCH' && path.match(/^\/api\/course\/([^/]+)$/)
+    if (courseMatch) return mockUpdateCourse(courseMatch[1], req.body as UpdateCourseClassDTO)
+
+    const addStudentsMatch = req.method === 'POST' && path.match(/^\/api\/course\/([^/]+)\/students$/)
+    if (addStudentsMatch) {
+        mockAddCourseStudents(addStudentsMatch[1], (req.body as { userIds: string[] }).userIds)
+        return null
+    }
+
+    const removeStudentMatch = req.method === 'DELETE' && path.match(/^\/api\/course\/([^/]+)\/student\/([^/]+)$/)
+    if (removeStudentMatch) {
+        mockRemoveCourseStudent(removeStudentMatch[1], removeStudentMatch[2])
+        return null
     }
 
     if (req.method === 'POST' && path === '/api/essay/correct') {

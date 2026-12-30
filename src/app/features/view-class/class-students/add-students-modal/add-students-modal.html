@@ -1,0 +1,41 @@
+<app-common-modal [isOpen]="true" [title]="'Adicionar alunos'" [cancelButtonText]="'Cancelar'"
+    [confirmButtonText]="saving() ? 'Adicionando...' : selected().size > 1 ? 'Adicionar ' + selected().size + ' alunos' : 'Adicionar aluno'"
+    [confirmDisabled]="saving() || selected().size === 0" (close)="close.emit()" (cancel)="close.emit()"
+    (confirm)="confirm()">
+    <div class="add-students">
+        <input class="input" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar aluno"
+            [value]="search()" (input)="search.set($any($event.target).value)" />
+
+        @if (availableSeats() !== null) {
+        <p class="hint" [class.error]="exceedsSeats()">
+            {{ selected().size }} selecionado(s) · {{ availableSeats() }} vaga(s) disponível(is)
+        </p>
+        }
+
+        @if (loading()) {
+        <p class="hint">Carregando alunos...</p>
+        } @else if (candidates().length === 0) {
+        <p class="hint">
+            {{ search() ? 'Nenhum aluno encontrado para a busca.' : 'Todos os alunos da instituição já estão nesta turma.' }}
+        </p>
+        } @else {
+        <ul class="candidate-list">
+            @for (student of candidates(); track student.id) {
+            <li>
+                <label class="candidate" [class.selected]="isSelected(student.id)">
+                    <input type="checkbox" [checked]="isSelected(student.id)" (change)="toggle(student.id)" />
+                    <span class="candidate-info">
+                        <strong>{{ student.name }}</strong>
+                        <span>{{ student.email }}</span>
+                    </span>
+                </label>
+            </li>
+            }
+        </ul>
+        }
+
+        @if (errorMessage()) {
+        <p class="hint error">{{ errorMessage() }}</p>
+        }
+    </div>
+</app-common-modal>

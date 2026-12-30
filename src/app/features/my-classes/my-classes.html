@@ -18,14 +18,27 @@
         <app-new-class-modal [isOpen]="true" (close)="closeModal()"
             [autorizedCompanies]="userCompanies()" />
         }
+        @if (editingClassId(); as classId) {
+        <app-edit-class-modal [classId]="classId" (saved)="onClassSaved()" (close)="editingClassId.set(null)" />
+        }
+        @if (canFilterStatus()) {
+        <div class="status-filters" role="group" aria-label="Filtrar turmas por situação">
+            @for (filter of statusFilters; track filter.value) {
+            <button type="button" class="status-filter" [class.active]="statusFilter() === filter.value"
+                [attr.aria-pressed]="statusFilter() === filter.value" (click)="selectStatus(filter.value)">
+                {{ filter.label }}
+            </button>
+            }
+        </div>
+        }
         <div class="turmas-list">
-            @if (courses().length > 0) {
+            @if (loadingCourses()) {
+            <p class="loading-text">Carregando turmas...</p>
+            } @else if (courses().length > 0) {
             @for (course of courses(); track course.id) {
-            @if (isCourseActive(course.endDate)) {
-            <div class="turma-card">
+            <div class="turma-card" [class.inactive]="!showingActive()">
                 <div class="turma-info">
                     <h2 class="turma-title">{{course.name}} {{course.level}}</h2>
-                    <!-- <span class="turma-code">ENGT001</span> -->
                     <div class="turma-meta">
                         <span>
                             <mat-icon class="menu-icon">language</mat-icon>
@@ -35,10 +48,12 @@
                             <mat-icon class="menu-icon">badge</mat-icon>
                             {{course.teacher?.name ?? 'Sem professor'}}
                         </span>
-                        <!-- <span>
+                        @if (ScheduleFormatter.format(course.schedules); as schedule) {
+                        <span>
                             <mat-icon class="menu-icon">schedule</mat-icon>
-                            Seg • Qua • 20:00 - 21:30
-                        </span> -->
+                            {{ schedule }}
+                        </span>
+                        }
                         <span>
                             <mat-icon class="menu-icon">group</mat-icon>
                             {{course.studentCount === 1 ? '1 aluno' : course.studentCount + ' alunos'}}
@@ -46,60 +61,31 @@
                     </div>
                 </div>
 
-                @if(isCourseActive(course.endDate)){
                 <div class="turma-actions">
-                    <span class="status" [class.active]="isCourseActive(course.endDate)">
-                        Ativa
+                    <span class="status" [class.active]="showingActive()" [class.inactive]="!showingActive()">
+                        {{ showingActive() ? 'Ativa' : 'Encerrada' }}
                     </span>
 
                     <button class="action-btn" type="button" (click)="viewClass(course.id)">Ver</button>
-                    <button class="action-btn">Editar</button>
-                </div>}
-
-            </div>
-            }@else {
-            <div class="turma-card inactive">
-                <div class="turma-info">
-                    <h2 class="turma-title">{{course.name}} {{course.level}}</h2>
-                    <span class="turma-code">ESPT004</span>
-
-                    <div class="turma-meta">
-                        <span>
-                            <mat-icon class="menu-icon">language</mat-icon>
-                            {{course.language}}
-                        </span>
-                        <span>
-                            <mat-icon class="menu-icon">badge</mat-icon>
-                            {{course.teacher?.name ?? 'Sem professor'}}
-                        </span>
-                        <span>
-                            <mat-icon class="menu-icon">schedule</mat-icon>
-                            Ter • Qui • 18:00 - 19:30
-                        </span>
-                        <span>
-                            <mat-icon class="menu-icon">group</mat-icon>
-                            Individual
-                        </span>
-                    </div>
-                </div>
-
-                <div class="turma-actions">
-                    <span class="status inactive">Inativa</span>
-                    <button class="action-btn">Ver</button>
+                    @if (canEdit(course)) {
+                    <button class="action-btn" type="button" (click)="editClass(course.id)">Editar</button>
+                    }
                 </div>
             </div>
             }
-            }
-            }@else{
+            } @else {
             <div class="empty-state">
                 <div class="empty-icon">
                     <mat-icon>school</mat-icon>
                 </div>
 
+                @if (showingActive()) {
                 <h2>Nenhuma turma por aqui</h2>
-                <p>
-                    Você ainda não possui turmas cadastradas.
-                </p>
+                <p>Você ainda não possui turmas ativas.</p>
+                } @else {
+                <h2>Nenhuma turma encerrada</h2>
+                <p>As turmas que já terminaram aparecem aqui.</p>
+                }
             </div>
             }
         </div>
