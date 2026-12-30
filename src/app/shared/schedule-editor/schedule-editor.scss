@@ -1,0 +1,114 @@
+@use 'tokens' as *;
+
+.schedule-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.schedule-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.label {
+    font-size: 13px;
+    color: #333;
+}
+
+.optional {
+    color: #8993a4;
+}
+
+.add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border: 1px solid #d6e0f5;
+    border-radius: 6px;
+    background: #f5f8ff;
+    color: #315fce;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+
+    mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.empty {
+    margin: 0;
+    font-size: 13px;
+    color: #7b8798;
+}
+
+.schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.schedule-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.input {
+    padding: 8px 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    background: #fafafa;
+    font-size: 14px;
+    color: #222;
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+.day {
+    flex: 2;
+}
+
+.time {
+    flex: 1;
+}
+
+.separator {
+    font-size: 13px;
+    color: #687386;
+}
+
+.remove-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #9aa3b2;
+    cursor: pointer;
+
+    &:hover {
+        background: #fdecee;
+        color: #dc3545;
+    }
+}
+
+@media (max-width: $breakpoint-xs) {
+    .schedule-row {
+        flex-wrap: wrap;
+
+        .day {
+            flex-basis: 100%;
+        }
+    }
+}

@@ -1,6 +1,12 @@
 import { AccessCodeResponseDTO } from '../../models/accessCode.model'
 import { CompanyResponseDTO } from '../../models/company.model'
-import { CourseClassResponseDTO, CourseClassSummaryDTO, StudentDTO } from '../../models/courseClass.model'
+import {
+    CourseClassResponseDTO,
+    CourseClassScheduleDTO,
+    CourseClassSummaryDTO,
+    StudentDTO,
+    UpdateCourseClassDTO
+} from '../../models/courseClass.model'
 import { ManagementDashboardDTO, TeacherDashboardDTO } from '../../models/dashboard.model'
 import { Certification, CompanyCurriculumDTO, TargetAudience } from '../../models/curriculum.model'
 import {
@@ -153,7 +159,8 @@ function course(
     teacherIndex: number,
     studentIndexes: number[],
     startOffset: number,
-    endOffset: number
+    endOffset: number,
+    schedules: CourseClassScheduleDTO[] = []
 ): CourseClassResponseDTO {
     return {
         id,
@@ -167,24 +174,64 @@ function course(
         endDate: daysFromNow(endOffset),
         createdAt: daysFromNow(startOffset - 15),
         updatedAt: daysFromNow(startOffset - 15),
-        students: studentIndexes.map(index => toStudentSummary(MOCK_STUDENTS[index]))
+        students: studentIndexes.map(index => toStudentSummary(MOCK_STUDENTS[index])),
+        schedules
     }
 }
 
+function slot(dayOfWeek: CourseClassScheduleDTO['dayOfWeek'], startTime: string, endTime: string): CourseClassScheduleDTO {
+    return { dayOfWeek, startTime, endTime }
+}
+
 export const MOCK_COURSES: CourseClassResponseDTO[] = [
-    course('c-01', 'Français Débutant', Language.FRENCH, LanguageLevel.A1, 2, [0, 1, 2, 3, 4, 5], -40, 140),
-    course('c-02', 'Français Intermédiaire', Language.FRENCH, LanguageLevel.B1, 4, [6, 7, 8], -60, 120),
+    course('c-01', 'Français Débutant', Language.FRENCH, LanguageLevel.A1, 2, [0, 1, 2, 3, 4, 5], -40, 140,
+        [slot('MONDAY', '19:00:00', '20:30:00')]),
+    course('c-02', 'Français Intermédiaire', Language.FRENCH, LanguageLevel.B1, 4, [6, 7, 8], -60, 120,
+        [slot('TUESDAY', '18:00:00', '19:30:00'), slot('THURSDAY', '19:00:00', '20:30:00')]),
     course('c-03', 'Préparation DELF B2', Language.FRENCH, LanguageLevel.B2, 1, [1, 4, 9], -20, 90),
     course('c-04', 'English Conversation', Language.ENGLISH, LanguageLevel.B2, 3, [2, 5, 7, 9], -30, 150),
     course('c-05', 'Español Básico', Language.SPANISH, LanguageLevel.A2, 5, [0, 3, 8], -10, 170),
     course('c-06', 'Français Avancé', Language.FRENCH, LanguageLevel.C1, 6, [6], -200, -15)
 ]
 
-export const MOCK_COURSE_SUMMARIES: CourseClassSummaryDTO[] = MOCK_COURSES.map(({ students, teacher, ...rest }) => ({
-    ...rest,
-    teacher: teacher ? { id: teacher.id, name: teacher.name } : null,
-    studentCount: students.length
-}))
+// Função para que a listagem reflita edições feitas no modo mock
+export function mockCourseSummaries(): CourseClassSummaryDTO[] {
+    return MOCK_COURSES.map(({ students, teacher, ...rest }) => ({
+        ...rest,
+        teacher: teacher ? { id: teacher.id, name: teacher.name } : null,
+        studentCount: students.length
+    }))
+}
+
+export function mockUpdateCourse(courseId: string, dto: UpdateCourseClassDTO): CourseClassResponseDTO | null {
+    const found = MOCK_COURSES.find(item => item.id === courseId)
+    if (!found) return null
+
+    const { teacherId, ...fields } = dto
+    Object.assign(found, fields)
+
+    if (teacherId) {
+        found.teacher = MOCK_TEACHERS.find(item => item.id === teacherId) ?? found.teacher
+    }
+
+    return found
+}
+
+export function mockAddCourseStudents(courseId: string, userIds: string[]): void {
+    const found = MOCK_COURSES.find(item => item.id === courseId)
+    if (!found) return
+
+    MOCK_STUDENTS
+        .filter(student => userIds.includes(student.id))
+        .forEach(student => found.students.push(toStudentSummary(student)))
+}
+
+export function mockRemoveCourseStudent(courseId: string, studentId: string): void {
+    const found = MOCK_COURSES.find(item => item.id === courseId)
+    if (!found) return
+
+    found.students = found.students.filter(student => student.id !== studentId)
+}
 
 export function mockCourseStudents(courseId: string): StudentDTO[] {
     const found = MOCK_COURSES.find(item => item.id === courseId)

@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { environment } from "../../environments/environment";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
-import { CourseClassResponseDTO, CourseClassSummaryDTO, NewCourseClassDTO, StudentDTO } from "../../models/courseClass.model";
+import { CourseClassResponseDTO, CourseClassSummaryDTO, NewCourseClassDTO, StudentDTO, UpdateCourseClassDTO } from "../../models/courseClass.model";
 
 @Injectable({
     providedIn: 'root'
@@ -28,5 +28,17 @@ export class CourseClassService {
 
     create(dto: NewCourseClassDTO): Observable<CourseClassResponseDTO> {
         return this.http.post<CourseClassResponseDTO>(`${this.apiUrl}`, dto)
+    }
+
+    update(id: string, dto: UpdateCourseClassDTO): Observable<CourseClassResponseDTO> {
+        return this.http.patch<CourseClassResponseDTO>(`${this.apiUrl}/${id}`, dto)
+    }
+
+    addStudents(id: string, userIds: string[]): Observable<void> {
+        return this.http.post<void>(`${this.apiUrl}/${id}/students`, { userIds })
+    }
+
+    removeStudent(id: string, studentId: string): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}/student/${studentId}`)
     }
 }
