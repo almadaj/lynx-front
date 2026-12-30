@@ -21,14 +21,16 @@
             </div>
         </div>
 
-        <!-- <div class="header-actions">
-            <button class="secondary-btn">
+        @if (canManage()) {
+        <div class="header-actions">
+            <button class="secondary-btn" type="button" (click)="isEditOpen.set(true)">
                 <span class="material-symbols-outlined">
                     <mat-icon>edit</mat-icon>
                 </span>
                 Editar turma
             </button>
-        </div> -->
+        </div>
+        }
     </header>
     <main class="page-content">
         <mat-tab-group animationDuration="200ms" class="class-tabs">
@@ -126,13 +128,43 @@
                         </div>
                     </section>
 
+                    <section class="details-card">
+                        <div class="section-header">
+                            <div>
+                                <h2>Horários das aulas</h2>
+                                <p>Dias e horários em que a turma se encontra toda semana.</p>
+                            </div>
+                        </div>
+
+                        @if (sortedSchedules().length === 0) {
+                        <p class="schedule-empty">
+                            Nenhum horário cadastrado.
+                            @if (canManage()) {
+                            <button class="link-btn" type="button" (click)="isEditOpen.set(true)">Definir horários</button>
+                            }
+                        </p>
+                        } @else {
+                        <div class="details-grid">
+                            @for (item of sortedSchedules(); track $index) {
+                            <div class="detail-item">
+                                <span>{{ ScheduleFormatter.label(item.dayOfWeek) }}</span>
+                                <strong>{{ ScheduleFormatter.time(item.startTime) }} às {{
+                                    ScheduleFormatter.time(item.endTime) }}</strong>
+                            </div>
+                            }
+                        </div>
+                        }
+                    </section>
+
                 </div>
             </mat-tab>
 
             <!-- ALUNOS -->
             <mat-tab label="Alunos">
                 <ng-template matTabContent>
-                    <app-class-students [classId]="classId()" />
+                    <app-class-students [classId]="classId()" [companyId]="course()!.companyId"
+                        [canManage]="canManage()" [availableSeats]="availableSeats()"
+                        (changed)="refreshClass()" />
                 </ng-template>
             </mat-tab>
 
@@ -159,6 +191,10 @@
         </mat-tab-group>
     </main>
 </div>
+
+@if (isEditOpen()) {
+<app-edit-class-modal [classId]="classId()" (saved)="onClassSaved($event)" (close)="isEditOpen.set(false)" />
+}
 
 }@else {
 <p>Carregando...</p>

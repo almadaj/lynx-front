@@ -7,10 +7,13 @@ import { UserService } from '../../services/api-services/user.service';
 import { Role, RoleHelper } from '../../shared/enum/role.enum';
 import { NewClassModal } from './new-class-modal/new-class-modal';
 import { Router } from '@angular/router';
+import { EditClassModal } from '../view-class/edit-class-modal/edit-class-modal';
+import { ScheduleFormatter } from '../../shared/common-functions/shared.functions';
+import { AuthService } from '../../services/api-services/auth.service';
 
 @Component({
   selector: 'app-my-classes',
-  imports: [MatIcon, NewClassModal],
+  imports: [MatIcon, NewClassModal, EditClassModal],
   templateUrl: './my-classes.html',
   styleUrl: './my-classes.scss',
 })
@@ -25,6 +28,9 @@ export class MyClasses implements OnInit {
   courses = signal<CourseClassSummaryDTO[]>([])
   error = signal<string | null>(null)
   private router = inject(Router)
+  private authService = inject(AuthService)
+  readonly ScheduleFormatter = ScheduleFormatter
+  editingClassId = signal<string | null>(null)
 
   constructor(
     private courseService: CourseClassService,
@@ -71,6 +77,19 @@ export class MyClasses implements OnInit {
 
   closeModal(): void {
     this.isModalNovaTurmaOpen.set(false)
+  }
+
+  canEdit(course: CourseClassSummaryDTO): boolean {
+    return this.authService.hasPermissionInCompany(course.companyId, Role.HEADTEACHER)
+  }
+
+  editClass(id: string): void {
+    this.editingClassId.set(id)
+  }
+
+  onClassSaved(): void {
+    this.editingClassId.set(null)
+    this.fetchMyCourses()
   }
 
   fetchCompanyInfo(): void {

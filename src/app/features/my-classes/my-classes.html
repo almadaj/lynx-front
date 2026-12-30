@@ -18,6 +18,9 @@
         <app-new-class-modal [isOpen]="true" (close)="closeModal()"
             [autorizedCompanies]="userCompanies()" />
         }
+        @if (editingClassId(); as classId) {
+        <app-edit-class-modal [classId]="classId" (saved)="onClassSaved()" (close)="editingClassId.set(null)" />
+        }
         <div class="turmas-list">
             @if (courses().length > 0) {
             @for (course of courses(); track course.id) {
@@ -35,10 +38,12 @@
                             <mat-icon class="menu-icon">badge</mat-icon>
                             {{course.teacher?.name ?? 'Sem professor'}}
                         </span>
-                        <!-- <span>
+                        @if (ScheduleFormatter.format(course.schedules); as schedule) {
+                        <span>
                             <mat-icon class="menu-icon">schedule</mat-icon>
-                            Seg • Qua • 20:00 - 21:30
-                        </span> -->
+                            {{ schedule }}
+                        </span>
+                        }
                         <span>
                             <mat-icon class="menu-icon">group</mat-icon>
                             {{course.studentCount === 1 ? '1 aluno' : course.studentCount + ' alunos'}}
@@ -53,7 +58,9 @@
                     </span>
 
                     <button class="action-btn" type="button" (click)="viewClass(course.id)">Ver</button>
-                    <button class="action-btn">Editar</button>
+                    @if (canEdit(course)) {
+                    <button class="action-btn" type="button" (click)="editClass(course.id)">Editar</button>
+                    }
                 </div>}
 
             </div>
@@ -72,10 +79,12 @@
                             <mat-icon class="menu-icon">badge</mat-icon>
                             {{course.teacher?.name ?? 'Sem professor'}}
                         </span>
+                        @if (ScheduleFormatter.format(course.schedules); as schedule) {
                         <span>
                             <mat-icon class="menu-icon">schedule</mat-icon>
-                            Ter • Qui • 18:00 - 19:30
+                            {{ schedule }}
                         </span>
+                        }
                         <span>
                             <mat-icon class="menu-icon">group</mat-icon>
                             Individual

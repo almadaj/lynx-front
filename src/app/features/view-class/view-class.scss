@@ -112,6 +112,27 @@
     }
 }
 
+.schedule-empty {
+    margin: 0;
+    font-size: 14px;
+    color: #687386;
+}
+
+.link-btn {
+    margin-left: 6px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
 .page-content {
     display: flex;
     flex-direction: column;
