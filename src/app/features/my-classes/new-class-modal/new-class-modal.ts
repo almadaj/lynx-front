@@ -5,16 +5,18 @@ import { inject } from '@angular/core';
 import { BidiModule } from "@angular/cdk/bidi";
 import { CompanyService } from "../../../services/api-services/company.service";
 import { Role } from "../../../shared/enum/role.enum";
-import { NewCourseClassDTO } from "../../../models/courseClass.model";
+import { CourseClassScheduleDTO, NewCourseClassDTO } from "../../../models/courseClass.model";
 import { catchError, EMPTY } from "rxjs";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Language, LanguageLevel } from "../../../models/language.model";
 import { CourseClassService } from "../../../services/api-services/courseClass.service";
 import { ToastService } from "../../../shared/toaster/toast.service";
+import { ScheduleEditor } from "../../../shared/schedule-editor/schedule-editor";
+import { ScheduleFormatter } from "../../../shared/common-functions/shared.functions";
 
 @Component({
     selector: 'app-new-class-modal',
-    imports: [CommonModal, BidiModule],
+    imports: [CommonModal, BidiModule, ScheduleEditor],
     templateUrl: './new-class-modal.html',
     styleUrls: ['./new-class-modal.scss'],
 })
@@ -32,6 +34,8 @@ export class NewClassModal {
     isConfirm = signal<boolean>(false)
     errorMessage = signal('');
     autorizedCompanies = input<UserCompanyResponse[]>([]);
+    schedules = signal<CourseClassScheduleDTO[]>([]);
+    readonly ScheduleFormatter = ScheduleFormatter;
 
     foundUser = signal<UserResponseDTO | null>(null);
     step = signal<'form-one' | 'form-two' | 'confirm'>('form-one');
@@ -100,6 +104,7 @@ export class NewClassModal {
 
     closeModal(): void {
         this.newClass.set(null);
+        this.schedules.set([]);
         this.errorMessage.set("");
         this.step.set('form-one')
         this.close.emit();
@@ -152,7 +157,8 @@ export class NewClassModal {
             ...current,
             companyId: this.company()!.companyId,
             startDate: `${current.startDate}T00:00:00`,
-            endDate: `${current.endDate}T00:00:00`
+            endDate: `${current.endDate}T00:00:00`,
+            schedules: ScheduleFormatter.toPayload(this.schedules())
         };
 
         this.courseClassService.create(payload)
@@ -286,6 +292,12 @@ export class NewClassModal {
 
         if (current.endDate <= current.startDate) {
             this.errorMessage.set('A data de término deve ser posterior à data de início.');
+            return false;
+        }
+
+        const scheduleError = ScheduleFormatter.validate(this.schedules());
+        if (scheduleError) {
+            this.errorMessage.set(scheduleError);
             return false;
         }
 
