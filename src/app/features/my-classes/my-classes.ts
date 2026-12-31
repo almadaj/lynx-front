@@ -10,10 +10,12 @@ import { Router } from '@angular/router';
 import { EditClassModal } from '../view-class/edit-class-modal/edit-class-modal';
 import { ScheduleFormatter } from '../../shared/common-functions/shared.functions';
 import { AuthService } from '../../services/api-services/auth.service';
+import { CommonModal } from '../../shared/common-modal/common-modal';
+import { ToastService } from '../../shared/toaster/toast.service';
 
 @Component({
   selector: 'app-my-classes',
-  imports: [MatIcon, NewClassModal, EditClassModal],
+  imports: [MatIcon, NewClassModal, EditClassModal, CommonModal],
   templateUrl: './my-classes.html',
   styleUrl: './my-classes.scss',
 })
@@ -27,8 +29,11 @@ export class MyClasses implements OnInit {
   error = signal<string | null>(null)
   private router = inject(Router)
   private authService = inject(AuthService)
+  private toast = inject(ToastService)
   readonly ScheduleFormatter = ScheduleFormatter
   editingClassId = signal<string | null>(null)
+  readonly classToDelete = signal<CourseClassSummaryDTO | null>(null)
+  readonly deletingClass = signal(false)
 
   readonly statusFilters: { value: CourseClassStatus, label: string }[] = [
     { value: 'ACTIVE', label: 'Ativas' },
@@ -100,6 +105,42 @@ export class MyClasses implements OnInit {
     return this.authService.hasPermissionInCompany(course.companyId, required)
   }
 
+  // Mesma regra do backend: só turma sem alunos, por coordenação ou acima
+  canDelete(course: CourseClassSummaryDTO): boolean {
+    return course.studentCount === 0
+      && this.authService.hasPermissionInCompany(course.companyId, Role.HEADTEACHER)
+  }
+
+  closeDeleteModal(): void {
+    if (this.deletingClass()) return
+    this.classToDelete.set(null)
+  }
+
+  confirmDeleteClass(): void {
+    const course = this.classToDelete()
+    if (!course) return
+
+    const status = this.statusFilter()
+    this.deletingClass.set(true)
+
+    this.courseService.delete(course.id).subscribe({
+      next: () => {
+        this.coursesByStatus.update(current => ({
+          ...current,
+          [status]: current[status]?.filter(item => item.id !== course.id) ?? null,
+        }))
+        this.deletingClass.set(false)
+        this.classToDelete.set(null)
+        this.toast.success('Turma excluída com sucesso.')
+      },
+      error: (err) => {
+        console.error('Erro ao excluir turma', err)
+        this.deletingClass.set(false)
+        this.toast.error(err?.error?.message ?? 'Não foi possível excluir a turma.')
+      }
+    })
+  }
+
   editClass(id: string): void {
     this.editingClassId.set(id)
   }
@@ -108,6 +149,10 @@ export class MyClasses implements OnInit {
   // recarrega a lista atual e descarta a outra, que é buscada de novo se for aberta
   onClassSaved(): void {
     this.editingClassId.set(null)
+    this.reloadCourses()
+  }
+
+  reloadCourses(): void {
     const current = this.statusFilter()
     this.coursesByStatus.set({ ACTIVE: null, INACTIVE: null })
     this.fetchMyCourses(current)

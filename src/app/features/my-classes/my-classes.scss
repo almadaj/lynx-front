@@ -159,6 +159,14 @@
     &:hover {
         background: $surface-soft;
     }
+
+    &.danger {
+        color: $danger;
+
+        &:hover {
+            @include tone(red);
+        }
+    }
 }
 
 .empty-state {
@@ -204,4 +212,11 @@
         align-items: flex-start;
         flex-direction: column;
     }
+}
+
+.delete-text {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 14px;
+    line-height: 1.6;
 }

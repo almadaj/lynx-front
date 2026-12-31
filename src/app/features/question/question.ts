@@ -7,6 +7,8 @@ import { QuestionResponseDTO } from '../../models/question.model'
 import { MatSelectModule } from '@angular/material/select'
 import { ToastService } from '../../shared/toaster/toast.service'
 import { CommonModal } from '../../shared/common-modal/common-modal'
+import { AuthService } from '../../services/api-services/auth.service'
+import { Role } from '../../shared/enum/role.enum'
 
 @Component({
     selector: 'app-question',
@@ -19,6 +21,7 @@ export class Question {
     private questionService = inject(QuestionService)
     private toastService = inject(ToastService)
     private router = inject(Router)
+    private authService = inject(AuthService)
 
     questions = signal<QuestionResponseDTO[]>([])
     loading = signal(false)
@@ -31,6 +34,7 @@ export class Question {
     selectedQuestionType = signal('')
     selectedLanguage = signal('')
     selectedPrivacy = signal('')
+    selectedAuthor = signal('')
 
     page = signal(0)
     size = signal(10)
@@ -67,6 +71,11 @@ export class Question {
         { value: '2', label: 'Privadas por mim' }
     ]
 
+    readonly authors = [
+        { value: 'MINE', label: 'Minhas questões' },
+        { value: 'OTHERS', label: 'Demais autores' }
+    ]
+
     constructor() {
         this.fetchQuestions()
     }
@@ -81,6 +90,7 @@ export class Question {
             questionType: this.selectedQuestionType(),
             language: this.selectedLanguage(),
             privacy: this.selectedPrivacy(),
+            author: this.selectedAuthor(),
             page: this.page(),
             size: this.size()
         }).subscribe({
@@ -109,6 +119,7 @@ export class Question {
         this.selectedQuestionType.set('')
         this.selectedLanguage.set('')
         this.selectedPrivacy.set('')
+        this.selectedAuthor.set('')
         this.page.set(0)
         this.fetchQuestions()
     }
@@ -149,6 +160,12 @@ export class Question {
 
     viewQuestion(id: string) {
         this.router.navigate(['/question', id])
+    }
+
+    // Mesma regra do backend: só o autor, sendo professor na instituição da questão
+    canManage(question: QuestionResponseDTO): boolean {
+        return question.authorId === this.authService.user()?.id
+            && this.authService.hasPermissionInCompany(question.companyId, Role.TEACHER)
     }
 
     editQuestion(question: QuestionResponseDTO) {

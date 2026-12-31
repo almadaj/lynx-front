@@ -25,6 +25,7 @@ export class NewClassModal {
     isOpenSignal = signal<boolean>(false)
     @Input() isOpen = false;
     @Output() close = new EventEmitter<void>();
+    @Output() created = new EventEmitter<void>();
     newClass = signal<NewCourseClassDTO | null>(null);
     company = signal<UserCompanyResponse | null>(null);
     teacher = signal<UserResponseDTO[]>([]);
@@ -166,6 +167,7 @@ export class NewClassModal {
             .subscribe({
                 next: () => {
                     this.toast.success('Turma criada com sucesso.');
+                    this.created.emit();
                     this.closeModal();
                 },
                 error: err => {

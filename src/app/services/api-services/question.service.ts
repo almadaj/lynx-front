@@ -49,6 +49,7 @@ export class QuestionService {
         questionType: string
         language: string
         privacy: string
+        author: string
         page: number
         size: number
     }) {
@@ -75,6 +76,10 @@ export class QuestionService {
 
         if (filters.privacy !== '') {
             params = params.set('privacy', filters.privacy)
+        }
+
+        if (filters.author) {
+            params = params.set('author', filters.author)
         }
 
         return this.http.get<Page<QuestionResponseDTO>>(
