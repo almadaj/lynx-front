@@ -34,6 +34,7 @@ export class Question {
     selectedQuestionType = signal('')
     selectedLanguage = signal('')
     selectedPrivacy = signal('')
+    selectedAuthor = signal('')
 
     page = signal(0)
     size = signal(10)
@@ -70,6 +71,11 @@ export class Question {
         { value: '2', label: 'Privadas por mim' }
     ]
 
+    readonly authors = [
+        { value: 'MINE', label: 'Minhas questões' },
+        { value: 'OTHERS', label: 'Demais autores' }
+    ]
+
     constructor() {
         this.fetchQuestions()
     }
@@ -84,6 +90,7 @@ export class Question {
             questionType: this.selectedQuestionType(),
             language: this.selectedLanguage(),
             privacy: this.selectedPrivacy(),
+            author: this.selectedAuthor(),
             page: this.page(),
             size: this.size()
         }).subscribe({
@@ -112,6 +119,7 @@ export class Question {
         this.selectedQuestionType.set('')
         this.selectedLanguage.set('')
         this.selectedPrivacy.set('')
+        this.selectedAuthor.set('')
         this.page.set(0)
         this.fetchQuestions()
     }

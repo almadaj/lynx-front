@@ -9,6 +9,7 @@ export interface QuestionSearchFilters {
     questionType: string
     language: string
     privacy: string
+    author: string
 }
 
 export const EMPTY_QUESTION_FILTERS: QuestionSearchFilters = {
@@ -16,7 +17,8 @@ export const EMPTY_QUESTION_FILTERS: QuestionSearchFilters = {
     difficulty: '',
     questionType: '',
     language: '',
-    privacy: ''
+    privacy: '',
+    author: ''
 }
 
 /**
@@ -37,6 +39,7 @@ export class QuestionSearchBar {
     readonly questionType = signal('')
     readonly language = signal('')
     readonly privacy = signal('')
+    readonly author = signal('')
 
     readonly difficulties = [
         { value: 'VERY_EASY', label: 'Muito fácil' },
@@ -68,13 +71,19 @@ export class QuestionSearchBar {
         { value: '2', label: 'Privadas por mim' }
     ]
 
+    readonly authors = [
+        { value: 'MINE', label: 'Minhas questões' },
+        { value: 'OTHERS', label: 'Demais autores' }
+    ]
+
     apply(): void {
         this.filtersChange.emit({
             search: this.search(),
             difficulty: this.difficulty(),
             questionType: this.questionType(),
             language: this.language(),
-            privacy: this.privacy()
+            privacy: this.privacy(),
+            author: this.author()
         })
     }
 
@@ -89,6 +98,7 @@ export class QuestionSearchBar {
         this.questionType.set('')
         this.language.set('')
         this.privacy.set('')
+        this.author.set('')
         this.apply()
     }
 }

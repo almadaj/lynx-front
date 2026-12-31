@@ -94,6 +94,19 @@
                 </mat-select>
             </div>
 
+            <div class="filter-pill">
+                <mat-icon class="filter-icon">person</mat-icon>
+
+                <mat-select placeholder="Autoria" [ngModel]="selectedAuthor()"
+                    (ngModelChange)="selectedAuthor.set($event)" panelClass="question-filter-panel">
+                    @for (item of authors; track item.value) {
+                    <mat-option [value]="item.value">
+                        {{ item.label }}
+                    </mat-option>
+                    }
+                </mat-select>
+            </div>
+
         </div>
 
         <button class="clear-filters" (click)="clearFilters()">
