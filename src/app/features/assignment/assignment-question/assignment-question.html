@@ -1,0 +1,45 @@
+<div class="question-top">
+    @if (showNumber()) {
+    <span class="question-number">Questão {{ item().itemOrder }}</span>
+    }
+    <span class="question-type">{{ isMultipleChoice() ? 'Múltipla escolha' : 'Discursiva' }}</span>
+    <ng-content select="[questionStatus]" />
+</div>
+
+<div class="question-text">
+    @if (item().header) {
+    <h3>{{ item().header }}</h3>
+    }
+    @if (item().body) {
+    <p>{{ item().body }}</p>
+    }
+    @if (item().footer) {
+    <p class="footer">{{ item().footer }}</p>
+    }
+</div>
+
+@if (isMultipleChoice()) {
+<ul class="alternatives" role="radiogroup" [attr.aria-label]="'Alternativas da questão ' + item().itemOrder">
+    @for (alternative of alternatives(); track alternative.id; let index = $index) {
+    @let altState = state(alternative);
+    <li>
+        <button type="button" class="alternative" role="radio" [class]="altState"
+            [class.selectable]="selectable()" [disabled]="!selectable()"
+            [attr.aria-checked]="chosenId() === alternative.id" (click)="choose(alternative)">
+            <span class="letter">{{ letter(index) }})</span>
+            <span>{{ alternative.alternativeText }}</span>
+            @if (icon(altState); as iconName) {
+            <mat-icon class="alt-icon">{{ iconName }}</mat-icon>
+            }
+        </button>
+    </li>
+    }
+</ul>
+} @else if (item().expectedAnswer) {
+<div class="expected-answer">
+    <span>Resposta esperada</span>
+    {{ item().expectedAnswer }}
+</div>
+}
+
+<ng-content />

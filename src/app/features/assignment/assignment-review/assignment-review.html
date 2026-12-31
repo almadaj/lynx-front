@@ -1,0 +1,119 @@
+<section class="assignment-page">
+    <header class="page-header">
+        <div class="header-main">
+            <button type="button" class="back-button" (click)="goBack()">
+                <mat-icon>arrow_back</mat-icon>
+                Voltar para a lista
+            </button>
+
+            @if (attempt(); as current) {
+            <div class="page-title">
+                <span>CORREÇÃO · {{ current.assignmentTitle }}</span>
+                <h1>{{ current.studentName }}</h1>
+                <p>
+                    {{ statusLabels[current.status] }}
+                    @if (current.submittedAt) {
+                    · enviada em {{ formatDate(current.submittedAt) }}
+                    }
+                </p>
+            </div>
+            }
+        </div>
+    </header>
+
+    @if (loading()) {
+    <div class="state-card">Carregando respostas...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="primary-button" type="button" (click)="fetchAttempt()">Tentar novamente</button>
+    </div>
+    } @else if (attempt(); as current) {
+
+    @if (inProgress()) {
+    <div class="notice info">
+        <mat-icon>hourglass_top</mat-icon>
+        O aluno ainda não enviou a lista. Você poderá corrigir depois do envio ou do fim do prazo.
+    </div>
+    } @else if (current.reviewedAt) {
+    <div class="notice success">
+        <mat-icon>task_alt</mat-icon>
+        Corrigida em {{ formatDate(current.reviewedAt) }}. Você pode ajustar a correção.
+    </div>
+    }
+
+    <div class="review-layout">
+        <div class="questions">
+            @for (item of current.items; track item.id) {
+            <app-assignment-question [item]="item">
+                <span questionStatus class="result-tag" [class]="resultLabel(item).tone">{{ resultLabel(item).label }}</span>
+
+                @if (isEssay(item)) {
+                <div class="student-answer">
+                    <span>Resposta do aluno</span>
+                    {{ item.answer?.textAnswer || 'Sem resposta' }}
+                </div>
+                }
+
+                @if (item.answer && !inProgress()) {
+                <div class="review-controls">
+                    @if (isEssay(item)) {
+                    <div class="grade-toggle" role="radiogroup" [attr.aria-label]="'Correção da questão ' + item.itemOrder">
+                        <button type="button" role="radio" class="grade-option correct"
+                            [class.active]="draft(item)?.isCorrect === true"
+                            [attr.aria-checked]="draft(item)?.isCorrect === true" (click)="setCorrect(item, true)">
+                            <mat-icon>check</mat-icon>
+                            Certa
+                        </button>
+                        <button type="button" role="radio" class="grade-option wrong"
+                            [class.active]="draft(item)?.isCorrect === false"
+                            [attr.aria-checked]="draft(item)?.isCorrect === false" (click)="setCorrect(item, false)">
+                            <mat-icon>close</mat-icon>
+                            Errada
+                        </button>
+                    </div>
+                    }
+
+                    <textarea rows="2" maxlength="2000" placeholder="Comentário para o aluno (opcional)"
+                        [attr.aria-label]="'Comentário da questão ' + item.itemOrder" [ngModel]="draft(item)?.comment"
+                        (ngModelChange)="setComment(item, $event)"></textarea>
+                </div>
+                }
+            </app-assignment-question>
+            }
+        </div>
+
+        <aside class="card review-panel">
+            <div class="result-numbers">
+                <div>
+                    <span>Acertos</span>
+                    <strong>{{ inProgress() ? current.correctCount : previewCorrect() }}<small>/{{ current.totalCount }}</small></strong>
+                </div>
+                @if (current.maxScore !== null) {
+                <div>
+                    <span>Nota salva</span>
+                    <strong>{{ formatScore(current.score) }}<small>/{{ formatScore(current.maxScore) }}</small></strong>
+                </div>
+                }
+            </div>
+
+            @if (!inProgress()) {
+            @if (ungradedCount() > 0) {
+            <p class="hint">
+                {{ ungradedCount() === 1 ? '1 questão discursiva ainda não foi marcada' : ungradedCount() + ' questões discursivas ainda não foram marcadas' }}.
+                A lista só fica como corrigida depois de marcar todas.
+            </p>
+            }
+
+            <label class="general-label" for="general-comment">Comentário geral para o aluno</label>
+            <textarea id="general-comment" rows="4" maxlength="3000" [ngModel]="generalComment()"
+                (ngModelChange)="generalComment.set($event)"></textarea>
+
+            <button type="button" class="primary-button" [disabled]="saving()" (click)="save()">
+                {{ saving() ? 'Salvando...' : current.reviewedAt ? 'Atualizar correção' : 'Salvar correção' }}
+            </button>
+            }
+        </aside>
+    </div>
+    }
+</section>

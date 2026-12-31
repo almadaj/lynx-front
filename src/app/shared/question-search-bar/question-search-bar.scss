@@ -1,0 +1,149 @@
+// Mesmo visual da busca do banco de questões (features/question/question.scss).
+// O painel das opções (.question-filter-panel) é global, em styles.scss.
+:host {
+    display: block;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 12px 0 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: white;
+
+    > mat-icon {
+        color: #94a3b8;
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        color: #334155;
+        font-size: 14px;
+        background: transparent;
+
+        &::placeholder {
+            color: #a0aaba;
+        }
+    }
+
+    .clear-search {
+        display: flex;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+    }
+
+    .search-button {
+        padding: 9px 17px;
+        border: none;
+        border-radius: 7px;
+        background: #263b67;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+    }
+}
+
+.filters-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0 4px;
+}
+
+.filters-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    mat-icon {
+        width: 17px;
+        height: 17px;
+        font-size: 17px;
+    }
+}
+
+.filter-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid #e8edf3;
+    border-radius: 20px;
+    background: #fff;
+    transition: all 0.2s;
+
+    .filter-icon {
+        width: 15px;
+        height: 15px;
+        font-size: 15px;
+        color: #8492a6;
+    }
+
+    mat-select {
+        width: 125px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    &:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+    }
+
+    &:focus-within {
+        border-color: #526b9a;
+        box-shadow: 0 0 0 2px rgba(82, 107, 154, 0.08);
+    }
+}
+
+.clear-filters {
+    padding: 6px 8px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+        color: #526b9a;
+    }
+}
+
+@media (max-width: 600px) {
+    .filters-bar {
+        align-items: flex-start;
+    }
+
+    .filter-pill {
+        flex: 1;
+        min-width: 145px;
+
+        mat-select {
+            width: 100%;
+        }
+    }
+}

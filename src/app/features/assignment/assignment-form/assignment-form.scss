@@ -1,0 +1,399 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.form-tabs {
+    @include mat.tabs-overrides((
+        divider-color: $border-strong,
+        inactive-label-text-color: $text-secondary,
+        label-text-weight: 700
+    ));
+}
+
+.tab-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tab-count {
+    @include badge;
+
+    padding: 2px 8px;
+}
+
+.tab-alert {
+    width: 18px;
+    height: 18px;
+    color: $danger;
+    font-size: 18px;
+}
+
+.tab-body {
+    padding-top: 16px;
+}
+
+.info-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+
+// Banco à esquerda, lista escolhida fixa à direita enquanto o professor rola o banco
+.questions-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
+    align-items: start;
+    gap: 16px;
+
+    &.locked {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.selected-card {
+    position: sticky;
+    top: 12px;
+}
+
+
+.muted {
+    color: $text-secondary;
+    font-size: 13px;
+}
+
+.question-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+
+    .tag {
+        padding: 1px 8px;
+        border-radius: $radius-pill;
+        background: $surface-soft;
+        color: $text-secondary;
+        font-size: 11px;
+        font-weight: 700;
+    }
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+
+    > span,
+    > label {
+        font-size: 13px;
+        font-weight: 700;
+
+        small {
+            color: $text-tertiary;
+            font-weight: 600;
+        }
+    }
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.deadline-input {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .icon-btn {
+        flex-shrink: 0;
+    }
+}
+
+.hint {
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.mode-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.mode-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-md;
+    background: $surface;
+    color: $text-primary;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color $transition, background $transition;
+
+    mat-icon {
+        color: $icon-color;
+    }
+
+    strong {
+        font-size: 14px;
+    }
+
+    span {
+        color: $text-secondary;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    &:hover:not(:disabled) {
+        border-color: $primary;
+    }
+
+    &.active {
+        border-color: $primary;
+        background: $surface-soft;
+        box-shadow: $focus-ring;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+}
+
+.score-field {
+    max-width: 320px;
+}
+
+.card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.selected-list,
+.bank-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    list-style: none;
+    overflow: hidden;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+
+        & + li {
+            border-top: 1px solid $border;
+        }
+    }
+}
+
+// Só as questões rolam; título e contador ficam visíveis.
+// Vem depois da regra comum para sobrepor o overflow: hidden.
+.selected-list {
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    li {
+        flex-shrink: 0;
+    }
+}
+
+.bank-list li.added {
+    background: $surface-soft;
+}
+
+.position {
+    @include icon-blob(28px, 16px, 50%);
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.selected-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+
+    .question-type {
+        color: $primary;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+}
+
+// Olho e "Adicionar" lado a lado, mesmo quando o card quebra linha
+.bank-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.selected-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid $border-strong;
+    border-radius: 50%;
+    background: $surface;
+    color: $text-secondary;
+    cursor: pointer;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+
+    &:hover:not(:disabled) {
+        border-color: $primary;
+        color: $primary;
+    }
+
+    &.danger:hover:not(:disabled) {
+        @include tone(red);
+
+        border-color: map.get($tones, red, border);
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+    }
+}
+
+.secondary-button.small {
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+
+.added-tag {
+    @include badge(green);
+
+    flex-shrink: 0;
+
+    mat-icon {
+        width: 14px;
+        height: 14px;
+        font-size: 14px;
+    }
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: $text-secondary;
+    font-size: 13px;
+}
+
+.preview-state {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 14px;
+}
+
+// No modal a questão dispensa a borda do card
+.preview-question {
+    padding: 0;
+    border: 0;
+}
+
+.error-text {
+    color: $danger !important;
+}
+
+.form-footer {
+    @include card(16px 20px);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.validation {
+    margin: 0;
+    padding-left: 18px;
+    color: $danger;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+}
+
+@media (max-width: $breakpoint-md) {
+    .info-layout,
+    .questions-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .selected-card {
+        position: static;
+        order: -1;
+    }
+
+    .selected-list {
+        max-height: 360px;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .field-row,
+    .mode-options {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bank-list li {
+        flex-wrap: wrap;
+    }
+}

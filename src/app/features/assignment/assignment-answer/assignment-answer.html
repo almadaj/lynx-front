@@ -1,0 +1,200 @@
+<section class="assignment-page">
+    <header class="page-header">
+        <div class="header-main">
+            <button type="button" class="back-button" (click)="goBack()">
+                <mat-icon>arrow_back</mat-icon>
+                Voltar para a turma
+            </button>
+
+            @if (summary(); as current) {
+            <div class="page-title">
+                <span>LISTA DE QUESTÕES</span>
+                <h1>{{ current.title }}</h1>
+                <p>Prazo: {{ formatDeadline(current.availableUntil) }}</p>
+            </div>
+            }
+        </div>
+    </header>
+
+    @if (loading()) {
+    <div class="state-card">Carregando lista...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="primary-button" type="button" (click)="load()">Tentar novamente</button>
+    </div>
+    } @else if (attempt(); as current) {
+
+    <!-- RESULTADO OU PROGRESSO -->
+    @if (inProgress()) {
+    <section class="card progress-card">
+        <div class="progress-info">
+            <strong>{{ answeredCount() }}/{{ current.totalCount }} respondidas</strong>
+            <span>
+                @if (immediate()) {
+                Correção imediata: confirme cada resposta para ver se acertou. Ela não pode ser trocada depois.
+                } @else {
+                As respostas são salvas automaticamente e podem ser trocadas até o envio.
+                }
+            </span>
+        </div>
+        <div class="progress-bar" role="progressbar" [attr.aria-valuenow]="answeredCount()" aria-valuemin="0"
+            [attr.aria-valuemax]="current.totalCount">
+            <div [style.width.%]="current.totalCount ? (answeredCount() / current.totalCount) * 100 : 0"></div>
+        </div>
+    </section>
+    } @else {
+    <section class="card result-card">
+        <div class="result-numbers">
+            <div>
+                <span>Acertos</span>
+                <strong>{{ current.correctCount }}<small>/{{ current.totalCount }}</small></strong>
+            </div>
+            @if (current.maxScore !== null) {
+            <div>
+                <span>Nota</span>
+                <strong>{{ formatScore(current.score) }}<small>/{{ formatScore(current.maxScore) }}</small></strong>
+            </div>
+            }
+        </div>
+
+        @if (current.status === Status.SUBMITTED) {
+        <div class="notice warning">
+            <mat-icon>hourglass_top</mat-icon>
+            Lista enviada. {{ pendingReviewCount() === 1 ? '1 questão discursiva aguarda' : pendingReviewCount() + ' questões discursivas aguardam' }}
+            a correção do professor; a nota pode mudar.
+        </div>
+        } @else {
+        <div class="notice success">
+            <mat-icon>task_alt</mat-icon>
+            Lista corrigida{{ current.submittedAt ? ' · enviada em ' + formatDate(current.submittedAt) : '' }}.
+        </div>
+        }
+
+        @if (current.generalComment) {
+        <div class="teacher-comment">
+            <span>Comentário do professor</span>
+            {{ current.generalComment }}
+        </div>
+        }
+    </section>
+    }
+
+    <!-- QUESTÕES -->
+    @for (item of current.items; track item.id) {
+    <app-assignment-question [item]="item" [chosenAlternativeId]="chosenAlternative(item)"
+        [selectable]="!isLocked(item) && savingItemId() !== item.id" (select)="onChoose(item, $event)">
+
+        @if (resultLabel(item); as result) {
+        <span questionStatus class="result-tag" [class]="result.tone">{{ result.label }}</span>
+        }
+
+        @if (item.questionType === 'ESSAY_QUESTION') {
+        @if (isLocked(item)) {
+        <div class="student-answer">
+            <span>Sua resposta</span>
+            {{ item.answer?.textAnswer || 'Sem resposta' }}
+        </div>
+        } @else {
+        <textarea rows="4" maxlength="10000" [attr.aria-label]="'Resposta da questão ' + item.itemOrder"
+            placeholder="Escreva sua resposta" [ngModel]="textDraft(item)"
+            (ngModelChange)="setTextDraft(item, $event)"></textarea>
+        <div class="item-actions">
+            @if (immediate()) {
+            <small>Depois de salva, a resposta não pode ser alterada.</small>
+            }
+            <button type="button" class="secondary-button small" [disabled]="!canSaveText(item) || !!savingItemId()"
+                (click)="saveText(item)">
+                {{ savingItemId() === item.id ? 'Salvando...' : item.answer ? 'Atualizar resposta' : 'Salvar resposta' }}
+            </button>
+        </div>
+        }
+        } @else if (immediate() && !isLocked(item)) {
+        <div class="item-actions">
+            <button type="button" class="secondary-button small"
+                [disabled]="!pendingChoices()[item.id] || !!savingItemId()" (click)="confirmChoice(item)">
+                {{ savingItemId() === item.id ? 'Confirmando...' : 'Confirmar resposta' }}
+            </button>
+        </div>
+        } @else if (savingItemId() === item.id) {
+        <small class="saving">Salvando...</small>
+        }
+
+        @if (item.answer?.teacherComment) {
+        <div class="teacher-comment">
+            <span>Comentário do professor</span>
+            {{ item.answer?.teacherComment }}
+        </div>
+        }
+    </app-assignment-question>
+    }
+
+    @if (inProgress()) {
+    <footer class="card submit-bar">
+        <span>{{ unansweredCount() === 0 ? 'Todas as questões foram respondidas.' : unansweredCount() + ' sem resposta.' }}</span>
+        <button type="button" class="primary-button" [disabled]="submitting() || !!savingItemId()"
+            (click)="submitOpen.set(true)">
+            <mat-icon>send</mat-icon>
+            Enviar lista
+        </button>
+    </footer>
+    }
+
+    } @else if (summary(); as current) {
+
+    <!-- AINDA NÃO INICIADA -->
+    <section class="card intro-card">
+        @if (current.description) {
+        <p class="description">{{ current.description }}</p>
+        }
+
+        <div class="meta-grid">
+            <div>
+                <span>Questões</span>
+                <strong>{{ current.itemCount }}</strong>
+            </div>
+            <div>
+                <span>Prazo</span>
+                <strong>{{ formatDeadline(current.availableUntil) }}</strong>
+            </div>
+            <div>
+                <span>Correção</span>
+                <strong>{{ current.correctionMode === Mode.IMMEDIATE ? 'A cada questão' : 'Ao enviar a lista' }}</strong>
+            </div>
+            @if (current.maxScore !== null) {
+            <div>
+                <span>Nota máxima</span>
+                <strong>{{ formatScore(current.maxScore) }}</strong>
+            </div>
+            }
+        </div>
+
+        @if (current.availability === Availability.OPEN) {
+        <p>Você tem uma única tentativa. As respostas ficam salvas e você pode continuar depois, até {{ current.availableUntil ? 'o prazo' : 'o fim da turma' }}.</p>
+        <div class="intro-actions">
+            <button type="button" class="primary-button" [disabled]="starting()" (click)="start()">
+                <mat-icon>play_arrow</mat-icon>
+                {{ starting() ? 'Iniciando...' : 'Começar' }}
+            </button>
+        </div>
+        } @else {
+        <div class="notice danger">
+            <mat-icon>event_busy</mat-icon>
+            O prazo desta lista terminou e ela não foi respondida.
+        </div>
+        }
+    </section>
+    }
+</section>
+
+<app-common-modal [isOpen]="submitOpen()" [title]="'Enviar lista'"
+    [confirmButtonText]="submitting() ? 'Enviando...' : 'Enviar'" [confirmDisabled]="submitting()"
+    (close)="submitOpen.set(false)" (cancel)="submitOpen.set(false)" (confirm)="submit()">
+    <p class="modal-text">
+        @if (unansweredCount() > 0) {
+        Ainda há <strong>{{ unansweredCount() === 1 ? '1 questão sem resposta' : unansweredCount() + ' questões sem resposta' }}</strong>,
+        que contam como erradas.
+        }
+        Depois do envio não é possível alterar as respostas. Deseja enviar?
+    </p>
+</app-common-modal>
