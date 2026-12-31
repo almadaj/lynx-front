@@ -1,0 +1,287 @@
+<section class="assignment-page">
+    <header class="page-header">
+        <div class="header-main">
+            <button type="button" class="back-button" (click)="goBack()">
+                <mat-icon>arrow_back</mat-icon>
+                {{ isEdit ? 'Voltar para a lista' : 'Voltar para a turma' }}
+            </button>
+
+            <div class="page-title">
+                <span>LISTA DE QUESTÕES</span>
+                <h1>{{ isEdit ? 'Editar lista' : 'Nova lista' }}</h1>
+                <p>Defina as informações da lista e escolha as questões do banco.</p>
+            </div>
+        </div>
+    </header>
+
+    @if (loading()) {
+    <div class="state-card">Carregando lista...</div>
+    } @else if (loadError()) {
+    <div class="state-card error">
+        <span>{{ loadError() }}</span>
+        <button class="primary-button" type="button" (click)="fetchAssignment()">Tentar novamente</button>
+    </div>
+    } @else {
+
+    @if (locked()) {
+    <div class="notice warning">
+        <mat-icon>lock</mat-icon>
+        Esta lista já abriu para os alunos. Só o título, a descrição e o prazo podem ser alterados.
+    </div>
+    }
+
+    <mat-tab-group class="form-tabs" animationDuration="200ms" [selectedIndex]="selectedTab()"
+        (selectedIndexChange)="selectedTab.set($event)">
+
+        <!-- INFORMAÇÕES -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <span class="tab-label">
+                    Informações
+                    @if (submitted() && infoHasErrors()) {
+                    <mat-icon class="tab-alert" aria-label="Há campos para corrigir">error</mat-icon>
+                    }
+                </span>
+            </ng-template>
+
+            <div class="tab-body info-layout">
+                <section class="card">
+                    <h2>Dados da lista</h2>
+
+                    <label class="field">
+                        <span>Título</span>
+                        <input type="text" maxlength="150" [ngModel]="title()" (ngModelChange)="title.set($event)"
+                            placeholder="Ex.: Past simple — revisão" />
+                    </label>
+
+                    <label class="field">
+                        <span>Descrição <small>(opcional)</small></span>
+                        <textarea rows="4" maxlength="3000" [ngModel]="description()"
+                            (ngModelChange)="description.set($event)"
+                            placeholder="Orientações para os alunos"></textarea>
+                    </label>
+
+                    <div class="field-row">
+                        <label class="field">
+                            <span>Abertura</span>
+                            <input type="datetime-local" [disabled]="locked()" [ngModel]="availableFrom()"
+                                (ngModelChange)="availableFrom.set($event)" />
+                        </label>
+
+                        <div class="field">
+                            <label for="available-until">Prazo <small>(opcional)</small></label>
+                            <div class="deadline-input">
+                                <input id="available-until" type="datetime-local" [ngModel]="availableUntil()"
+                                    (ngModelChange)="availableUntil.set($event ?? '')" />
+                                @if (availableUntil()) {
+                                <button type="button" class="icon-btn" (click)="availableUntil.set('')"
+                                    aria-label="Remover prazo" title="Remover prazo">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    @if (!availableUntil()) {
+                    <small class="hint">Sem prazo, a lista fica aberta até o fim da turma.</small>
+                    }
+                </section>
+
+                <section class="card">
+                    <h2>Correção</h2>
+
+                    <div class="mode-options" role="radiogroup" aria-label="Modo de correção">
+                        <button type="button" class="mode-option" role="radio" [disabled]="locked()"
+                            [class.active]="correctionMode() === Mode.IMMEDIATE"
+                            [attr.aria-checked]="correctionMode() === Mode.IMMEDIATE"
+                            (click)="correctionMode.set(Mode.IMMEDIATE)">
+                            <mat-icon>bolt</mat-icon>
+                            <strong>Imediata</strong>
+                            <span>O aluno vê se acertou logo após responder cada questão de múltipla escolha. A resposta não pode ser trocada.</span>
+                        </button>
+
+                        <button type="button" class="mode-option" role="radio" [disabled]="locked()"
+                            [class.active]="correctionMode() === Mode.AT_END"
+                            [attr.aria-checked]="correctionMode() === Mode.AT_END"
+                            (click)="correctionMode.set(Mode.AT_END)">
+                            <mat-icon>flag</mat-icon>
+                            <strong>Ao enviar</strong>
+                            <span>O aluno pode trocar as respostas até enviar a lista. O gabarito aparece depois do envio.</span>
+                        </button>
+                    </div>
+
+                    <label class="field score-field">
+                        <span>Nota máxima <small>(opcional)</small></span>
+                        <input type="number" min="0.01" max="999.99" step="0.5" [disabled]="locked()"
+                            [ngModel]="maxScore()" (ngModelChange)="onMaxScoreChange($event)" placeholder="Ex.: 10" />
+                        <small class="hint">A nota é proporcional aos acertos. As questões discursivas são marcadas como certas ou erradas por você.</small>
+                    </label>
+                </section>
+            </div>
+        </mat-tab>
+
+        <!-- QUESTÕES -->
+        <mat-tab>
+            <ng-template mat-tab-label>
+                <span class="tab-label">
+                    Questões
+                    <span class="tab-count">{{ selected().length }}</span>
+                    @if (submitted() && questionsHaveErrors()) {
+                    <mat-icon class="tab-alert" aria-label="Há itens para corrigir">error</mat-icon>
+                    }
+                </span>
+            </ng-template>
+
+            <div class="tab-body questions-layout" [class.locked]="locked()">
+                @if (!locked()) {
+                <section class="card bank-card">
+                    <div class="card-title-row">
+                        <h2>Banco de questões</h2>
+                        @if (!bankLoading() && !bankError()) {
+                        <span class="muted">{{ bankTotal() === 1 ? '1 questão encontrada' : bankTotal() + ' questões encontradas' }}</span>
+                        }
+                    </div>
+
+                    <app-question-search-bar (filtersChange)="onFiltersChange($event)" />
+
+                    @if (bankLoading()) {
+                    <p>Carregando questões...</p>
+                    } @else if (bankError()) {
+                    <p class="error-text">{{ bankError() }}</p>
+                    } @else if (bankQuestions().length === 0) {
+                    <p>Nenhuma questão encontrada.</p>
+                    } @else {
+                    <ul class="bank-list">
+                        @for (question of bankQuestions(); track question.id) {
+                        <li [class.added]="selectedIds().has(question.id)">
+                            <div class="selected-info">
+                                <div class="question-tags">
+                                    <span class="question-type">{{ typeLabel(question.questionType) }}</span>
+                                    <span class="tag">{{ difficultyLabel(question.difficulty) }}</span>
+                                    <span class="tag">{{ languageLabel(question.language) }}</span>
+                                </div>
+                                <p>{{ preview(question) }}</p>
+                            </div>
+
+                            <div class="bank-actions">
+                                <button type="button" class="icon-btn" (click)="openPreview(question.id)"
+                                    aria-label="Visualizar questão" title="Visualizar questão">
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+
+                                @if (selectedIds().has(question.id)) {
+                                <span class="added-tag">
+                                    <mat-icon>check</mat-icon>
+                                    Adicionada
+                                </span>
+                                } @else {
+                                <button type="button" class="secondary-button small" (click)="add(question)"
+                                    [disabled]="selected().length >= maxQuestions">
+                                    <mat-icon>add</mat-icon>
+                                    Adicionar
+                                </button>
+                                }
+                            </div>
+                        </li>
+                        }
+                    </ul>
+
+                    @if (bankTotalPages() > 1) {
+                    <div class="pagination">
+                        <button type="button" class="icon-btn" [disabled]="bankPage() === 0" (click)="changeBankPage(-1)"
+                            aria-label="Página anterior">
+                            <mat-icon>chevron_left</mat-icon>
+                        </button>
+                        <span>Página {{ bankPage() + 1 }} de {{ bankTotalPages() }}</span>
+                        <button type="button" class="icon-btn" [disabled]="bankPage() >= bankTotalPages() - 1"
+                            (click)="changeBankPage(1)" aria-label="Próxima página">
+                            <mat-icon>chevron_right</mat-icon>
+                        </button>
+                    </div>
+                    }
+                    }
+                </section>
+                }
+
+                <section class="card selected-card">
+                    <div class="card-title-row">
+                        <h2>Questões da lista</h2>
+                        <span class="badge">{{ selected().length }}/{{ maxQuestions }}</span>
+                    </div>
+
+                    @if (selected().length === 0) {
+                    <p>Nenhuma questão escolhida. Adicione questões do banco.</p>
+                    } @else {
+                    <ol class="selected-list">
+                        @for (question of selected(); track question.id; let index = $index, first = $first, last = $last) {
+                        <li>
+                            <span class="position">{{ index + 1 }}</span>
+                            <div class="selected-info">
+                                <span class="question-type">{{ typeLabel(question.questionType) }}</span>
+                                <p>{{ preview(question) }}</p>
+                            </div>
+
+                            <div class="selected-actions">
+                                <button type="button" class="icon-btn" (click)="openPreview(question.id)"
+                                    aria-label="Visualizar questão" title="Visualizar questão">
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                                @if (!locked()) {
+                                <button type="button" class="icon-btn" [disabled]="first" (click)="move(index, -1)"
+                                    aria-label="Mover para cima">
+                                    <mat-icon>arrow_upward</mat-icon>
+                                </button>
+                                <button type="button" class="icon-btn" [disabled]="last" (click)="move(index, 1)"
+                                    aria-label="Mover para baixo">
+                                    <mat-icon>arrow_downward</mat-icon>
+                                </button>
+                                <button type="button" class="icon-btn danger" (click)="remove(index)"
+                                    aria-label="Remover questão">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                                }
+                            </div>
+                        </li>
+                        }
+                    </ol>
+                    }
+                </section>
+            </div>
+        </mat-tab>
+    </mat-tab-group>
+
+    <footer class="form-footer">
+        @if (submitted() && errors().length > 0) {
+        <ul class="validation">
+            @for (message of errors(); track message) {
+            <li>{{ message }}</li>
+            }
+        </ul>
+        }
+
+        <div class="footer-actions">
+            <button type="button" class="secondary-button" (click)="goBack()">Cancelar</button>
+            @if (selectedTab() === 0) {
+            <button type="button" class="secondary-button" (click)="selectedTab.set(1)">
+                Escolher questões
+                <mat-icon>arrow_forward</mat-icon>
+            </button>
+            }
+            <button type="button" class="primary-button" [disabled]="saving()" (click)="save()">
+                {{ saving() ? 'Salvando...' : isEdit ? 'Salvar alterações' : 'Criar lista' }}
+            </button>
+        </div>
+    </footer>
+    }
+</section>
+
+<app-common-modal [isOpen]="previewOpen()" [title]="'Visualizar questão'" [showCancel]="false"
+    [confirmButtonText]="'Fechar'" (close)="closePreview()" (confirm)="closePreview()">
+    @if (previewLoading()) {
+    <p class="preview-state">Carregando questão...</p>
+    } @else if (previewError()) {
+    <p class="preview-state error-text">{{ previewError() }}</p>
+    } @else if (previewItem(); as item) {
+    <app-assignment-question class="preview-question" [item]="item" [showNumber]="false" />
+    }
+</app-common-modal>

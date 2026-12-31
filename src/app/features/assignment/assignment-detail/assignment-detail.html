@@ -1,0 +1,151 @@
+<section class="assignment-page">
+    <header class="page-header">
+        <div class="header-main">
+            <button type="button" class="back-button" (click)="goBack()">
+                <mat-icon>arrow_back</mat-icon>
+                Voltar para a turma
+            </button>
+
+            @if (assignment(); as current) {
+            <div class="page-title">
+                <span>LISTA DE QUESTÕES · {{ current.courseClassName }}</span>
+                <h1>{{ current.title }}</h1>
+                <p>Criada por {{ current.authorName }}</p>
+            </div>
+            }
+        </div>
+
+        @if (assignment(); as current) {
+        <div class="header-actions">
+            <button type="button" class="secondary-button" (click)="edit()">
+                <mat-icon>edit</mat-icon>
+                Editar
+            </button>
+            @if (current.availability === Availability.SCHEDULED) {
+            <button type="button" class="danger-button" (click)="deleteOpen.set(true)">
+                <mat-icon>delete</mat-icon>
+                Excluir
+            </button>
+            }
+        </div>
+        }
+    </header>
+
+    @if (loading()) {
+    <div class="state-card">Carregando lista...</div>
+    } @else if (error()) {
+    <div class="state-card error">
+        <span>{{ error() }}</span>
+        <button class="primary-button" type="button" (click)="fetchAssignment()">Tentar novamente</button>
+    </div>
+    } @else if (assignment(); as current) {
+
+    <section class="card">
+        <div class="badges">
+            <span class="badge" [class]="availabilityTone(current.availability)">
+                {{ availabilityLabels[current.availability] }}
+            </span>
+            <span class="badge mode">{{ modeLabels[current.correctionMode] }}</span>
+        </div>
+
+        @if (current.description) {
+        <p class="description">{{ current.description }}</p>
+        }
+
+        <div class="meta-grid">
+            <div>
+                <span>Abertura</span>
+                <strong>{{ formatDate(current.availableFrom) }}</strong>
+            </div>
+            <div>
+                <span>Prazo</span>
+                <strong>{{ formatDeadline(current.availableUntil) }}</strong>
+            </div>
+            <div>
+                <span>Questões</span>
+                <strong>{{ current.items.length }}</strong>
+            </div>
+            <div>
+                <span>Nota máxima</span>
+                <strong>{{ current.maxScore !== null ? formatScore(current.maxScore) : 'Sem nota' }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-title">
+            <h2>Respostas dos alunos</h2>
+            @if (!attemptsLoading() && !attemptsError()) {
+            <span class="summary">
+                {{ submittedCount() }}/{{ attempts().length }} enviaram
+                @if (pendingReviewCount() > 0) {
+                · <strong>{{ pendingReviewCount() }} aguardando correção</strong>
+                }
+            </span>
+            }
+        </div>
+
+        @if (attemptsLoading()) {
+        <p>Carregando respostas...</p>
+        } @else if (attemptsError()) {
+        <div class="inline-error">
+            <span>{{ attemptsError() }}</span>
+            <button class="secondary-button" type="button" (click)="fetchAttempts()">Tentar novamente</button>
+        </div>
+        } @else if (attempts().length === 0) {
+        <p>Nenhum aluno matriculado na turma.</p>
+        } @else {
+        <ul class="attempt-list">
+            @for (attempt of attempts(); track attempt.studentId) {
+            <li>
+                <div class="attempt-student">
+                    <strong>{{ attempt.studentName }}</strong>
+                    <span class="attempt-status" [class]="statusClass(attempt)">{{ statusLabel(attempt) }}</span>
+                    @if (attempt.pendingReviewCount > 0) {
+                    <span class="pending">
+                        {{ attempt.pendingReviewCount === 1 ? '1 questão para corrigir' : attempt.pendingReviewCount + ' questões para corrigir' }}
+                    </span>
+                    }
+                </div>
+
+                <div class="attempt-result">
+                    @if (attempt.correctCount !== null && attempt.totalCount !== null) {
+                    <span>{{ attempt.correctCount }}/{{ attempt.totalCount }} acertos</span>
+                    }
+                    @if (attempt.score !== null) {
+                    <span>Nota {{ formatScore(attempt.score) }}</span>
+                    }
+                    @if (attempt.submittedAt) {
+                    <small>Enviada em {{ formatDate(attempt.submittedAt) }}</small>
+                    }
+                </div>
+
+                @if (attempt.attemptId) {
+                <button type="button" class="secondary-button small" (click)="openAttempt(attempt)">
+                    <mat-icon>{{ attempt.pendingReviewCount > 0 ? 'rate_review' : 'visibility' }}</mat-icon>
+                    {{ attempt.pendingReviewCount > 0 ? 'Corrigir' : 'Ver' }}
+                </button>
+                }
+            </li>
+            }
+        </ul>
+        }
+    </section>
+
+    <section class="questions">
+        <h2>Questões e gabarito</h2>
+        @for (item of current.items; track item.id) {
+        <app-assignment-question [item]="item" />
+        }
+    </section>
+    }
+</section>
+
+<app-common-modal [isOpen]="deleteOpen()" [title]="'Excluir lista'"
+    [confirmButtonText]="deleting() ? 'Excluindo...' : 'Excluir'" [confirmDisabled]="deleting()"
+    (close)="deleteOpen.set(false)" (cancel)="deleteOpen.set(false)" (confirm)="confirmDelete()">
+    <p class="delete-text">
+        Deseja excluir a lista <strong>{{ assignment()?.title }}</strong>?
+        Ela ainda não abriu, então nenhum aluno respondeu.
+    </p>
+</app-common-modal>

@@ -9,6 +9,7 @@ import { DateFormatter, ScheduleFormatter } from '../../shared/common-functions/
 import { ClassStudents } from "./class-students/class-students";
 import { EditClassModal } from "./edit-class-modal/edit-class-modal";
 import { ClassUpcomingTab } from "./class-upcoming-tab/class-upcoming-tab";
+import { ClassAssignments } from "./class-assignments/class-assignments";
 import { AuthService } from "../../services/api-services/auth.service";
 import { Role } from "../../shared/enum/role.enum";
 
@@ -22,7 +23,7 @@ interface UpcomingTab {
 
 @Component({
     selector: 'app-view-class',
-    imports: [MatIconModule, MatTabsModule, ClassStudents, EditClassModal, ClassUpcomingTab],
+    imports: [MatIconModule, MatTabsModule, ClassStudents, EditClassModal, ClassUpcomingTab, ClassAssignments],
     templateUrl: './view-class.html',
     styleUrl: './view-class.scss',
 })
@@ -45,12 +46,6 @@ export class ViewClass implements OnInit {
     // Abas de conceitos que ainda não existem no sistema; mostram um estado "Em breve"
     readonly upcomingTabs: readonly UpcomingTab[] = [
         {
-            label: 'Questões',
-            icon: 'quiz',
-            title: 'Questões da turma',
-            description: 'Em breve você poderá reunir aqui as questões trabalhadas com a turma.'
-        },
-        {
             label: 'Provas',
             icon: 'assignment',
             title: 'Provas da turma',
@@ -72,6 +67,23 @@ export class ViewClass implements OnInit {
 
         const required = this.isActive() ? Role.HEADTEACHER : Role.PRINCIPAL
         return this.authService.hasPermissionInCompany(course.companyId, required)
+    })
+
+    // Mesma regra do backend para as listas de questões: professor responsável pela turma ou coordenador+
+    canManageAssignments = computed(() => {
+        const course = this.course()
+        if (!course) return false
+
+        if (this.authService.hasPermissionInCompany(course.companyId, Role.HEADTEACHER)) return true
+
+        return this.authService.roleInCompany(course.companyId) === Role.TEACHER
+            && course.teacher?.id === this.authService.user()?.id
+    })
+
+    // Quem não gerencia só vê as listas se estiver matriculado na turma
+    isEnrolled = computed(() => {
+        const userId = this.authService.user()?.id
+        return !!userId && (this.course()?.students ?? []).some(student => student.id === userId)
     })
 
     availableSeats = computed(() => {

@@ -1,0 +1,157 @@
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+// Card da questão: enunciado em três partes, como no banco de questões
+:host {
+    @include card(20px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    color: $text-primary;
+}
+
+.question-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.question-number {
+    color: $primary;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.question-type {
+    color: $text-secondary;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.question-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+
+    h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 750;
+    }
+
+    p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .footer {
+        color: $text-secondary;
+        font-size: 13px;
+    }
+}
+
+.alternatives {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.alternative {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background: $surface;
+    color: $text-primary;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: left;
+    overflow-wrap: anywhere;
+    transition: border-color $transition, background $transition;
+
+    .letter {
+        flex-shrink: 0;
+        color: $text-secondary;
+        font-weight: 800;
+    }
+
+    .alt-icon {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        margin-left: auto;
+        font-size: 20px;
+    }
+
+    &.selectable {
+        cursor: pointer;
+
+        &:hover {
+            border-color: $primary;
+        }
+    }
+
+    &.chosen {
+        border-color: $primary;
+        background: $surface-soft;
+
+        .alt-icon {
+            color: $primary;
+        }
+    }
+
+    &.correct {
+        border-color: map.get($tones, green, border);
+        background: map.get($tones, green, background);
+
+        .alt-icon {
+            color: $success;
+        }
+    }
+
+    &.wrong {
+        border-color: map.get($tones, red, border);
+        background: map.get($tones, red, background);
+
+        .alt-icon {
+            color: $danger;
+        }
+    }
+}
+
+.expected-answer {
+    padding: 10px 14px;
+    border-radius: $radius-md;
+    background: map.get($tones, green, background);
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+
+    span {
+        display: block;
+        margin-bottom: 4px;
+        color: map.get($tones, green, text);
+        font-size: 12px;
+        font-weight: 800;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    :host {
+        padding: 16px;
+    }
+}

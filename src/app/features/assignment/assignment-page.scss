@@ -1,0 +1,296 @@
+// Estilos comuns às páginas de listas de questões (formulário, detalhe, resposta e correção)
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+:host {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.assignment-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    border-radius: $radius-xl;
+    background: $lavender;
+    color: $text-primary;
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 4px 0;
+}
+
+.header-main {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.page-title {
+    @include page-heading;
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+        color: $primary;
+    }
+}
+
+.state-card {
+    @include card(20px);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: $text-secondary;
+
+    &.error {
+        color: $danger;
+    }
+}
+
+.primary-button {
+    @include pill-button;
+}
+
+.secondary-button {
+    @include pill-button;
+
+    border: 1px solid $border-strong;
+    background: $surface;
+    color: $text-primary;
+
+    &:hover:not(:disabled) {
+        border-color: $primary;
+        background: $surface;
+        color: $primary;
+    }
+
+    &:disabled {
+        background: $surface;
+        color: $text-tertiary;
+    }
+}
+
+.danger-button {
+    @include pill-button;
+
+    border: 1px solid map.get($tones, red, border);
+    background: $surface;
+    color: $danger;
+
+    &:hover:not(:disabled) {
+        @include tone(red);
+    }
+
+    &:disabled {
+        background: $surface;
+        color: $text-tertiary;
+    }
+}
+
+.card {
+    @include card(24px);
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+
+    h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 750;
+    }
+
+    > p {
+        margin: 0;
+        color: $text-secondary;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+}
+
+.notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: $radius-md;
+    font-size: 14px;
+    line-height: 1.5;
+
+    mat-icon {
+        flex-shrink: 0;
+    }
+
+    &.info {
+        @include tone(purple);
+    }
+
+    &.success {
+        @include tone(green);
+    }
+
+    &.warning {
+        @include tone(yellow);
+    }
+
+    &.danger {
+        @include tone(red);
+    }
+}
+
+.badge {
+    @include badge;
+
+    &.scheduled {
+        @include tone(yellow);
+    }
+
+    &.open {
+        @include tone(green);
+    }
+
+    &.closed {
+        @include tone(red);
+    }
+
+    &.mode {
+        @include tone(blue);
+    }
+}
+
+.meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+
+    > div {
+        padding: 10px 14px;
+        border-radius: $radius-md;
+        background: $surface-soft;
+    }
+
+    span {
+        display: block;
+        color: $text-secondary;
+        font-size: 12px;
+    }
+
+    strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+}
+
+.teacher-comment {
+    padding: 10px 14px;
+    border-left: 3px solid $primary;
+    border-radius: $radius-sm;
+    background: $surface-soft;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+
+    span {
+        display: block;
+        margin-bottom: 4px;
+        color: $primary;
+        font-size: 12px;
+        font-weight: 800;
+    }
+}
+
+.result-tag {
+    @include badge;
+
+    &.correct {
+        @include tone(green);
+    }
+
+    &.wrong {
+        @include tone(red);
+    }
+
+    &.pending {
+        @include tone(yellow);
+    }
+}
+
+textarea,
+input[type='text'],
+input[type='number'],
+input[type='datetime-local'] {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-sm;
+    background: $surface;
+    color: $text-primary;
+    font: inherit;
+    font-size: 14px;
+
+    &:focus {
+        border-color: $primary;
+        outline: none;
+        box-shadow: $focus-ring;
+    }
+
+    &:disabled {
+        background: $surface-soft;
+        color: $text-secondary;
+    }
+}
+
+textarea {
+    resize: vertical;
+    line-height: 1.5;
+}
+
+@media (max-width: $breakpoint-sm) {
+    .assignment-page {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+}

@@ -1,0 +1,144 @@
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.review-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(280px, 1.2fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.questions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.review-panel {
+    position: sticky;
+    top: 12px;
+}
+
+.student-answer {
+    padding: 10px 14px;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+
+    span {
+        display: block;
+        margin-bottom: 4px;
+        color: $text-secondary;
+        font-size: 12px;
+        font-weight: 800;
+    }
+}
+
+.review-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px dashed $border-strong;
+}
+
+.grade-toggle {
+    display: flex;
+    gap: 8px;
+}
+
+.grade-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-secondary;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+    }
+
+    &.correct.active {
+        @include tone(green);
+
+        border-color: map.get($tones, green, border);
+    }
+
+    &.wrong.active {
+        @include tone(red);
+
+        border-color: map.get($tones, red, border);
+    }
+
+    &:hover:not(.active) {
+        border-color: $primary;
+        color: $primary;
+    }
+}
+
+.result-numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 14px;
+        border-radius: $radius-md;
+        background: $surface-soft;
+    }
+
+    span {
+        color: $text-secondary;
+        font-size: 12px;
+    }
+
+    strong {
+        font-size: 24px;
+        font-weight: 800;
+
+        small {
+            color: $text-secondary;
+            font-size: 14px;
+            font-weight: 700;
+        }
+    }
+}
+
+.hint {
+    margin: 0;
+    color: map.get($tones, yellow, text);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.general-label {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+@media (max-width: $breakpoint-md) {
+    .review-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .review-panel {
+        position: static;
+    }
+}

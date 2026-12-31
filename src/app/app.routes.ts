@@ -171,6 +171,41 @@ export const routes: Routes = [
                     import('./features/my-classes/my-classes')
                         .then(m => m.MyClasses)
             },
+            // Listas de questões da turma: rotas mais específicas antes de classes/:classId
+            {
+                path: 'classes/:classId/assignment/new',
+                canActivate: [roleGuard([Role.TEACHER])],
+                loadComponent: () =>
+                    import('./features/assignment/assignment-form/assignment-form')
+                        .then(m => m.AssignmentForm)
+            },
+            {
+                path: 'classes/:classId/assignment/:assignmentId/edit',
+                canActivate: [roleGuard([Role.TEACHER])],
+                loadComponent: () =>
+                    import('./features/assignment/assignment-form/assignment-form')
+                        .then(m => m.AssignmentForm)
+            },
+            {
+                path: 'classes/:classId/assignment/:assignmentId/attempt/:attemptId',
+                canActivate: [roleGuard([Role.TEACHER])],
+                loadComponent: () =>
+                    import('./features/assignment/assignment-review/assignment-review')
+                        .then(m => m.AssignmentReview)
+            },
+            {
+                path: 'classes/:classId/assignment/:assignmentId/answer',
+                loadComponent: () =>
+                    import('./features/assignment/assignment-answer/assignment-answer')
+                        .then(m => m.AssignmentAnswer)
+            },
+            {
+                path: 'classes/:classId/assignment/:assignmentId',
+                canActivate: [roleGuard([Role.TEACHER])],
+                loadComponent: () =>
+                    import('./features/assignment/assignment-detail/assignment-detail')
+                        .then(m => m.AssignmentDetail)
+            },
             {
                 path: 'classes/:classId',
                 loadComponent: () =>

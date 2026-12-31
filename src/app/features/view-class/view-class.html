@@ -157,7 +157,19 @@
             </ng-template>
         </mat-tab>
 
-        <!-- QUESTÕES, PROVAS E MATERIAIS: conceitos ainda não existem no sistema -->
+        <!-- LISTAS DE QUESTÕES -->
+        @if (canManageAssignments() || isEnrolled()) {
+        <mat-tab label="Questões">
+            <ng-template matTabContent>
+                <div class="tab-content">
+                    <app-class-assignments [classId]="classId()" [canManage]="canManageAssignments()"
+                        [classActive]="isActive()" />
+                </div>
+            </ng-template>
+        </mat-tab>
+        }
+
+        <!-- PROVAS E MATERIAIS: conceitos ainda não existem no sistema -->
         @for (tab of upcomingTabs; track tab.label) {
         <mat-tab [label]="tab.label">
             <ng-template matTabContent>

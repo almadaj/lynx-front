@@ -1,0 +1,147 @@
+<section class="assignments-container">
+    <header class="assignments-header">
+        <div>
+            <h2>Listas de questões</h2>
+            <p>
+                @if (canManage()) {
+                Monte listas com questões do banco e acompanhe as respostas dos alunos.
+                } @else {
+                Listas indicadas pelo professor para você praticar.
+                }
+            </p>
+        </div>
+
+        @if (canManage() && classActive()) {
+        <button class="new-btn" type="button" (click)="create()">
+            <mat-icon>playlist_add</mat-icon>
+            Nova lista
+        </button>
+        }
+    </header>
+
+    @if (loading()) {
+    <div class="loading-state">
+        <p>Carregando listas...</p>
+    </div>
+    } @else if (error()) {
+    <div class="error-state">
+        {{ error() }}
+        <button type="button" (click)="fetchAssignments()">Tentar novamente</button>
+    </div>
+    } @else if (assignments().length === 0) {
+    <div class="empty-state">
+        <div class="empty-icon">
+            <mat-icon>quiz</mat-icon>
+        </div>
+        <p>
+            @if (canManage()) {
+            Nenhuma lista criada para esta turma.
+            } @else {
+            Nenhuma lista disponível no momento.
+            }
+        </p>
+    </div>
+    } @else {
+    <div class="view-toggle" role="tablist" aria-label="Situação das listas">
+        @for (group of groups(); track group.key) {
+        <button type="button" role="tab" [class.active]="view() === group.key"
+            [attr.aria-selected]="view() === group.key" (click)="view.set(group.key)">
+            {{ group.label }}
+            <span class="count">{{ group.count }}</span>
+        </button>
+        }
+    </div>
+
+    @if (visibleAssignments().length === 0) {
+    <div class="empty-state">
+        <div class="empty-icon">
+            <mat-icon>{{ view() === 'open' ? 'event_available' : view() === 'answered' ? 'task_alt' : 'event_busy' }}</mat-icon>
+        </div>
+        <p>{{ emptyMessages[view()] }}</p>
+    </div>
+    } @else {
+    <ul class="assignment-list">
+        @for (assignment of visibleAssignments(); track assignment.id) {
+        <li class="assignment-row">
+            <div class="assignment-icon">
+                <mat-icon>quiz</mat-icon>
+            </div>
+
+            <div class="assignment-info">
+                <div class="title-line">
+                    <h3>{{ assignment.title }}</h3>
+                    <span class="badge" [class]="availabilityTone(assignment.availability)">
+                        {{ availabilityLabels[assignment.availability] }}
+                    </span>
+                </div>
+
+                <p class="meta">
+                    {{ assignment.itemCount === 1 ? '1 questão' : assignment.itemCount + ' questões' }}
+                    · {{ modeLabels[assignment.correctionMode] }}
+                    @if (assignment.availability === Availability.SCHEDULED) {
+                    · abre em {{ formatDate(assignment.availableFrom) }}
+                    } @else {
+                    · {{ assignment.availableUntil ? 'prazo ' + formatDate(assignment.availableUntil) : 'sem prazo' }}
+                    }
+                </p>
+
+                @if (!canManage()) {
+                <p class="attempt-line">
+                    @if (assignment.attemptStatus; as status) {
+                    <span class="attempt-status" [class]="status.toLowerCase()">{{ attemptLabels[status] }}</span>
+                    @if (status !== AttemptStatus.IN_PROGRESS) {
+                    <span>
+                        {{ assignment.correctCount }}/{{ assignment.itemCount }} acertos
+                        @if (assignment.score !== null) {
+                        · nota {{ formatScore(assignment.score) }}/{{ formatScore(assignment.maxScore) }}
+                        }
+                    </span>
+                    }
+                    } @else if (assignment.availability === Availability.CLOSED) {
+                    <span class="attempt-status missed">Não respondida</span>
+                    }
+                </p>
+                }
+            </div>
+
+            <div class="row-actions">
+                @if (canManage()) {
+                <button class="row-btn" type="button" (click)="open(assignment)"
+                    [attr.aria-label]="'Ver ' + assignment.title">
+                    <mat-icon>visibility</mat-icon>
+                    <span>Ver</span>
+                </button>
+                <button class="row-btn" type="button" (click)="edit(assignment)"
+                    [attr.aria-label]="'Editar ' + assignment.title">
+                    <mat-icon>edit</mat-icon>
+                    <span>Editar</span>
+                </button>
+                @if (assignment.availability === Availability.SCHEDULED) {
+                <button class="row-btn danger" type="button" (click)="toDelete.set(assignment)"
+                    [attr.aria-label]="'Excluir ' + assignment.title">
+                    <mat-icon>delete</mat-icon>
+                    <span>Excluir</span>
+                </button>
+                }
+                } @else if (studentAction(assignment); as action) {
+                <button class="row-btn primary" type="button" (click)="open(assignment)">
+                    <mat-icon>{{ action === 'Ver resultado' ? 'fact_check' : 'edit_note' }}</mat-icon>
+                    <span>{{ action }}</span>
+                </button>
+                }
+            </div>
+        </li>
+        }
+    </ul>
+    }
+    }
+</section>
+
+<app-common-modal [isOpen]="!!toDelete()" [title]="'Excluir lista'"
+    [confirmButtonText]="deleting() ? 'Excluindo...' : 'Excluir'" [confirmDisabled]="deleting()"
+    (close)="toDelete.set(null)" (cancel)="toDelete.set(null)" (confirm)="confirmDelete()">
+    <p class="delete-text">
+        Deseja excluir a lista <strong>{{ toDelete()?.title }}</strong>?
+        Ela ainda não abriu, então nenhum aluno respondeu.
+    </p>
+</app-common-modal>

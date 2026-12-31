@@ -1,0 +1,301 @@
+@use 'sass:map';
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.assignments-container {
+    @include card;
+
+    color: $text-primary;
+}
+
+.assignments-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    h2 {
+        margin: 0 0 4px;
+        font-size: 17px;
+        font-weight: 750;
+    }
+
+    p {
+        margin: 0;
+        color: $text-secondary;
+        font-size: 13px;
+    }
+}
+
+.new-btn {
+    @include pill-button;
+
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 13px;
+}
+
+.view-toggle {
+    display: inline-flex;
+    gap: 4px;
+    margin-bottom: 14px;
+    padding: 4px;
+    border-radius: $radius-pill;
+    background: $surface-soft;
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border: 0;
+        border-radius: $radius-pill;
+        background: transparent;
+        color: $text-secondary;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background $transition, color $transition;
+
+        &:hover:not(.active) {
+            color: $primary;
+        }
+
+        &.active {
+            background: $surface;
+            color: $text-primary;
+            box-shadow: 0 1px 4px rgba(32, 35, 74, 0.08);
+        }
+    }
+
+    .count {
+        min-width: 20px;
+        padding: 1px 6px;
+        border-radius: $radius-pill;
+        background: $tag-background;
+        color: $primary;
+        font-size: 11px;
+        text-align: center;
+    }
+}
+
+.assignment-list {
+    margin: 0;
+    padding: 0;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    list-style: none;
+    overflow: hidden;
+}
+
+.assignment-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    transition: background $transition;
+
+    & + & {
+        border-top: 1px solid $border;
+    }
+
+    &:hover {
+        background: $surface-soft;
+    }
+}
+
+.assignment-icon {
+    @include icon-blob(40px, 22px, $radius-md);
+}
+
+.assignment-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    h3 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    p {
+        margin: 0;
+        color: $text-secondary;
+        font-size: 12px;
+    }
+}
+
+.title-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.badge {
+    @include badge;
+
+    padding: 3px 10px;
+
+    &.scheduled {
+        @include tone(yellow);
+    }
+
+    &.open {
+        @include tone(green);
+    }
+
+    &.closed {
+        @include tone(red);
+    }
+}
+
+.attempt-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.attempt-status {
+    @include badge;
+
+    padding: 3px 10px;
+
+    &.in_progress {
+        @include tone(blue);
+    }
+
+    &.submitted {
+        @include tone(yellow);
+    }
+
+    &.graded {
+        @include tone(green);
+    }
+
+    &.missed {
+        @include tone(red);
+    }
+}
+
+.loading-state,
+.empty-state,
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 40px 24px;
+    border: 1px dashed $border-strong;
+    border-radius: $radius-md;
+    color: $text-secondary;
+    font-size: 14px;
+    text-align: center;
+
+    p {
+        margin: 0;
+    }
+}
+
+.empty-icon {
+    @include icon-blob(60px, 30px, 50%);
+}
+
+.error-state button {
+    padding: 8px 16px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $primary;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.row-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text-secondary;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color $transition, background $transition, border-color $transition;
+
+    mat-icon {
+        width: 16px;
+        height: 16px;
+        font-size: 16px;
+    }
+
+    &:hover {
+        border-color: $primary;
+        color: $primary;
+    }
+
+    &.primary {
+        border-color: $navy;
+        background: $navy;
+        color: $surface;
+
+        &:hover {
+            background: $navy-hover;
+            color: $surface;
+        }
+    }
+
+    &.danger:hover {
+        @include tone(red);
+
+        border-color: map.get($tones, red, border);
+    }
+}
+
+.delete-text {
+    margin: 0;
+    color: $text-secondary;
+    font-size: 14px;
+    line-height: 1.6;
+
+    strong {
+        color: $text-primary;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .assignments-container {
+        padding: 16px;
+    }
+
+    .assignment-row {
+        flex-wrap: wrap;
+    }
+
+    .assignment-icon {
+        display: none;
+    }
+
+    .row-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
