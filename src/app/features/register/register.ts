@@ -229,7 +229,9 @@ export class Register {
                     return
                 }
 
-                this.errorMessage.set(error.error.message)
+                this.errorMessage.set(
+                    error.error?.error ?? 'Não foi possível concluir o cadastro. Tente novamente.'
+                )
             }
         })
     }
@@ -258,7 +260,7 @@ export class Register {
                 error: error => {
                     console.error('Erro ao enviar foto:', error)
                     this.photoUploadError.set(
-                        error.error?.message ?? 'Não foi possível enviar sua foto. Tente novamente.'
+                        error.error?.error ?? 'Não foi possível enviar sua foto. Tente novamente.'
                     )
                 }
             })

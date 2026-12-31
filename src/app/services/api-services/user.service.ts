@@ -18,10 +18,6 @@ export class UserService {
         return this.http.get<UserResponseDTO>(`${this.apiUrl}/user/${userId}`);
     }
 
-    findByEmail(email: string): Observable<UserResponseDTO> {
-        return this.http.get<UserResponseDTO>(`${this.apiUrl}/user/email=${encodeURIComponent(email)}`);
-    }
-
     findMyInfo(): Observable<UserResponseDTO> {
         return this.http.get<UserResponseDTO>(`${this.apiUrl}/user/me`)
     }
@@ -41,7 +37,7 @@ export class UserService {
         return this.http.put<UserResponseDTO>(`${this.apiUrl}/user/me`, dto)
     }
 
-    deleteProfilePhoto(id: string): Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/user/${id}/photo`);
+    deleteProfilePhoto(): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/user/me/photo`);
     }
 }

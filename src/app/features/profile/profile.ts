@@ -98,9 +98,9 @@ export class Profile implements OnInit {
         this.toastService.success('Foto de perfil atualizada.')
         this.authService.me().subscribe()
       },
-      error: () => {
+      error: err => {
         this.uploadingPhoto.set(false)
-        this.toastService.error('Não foi possível atualizar a foto de perfil.')
+        this.toastService.error(err?.error?.error ?? 'Não foi possível atualizar a foto de perfil.')
       }
     })
   }
@@ -125,17 +125,15 @@ export class Profile implements OnInit {
   }
 
   confirmRemovePhoto(): void {
-    const userId = this.user()?.id
-
     this.closeRemovePhotoModal()
 
-    if (!userId) {
+    if (!this.user()) {
       return
     }
 
     this.removingPhoto.set(true)
 
-    this.userService.deleteProfilePhoto(userId).subscribe({
+    this.userService.deleteProfilePhoto().subscribe({
       next: () => {
         this.user.update(user => user ? { ...user, profilePhoto: '' } : user)
         this.removingPhoto.set(false)

@@ -27,7 +27,7 @@
                 [attr.aria-label]="uploadingPhoto() ? 'Enviando foto' : 'Alterar foto'"
                 [title]="uploadingPhoto() ? 'Enviando...' : 'Alterar foto'">
                 <mat-icon>{{ uploadingPhoto() ? 'hourglass_empty' : 'edit' }}</mat-icon>
-                <input type="file" accept="image/*" hidden [disabled]="photoBusy()"
+                <input type="file" accept="image/png,image/jpeg" hidden [disabled]="photoBusy()"
                     (change)="onPhotoSelected($event)" />
             </label>
         </div>

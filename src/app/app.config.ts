@@ -4,6 +4,7 @@ import { routes } from "./app.routes";
 import { provideClientHydration, withEventReplay } from "@angular/platform-browser";
 import { provideHttpClient, withFetch, withInterceptors } from "@angular/common/http";
 import { credentialsInterceptor } from "./core/interceptor/credentials.interceptor";
+import { csrfHeaderInterceptor } from "./core/interceptor/csrf-header.interceptor";
 import { authErrorInterceptor } from "./core/interceptor/auth-error.interceptor";
 import { authInterceptor } from "./core/interceptor/auth.interceptor";
 import { mockApiInterceptor } from "./core/interceptor/mock-api.interceptor";
@@ -22,6 +23,7 @@ export const appConfig: ApplicationConfig = {
       withFetch(),
       withInterceptors([
         credentialsInterceptor,
+        csrfHeaderInterceptor,
         authErrorInterceptor,
         authInterceptor,
         mockApiInterceptor
