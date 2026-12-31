@@ -1,6 +1,6 @@
 import { computed, Injectable, signal, PLATFORM_ID, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { catchError, finalize, Observable, of, shareReplay, switchMap, tap } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { catchError, finalize, Observable, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { LoginRequestDTO, RegisterRequestDTO } from '../../models/auth.model';
 import { environment } from '../../environments/environment';
 import { Router } from '@angular/router';
@@ -201,6 +201,16 @@ export class AuthService {
 
         if (!this.initialization$) {
             this.initialization$ = this.me().pipe(
+                // Após um reload com o access token já expirado, o refresh token ainda pode estar válido.
+                catchError((error: unknown) => {
+                    if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
+                        return throwError(() => error)
+                    }
+
+                    return this.refresh().pipe(
+                        switchMap(() => this.me())
+                    )
+                }),
                 catchError(() => of(null)),
                 shareReplay(1)
             )
