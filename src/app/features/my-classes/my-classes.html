@@ -15,11 +15,21 @@
             }
         </header>
         @if (isModalNovaTurmaOpen()) {
-        <app-new-class-modal [isOpen]="true" (close)="closeModal()"
+        <app-new-class-modal [isOpen]="true" (close)="closeModal()" (created)="reloadCourses()"
             [autorizedCompanies]="userCompanies()" />
         }
         @if (editingClassId(); as classId) {
         <app-edit-class-modal [classId]="classId" (saved)="onClassSaved()" (close)="editingClassId.set(null)" />
+        }
+        @if (classToDelete(); as course) {
+        <app-common-modal [isOpen]="true" title="Excluir turma"
+            [confirmButtonText]="deletingClass() ? 'Excluindo...' : 'Excluir turma'" [confirmDisabled]="deletingClass()"
+            (close)="closeDeleteModal()" (cancel)="closeDeleteModal()" (confirm)="confirmDeleteClass()">
+            <p class="delete-text">
+                Deseja excluir a turma <strong>{{ course.name }} {{ course.level }}</strong>?
+                As listas de questões da turma também serão excluídas. Essa ação não poderá ser desfeita.
+            </p>
+        </app-common-modal>
         }
         @if (canFilterStatus()) {
         <div class="status-filters" role="group" aria-label="Filtrar turmas por situação">
@@ -69,6 +79,9 @@
                     <button class="action-btn" type="button" (click)="viewClass(course.id)">Ver</button>
                     @if (canEdit(course)) {
                     <button class="action-btn" type="button" (click)="editClass(course.id)">Editar</button>
+                    }
+                    @if (canDelete(course)) {
+                    <button class="action-btn danger" type="button" (click)="classToDelete.set(course)">Excluir</button>
                     }
                 </div>
             </div>

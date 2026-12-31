@@ -36,6 +36,11 @@ export class CourseClassService {
         return this.http.patch<CourseClassResponseDTO>(`${this.apiUrl}/${id}`, dto)
     }
 
+    // Backend recusa turma com alunos; as listas da turma são removidas junto
+    delete(id: string): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`)
+    }
+
     addStudents(id: string, userIds: string[]): Observable<void> {
         return this.http.post<void>(`${this.apiUrl}/${id}/students`, { userIds })
     }

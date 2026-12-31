@@ -168,13 +168,15 @@
                         <mat-icon>visibility</mat-icon>
                     </button>
 
-                    <button type="button" class="edit-button" (click)="editQuestion(question)">
+                    @if (canManage(question)) {
+                    <button type="button" class="edit-button" title="Editar" (click)="editQuestion(question)">
                         <mat-icon>edit</mat-icon>
                     </button>
 
                     <button class="delete-action" title="Excluir" (click)="openDeleteModal(question.id)">
                         <mat-icon>delete_outline</mat-icon>
                     </button>
+                    }
                 </div>
 
             </article>
