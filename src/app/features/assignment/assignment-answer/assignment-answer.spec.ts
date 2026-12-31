@@ -189,7 +189,7 @@ describe('AssignmentAnswer', () => {
 
         component.onChoose(current.items[0], 'alt-2')
         http.expectOne(`${apiUrl}/attempt/att-1/answer/i-1`).flush(
-            { message: 'O prazo da lista terminou' },
+            { error: 'O prazo da lista terminou' },
             { status: 400, statusText: 'Bad Request' }
         )
 

@@ -239,7 +239,7 @@ export class LearningProfileEditModal implements OnChanges {
       },
       error: err => {
         this.isSubmitting.set(false)
-        this.toastService.error(err?.error?.message ?? 'Não foi possível atualizar seus interesses de aprendizagem.')
+        this.toastService.error(err?.error?.error ?? 'Não foi possível atualizar seus interesses de aprendizagem.')
       }
     })
   }

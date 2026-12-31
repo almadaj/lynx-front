@@ -136,7 +136,7 @@ export class MyClasses implements OnInit {
       error: (err) => {
         console.error('Erro ao excluir turma', err)
         this.deletingClass.set(false)
-        this.toast.error(err?.error?.message ?? 'Não foi possível excluir a turma.')
+        this.toast.error(err?.error?.error ?? 'Não foi possível excluir a turma.')
       }
     })
   }

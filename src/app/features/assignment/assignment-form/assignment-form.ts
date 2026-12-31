@@ -401,7 +401,7 @@ export class AssignmentForm {
             error: err => {
                 console.error('Erro ao salvar lista:', err)
                 this.saving.set(false)
-                this.toast.error(err?.error?.message ?? 'Não foi possível salvar a lista. Tente novamente.')
+                this.toast.error(err?.error?.error ?? 'Não foi possível salvar a lista. Tente novamente.')
             }
         })
     }

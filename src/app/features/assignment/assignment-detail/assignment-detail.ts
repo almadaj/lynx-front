@@ -130,7 +130,7 @@ export class AssignmentDetail {
                 console.error('Erro ao excluir lista:', err)
                 this.deleting.set(false)
                 this.deleteOpen.set(false)
-                this.toast.error(err?.error?.message ?? 'Não foi possível excluir a lista. Tente novamente.')
+                this.toast.error(err?.error?.error ?? 'Não foi possível excluir a lista. Tente novamente.')
             }
         })
     }

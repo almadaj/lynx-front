@@ -16,7 +16,8 @@
 </head>
 
 <body>
-  <app-root></app-root>
+  <!-- O placeholder é trocado por um nonce aleatório a cada requisição em src/server.ts. -->
+  <app-root ngCspNonce="__PLOOMI_CSP_NONCE__"></app-root>
 </body>
 
 </html>

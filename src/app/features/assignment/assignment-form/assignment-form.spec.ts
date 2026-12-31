@@ -106,7 +106,7 @@ describe('AssignmentForm', () => {
         fixture.detectChanges()
 
         component.onFiltersChange({
-            search: 'past', difficulty: 'EASY', questionType: 'MULTIPLE_CHOICE', language: 'ENGLISH', privacy: '1'
+            search: 'past', difficulty: 'EASY', questionType: 'MULTIPLE_CHOICE', language: 'ENGLISH', privacy: '1', author: ''
         })
 
         const request = http.expectOne(candidate => candidate.url === bankUrl)

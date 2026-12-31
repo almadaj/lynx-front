@@ -160,7 +160,7 @@ export class AssignmentReview {
             error: err => {
                 console.error('Erro ao salvar correção:', err)
                 this.saving.set(false)
-                this.toast.error(err?.error?.message ?? 'Não foi possível salvar a correção. Tente novamente.')
+                this.toast.error(err?.error?.error ?? 'Não foi possível salvar a correção. Tente novamente.')
             }
         })
     }

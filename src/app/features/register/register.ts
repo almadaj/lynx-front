@@ -161,8 +161,8 @@ export class Register {
             return
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            this.photoUploadError.set('A imagem deve ter no máximo 5 MB.')
+        if (file.size > 3 * 1024 * 1024) {
+            this.photoUploadError.set('A imagem deve ter no máximo 3 MB.')
             input.value = ''
             return
         }
@@ -229,7 +229,9 @@ export class Register {
                     return
                 }
 
-                this.errorMessage.set(error.error.message)
+                this.errorMessage.set(
+                    error.error?.error ?? 'Não foi possível concluir o cadastro. Tente novamente.'
+                )
             }
         })
     }
@@ -258,7 +260,7 @@ export class Register {
                 error: error => {
                     console.error('Erro ao enviar foto:', error)
                     this.photoUploadError.set(
-                        error.error?.message ?? 'Não foi possível enviar sua foto. Tente novamente.'
+                        error.error?.error ?? 'Não foi possível enviar sua foto. Tente novamente.'
                     )
                 }
             })

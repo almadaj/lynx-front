@@ -114,7 +114,7 @@ export class AddStudentsModal implements OnInit {
                     console.error('Erro ao adicionar alunos', err)
                     this.saving.set(false)
                     this.errorMessage.set(
-                        err?.error?.message ?? 'Não foi possível adicionar os alunos. Tente novamente.'
+                        err?.error?.error ?? 'Não foi possível adicionar os alunos. Tente novamente.'
                     )
                 }
             })

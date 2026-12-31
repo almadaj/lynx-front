@@ -148,7 +148,7 @@ export class CompanyEditModal implements OnChanges {
       },
       error: err => {
         this.isSubmitting.set(false)
-        this.toastService.error(err?.error?.message ?? 'Não foi possível atualizar a instituição.')
+        this.toastService.error(err?.error?.error ?? 'Não foi possível atualizar a instituição.')
       }
     })
   }

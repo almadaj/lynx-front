@@ -10,7 +10,7 @@ import { CommonModal } from '../../shared/common-modal/common-modal'
 import { PersonalInfoCard } from './personal-info-card/personal-info-card'
 import { LearningProfileCard } from './learning-profile-card/learning-profile-card'
 
-const MAX_PHOTO_SIZE_IN_BYTES = 5 * 1024 * 1024
+const MAX_PHOTO_SIZE_IN_BYTES = 3 * 1024 * 1024
 
 @Component({
   selector: 'app-profile',
@@ -83,7 +83,7 @@ export class Profile implements OnInit {
     }
 
     if (file.size > MAX_PHOTO_SIZE_IN_BYTES) {
-      this.toastService.error('A imagem deve ter no máximo 5 MB.')
+      this.toastService.error('A imagem deve ter no máximo 3 MB.')
       return
     }
 
@@ -98,9 +98,9 @@ export class Profile implements OnInit {
         this.toastService.success('Foto de perfil atualizada.')
         this.authService.me().subscribe()
       },
-      error: () => {
+      error: err => {
         this.uploadingPhoto.set(false)
-        this.toastService.error('Não foi possível atualizar a foto de perfil.')
+        this.toastService.error(err?.error?.error ?? 'Não foi possível atualizar a foto de perfil.')
       }
     })
   }
@@ -125,17 +125,15 @@ export class Profile implements OnInit {
   }
 
   confirmRemovePhoto(): void {
-    const userId = this.user()?.id
-
     this.closeRemovePhotoModal()
 
-    if (!userId) {
+    if (!this.user()) {
       return
     }
 
     this.removingPhoto.set(true)
 
-    this.userService.deleteProfilePhoto(userId).subscribe({
+    this.userService.deleteProfilePhoto().subscribe({
       next: () => {
         this.user.update(user => user ? { ...user, profilePhoto: '' } : user)
         this.removingPhoto.set(false)

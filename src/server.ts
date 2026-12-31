@@ -5,7 +5,54 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
+
+/**
+ * Placeholder definido em `ngCspNonce` no index.html. O build copia esse valor para o atributo
+ * `nonce` de todos os <script>/<style>, e cada resposta HTML o troca por um nonce novo.
+ */
+const CSP_NONCE_PLACEHOLDER = '__PLOOMI_CSP_NONCE__';
+const VITE_CLIENT_SCRIPT = '<script type="module" src="/@vite/client">';
+
+function buildContentSecurityPolicy(nonce: string): string {
+  return [
+    // Só executa scripts com o nonce desta resposta; 'strict-dynamic' libera os chunks
+    // carregados por eles (lazy loading). style-src fica de fora por causa do Angular Material.
+    `script-src 'nonce-${nonce}' 'strict-dynamic'`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+  ].join('; ');
+}
+
+/**
+ * Troca o placeholder pelo nonce nas respostas HTML. O HTML passa a ser único por requisição,
+ * então não pode ser reaproveitado por cache ou ETag.
+ */
+async function applyCspNonce(response: Response, nonce: string): Promise<Response> {
+  if (!response.headers.get('content-type')?.includes('text/html')) {
+    return response;
+  }
+
+  // Tags que o build não marca com nonce e seriam bloqueadas por 'strict-dynamic':
+  // os <link rel="modulepreload"> e, só no `ng serve`, o cliente do Vite (live reload).
+  const html = (await response.text())
+    .replaceAll(CSP_NONCE_PLACEHOLDER, nonce)
+    .replaceAll('<link rel="modulepreload"', `<link rel="modulepreload" nonce="${nonce}"`)
+    .replace(VITE_CLIENT_SCRIPT, VITE_CLIENT_SCRIPT.replace('<script', `<script nonce="${nonce}"`));
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  headers.delete('etag');
+  headers.set('cache-control', 'no-store');
+
+  return new Response(html, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -28,14 +75,13 @@ app.disable('x-powered-by');
 
 /**
  * Security headers applied to every response (static files and rendered pages).
- * The CSP only covers directives that do not depend on inline scripts/styles,
- * so it does not interfere with Angular or Angular Material.
+ * Each request gets its own CSP nonce, which is injected into the HTML by applyCspNonce.
  */
 app.use((_req, res, next) => {
-  res.setHeader(
-    'Content-Security-Policy',
-    "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
-  );
+  const nonce = randomBytes(16).toString('base64');
+  res.locals['cspNonce'] = nonce;
+
+  res.setHeader('Content-Security-Policy', buildContentSecurityPolicy(nonce));
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -61,6 +107,9 @@ app.use(
 app.use((req, res, next) => {
   angularApp
     .handle(req)
+    .then((response) =>
+      response ? applyCspNonce(response, res.locals['cspNonce']) : null,
+    )
     .then((response) =>
       response ? writeResponseToNodeResponse(response, res) : next(),
     )

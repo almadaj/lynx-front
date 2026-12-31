@@ -87,7 +87,7 @@ export class ClassStudents implements OnInit {
                 console.error('Erro ao remover aluno:', err);
                 this.removing.set(false);
                 this.studentToRemove.set(null);
-                this.toast.error(err?.error?.message ?? 'Não foi possível remover o aluno. Tente novamente.');
+                this.toast.error(err?.error?.error ?? 'Não foi possível remover o aluno. Tente novamente.');
             }
         });
     }
