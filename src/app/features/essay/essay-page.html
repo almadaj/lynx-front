@@ -23,7 +23,7 @@
         }
     </header>
 
-    <app-essay-base-text-filters [showPrivate]="canAuthorBaseTexts()" (filtersChange)="onFiltersChange($event)" />
+    <app-essay-base-text-filters [canAuthor]="canAuthorBaseTexts()" (filtersChange)="onFiltersChange($event)" />
 
     @if (loading()) {
     <div class="state-card">Carregando textos de base...</div>

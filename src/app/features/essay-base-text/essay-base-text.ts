@@ -6,7 +6,8 @@ import {
     EssayBaseTextFilters,
     EssayBaseTextSummaryDTO,
     EssayCategoryDescription,
-    EssayRecommendedLevelDescription
+    EssayRecommendedLevelDescription,
+    EMPTY_ESSAY_BASE_TEXT_FILTERS
 } from '../../models/essay.model'
 import { AuthService } from '../../services/api-services/auth.service'
 import { EssayService } from '../../services/api-services/essay.service'
@@ -32,7 +33,7 @@ export class EssayBaseText {
     readonly loading = signal(false)
     readonly error = signal<string | null>(null)
     readonly pendingDeleteId = signal<string | null>(null)
-    readonly filters = signal<EssayBaseTextFilters>({ search: '', privacy: null })
+    readonly filters = signal<EssayBaseTextFilters>(EMPTY_ESSAY_BASE_TEXT_FILTERS)
 
     readonly categoryLabels = EssayCategoryDescription
     readonly languageLabels = LanguageDescription

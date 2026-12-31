@@ -8,7 +8,8 @@ import {
     EssayBaseTextSummaryDTO,
     EssayCategory,
     EssayQuotaDTO,
-    EssayRecommendedLevel
+    EssayRecommendedLevel,
+    EMPTY_ESSAY_BASE_TEXT_FILTERS
 } from '../../models/essay.model'
 import { Language } from '../../models/language.model'
 import { AuthService } from '../../services/api-services/auth.service'
@@ -128,17 +129,33 @@ describe('EssayPage', () => {
     it('searches by title and visibility on the API', () => {
         respond(quota(3))
 
-        component.onFiltersChange({ search: ' foot ', privacy: 1 })
+        component.onFiltersChange({ ...EMPTY_ESSAY_BASE_TEXT_FILTERS, search: ' foot ', privacy: 1 })
         http.expectOne(`${apiUrl}/base-text?search=foot&privacy=1`).flush([baseTexts[0]])
         fixture.detectChanges()
 
         expect(fixture.nativeElement.querySelectorAll('.base-text-row').length).toBe(1)
     })
 
+    it('sends category, language, level and author to the backend', () => {
+        respond(quota(3))
+
+        component.onFiltersChange({
+            ...EMPTY_ESSAY_BASE_TEXT_FILTERS,
+            category: EssayCategory.SPORTS,
+            language: Language.FRENCH,
+            recommendedLevel: EssayRecommendedLevel.B1_B2,
+            author: 'MINE'
+        })
+        http.expectOne(`${apiUrl}/base-text?category=SPORTS&language=FRENCH&recommendedLevel=B1_B2&author=MINE`).flush([])
+        fixture.detectChanges()
+
+        expect(fixture.nativeElement.querySelector('.state-card')?.textContent).toContain('Nenhum assunto encontrado')
+    })
+
     it('tells when no base text matches the filters', () => {
         respond(quota(3))
 
-        component.onFiltersChange({ search: 'xyz', privacy: null })
+        component.onFiltersChange({ ...EMPTY_ESSAY_BASE_TEXT_FILTERS, search: 'xyz' })
         http.expectOne(`${apiUrl}/base-text?search=xyz`).flush([])
         fixture.detectChanges()
 

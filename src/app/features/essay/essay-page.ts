@@ -14,7 +14,8 @@ import {
     EssayCategoryDescription,
     EssayQuotaDTO,
     EssayRecommendedLevel,
-    EssayRecommendedLevelDescription
+    EssayRecommendedLevelDescription,
+    EMPTY_ESSAY_BASE_TEXT_FILTERS
 } from '../../models/essay.model'
 import { Language } from '../../models/language.model'
 import { AuthService } from '../../services/api-services/auth.service'
@@ -42,15 +43,15 @@ export class EssayPage {
     readonly selectedBaseTextId = signal<string | null>(null)
     readonly loading = signal(false)
     readonly error = signal<string | null>(null)
-    readonly filters = signal<EssayBaseTextFilters>({ search: '', privacy: null })
+    readonly filters = signal<EssayBaseTextFilters>(EMPTY_ESSAY_BASE_TEXT_FILTERS)
     readonly aiStatus = EssayAiStatus
 
     // Privado é privado ao autor: só professor+ cria textos de base, então só ele tem privadas
     readonly canAuthorBaseTexts = computed(() => this.authService.hasPermission(Role.TEACHER))
 
     readonly hasActiveFilters = computed(() => {
-        const { search, privacy } = this.filters()
-        return !!search.trim() || privacy !== null
+        const { search, ...selects } = this.filters()
+        return !!search.trim() || Object.values(selects).some(value => value !== null)
     })
 
     // Modal com o texto de base completo, buscado só ao abrir
