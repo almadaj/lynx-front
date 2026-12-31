@@ -10,7 +10,7 @@ import { CommonModal } from '../../shared/common-modal/common-modal'
 import { PersonalInfoCard } from './personal-info-card/personal-info-card'
 import { LearningProfileCard } from './learning-profile-card/learning-profile-card'
 
-const MAX_PHOTO_SIZE_IN_BYTES = 5 * 1024 * 1024
+const MAX_PHOTO_SIZE_IN_BYTES = 3 * 1024 * 1024
 
 @Component({
   selector: 'app-profile',
@@ -83,7 +83,7 @@ export class Profile implements OnInit {
     }
 
     if (file.size > MAX_PHOTO_SIZE_IN_BYTES) {
-      this.toastService.error('A imagem deve ter no máximo 5 MB.')
+      this.toastService.error('A imagem deve ter no máximo 3 MB.')
       return
     }
 

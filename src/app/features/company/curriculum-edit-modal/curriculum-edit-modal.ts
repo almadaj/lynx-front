@@ -182,7 +182,7 @@ export class CurriculumEditModal implements OnChanges {
       },
       error: err => {
         this.isSubmitting.set(false)
-        this.toastService.error(err?.error?.message ?? 'Não foi possível atualizar a matriz curricular.')
+        this.toastService.error(err?.error?.error ?? 'Não foi possível atualizar a matriz curricular.')
       }
     })
   }

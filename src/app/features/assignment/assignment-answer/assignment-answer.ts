@@ -143,7 +143,7 @@ export class AssignmentAnswer {
             error: err => {
                 console.error('Erro ao iniciar lista:', err)
                 this.starting.set(false)
-                this.toast.error(err?.error?.message ?? 'Não foi possível iniciar a lista. Tente novamente.')
+                this.toast.error(err?.error?.error ?? 'Não foi possível iniciar a lista. Tente novamente.')
             }
         })
     }
@@ -241,8 +241,8 @@ export class AssignmentAnswer {
     }
 
     // Prazo vencido: o backend já fechou a tentativa, então recarrega para mostrar o resultado
-    private handleError(err: { error?: { message?: string } }, fallback: string): void {
-        const message = err?.error?.message
+    private handleError(err: { error?: { error?: string } }, fallback: string): void {
+        const message = err?.error?.error
         this.toast.error(message ?? fallback)
 
         if (message === DEADLINE_MESSAGE || message === 'A lista já foi enviada') {

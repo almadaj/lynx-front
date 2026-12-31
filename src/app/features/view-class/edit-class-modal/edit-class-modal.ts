@@ -122,7 +122,7 @@ export class EditClassModal implements OnInit {
                     console.error('Erro ao atualizar turma', err)
                     this.saving.set(false)
                     this.errorMessage.set(
-                        err?.error?.message ?? 'Não foi possível salvar as alterações. Tente novamente.'
+                        err?.error?.error ?? 'Não foi possível salvar as alterações. Tente novamente.'
                     )
                 }
             })

@@ -133,7 +133,7 @@ export class SocialNetworkModal implements OnInit, OnChanges {
       error: err => {
         console.error('Erro ao salvar rede social', err);
         this.submitError.set(
-          err?.error?.message
+          err?.error?.error
           ?? 'Não foi possível salvar a rede social.'
         );
         this.isSubmitting.set(false);

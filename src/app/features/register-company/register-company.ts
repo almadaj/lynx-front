@@ -186,7 +186,7 @@ export class RegisterCompanyComponent implements OnInit {
                     console.error('Erro ao cadastrar empresa', error);
 
                     this.submitError.set(
-                        error?.error?.message
+                        error?.error?.error
                         ?? 'Não foi possível cadastrar a instituição. Tente novamente.'
                     );
                 }

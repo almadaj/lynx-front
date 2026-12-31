@@ -173,7 +173,7 @@ export class NewClassModal {
                 error: err => {
                     console.error('Erro ao criar turma', err);
                     this.errorMessage.set(
-                        err?.error?.message ?? 'Não foi possível criar a turma. Tente novamente.'
+                        err?.error?.error ?? 'Não foi possível criar a turma. Tente novamente.'
                     );
                 }
             });

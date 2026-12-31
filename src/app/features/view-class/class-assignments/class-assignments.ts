@@ -154,7 +154,7 @@ export class ClassAssignments implements OnInit {
                 console.error('Erro ao excluir lista:', err)
                 this.deleting.set(false)
                 this.toDelete.set(null)
-                this.toast.error(err?.error?.message ?? 'Não foi possível excluir a lista. Tente novamente.')
+                this.toast.error(err?.error?.error ?? 'Não foi possível excluir a lista. Tente novamente.')
             }
         })
     }

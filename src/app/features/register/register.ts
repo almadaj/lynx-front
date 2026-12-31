@@ -161,8 +161,8 @@ export class Register {
             return
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            this.photoUploadError.set('A imagem deve ter no máximo 5 MB.')
+        if (file.size > 3 * 1024 * 1024) {
+            this.photoUploadError.set('A imagem deve ter no máximo 3 MB.')
             input.value = ''
             return
         }
