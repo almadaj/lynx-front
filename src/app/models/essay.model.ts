@@ -227,10 +227,26 @@ export interface EssayTeacherReviewRequestDTO {
     generalComment: string
 }
 
-// Filtros da lista de textos de base; privacy null = todas as visibilidades permitidas
+// Autoria relativa ao usuário logado, igual ao banco de questões
+export type EssayBaseTextAuthorFilter = 'MINE' | 'OTHERS'
+
+// Filtros da lista de textos de base; null = sem filtro (todas as opções que o usuário pode ver)
 export interface EssayBaseTextFilters {
     search: string
     privacy: number | null
+    category: EssayCategory | null
+    language: Language | null
+    recommendedLevel: EssayRecommendedLevel | null
+    author: EssayBaseTextAuthorFilter | null
+}
+
+export const EMPTY_ESSAY_BASE_TEXT_FILTERS: EssayBaseTextFilters = {
+    search: '',
+    privacy: null,
+    category: null,
+    language: null,
+    recommendedLevel: null,
+    author: null
 }
 
 // Perfil de certificação que define a grade da correção (só leitura no front)

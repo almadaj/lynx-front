@@ -91,8 +91,103 @@
     cursor: pointer;
 }
 
+// Mesmo formato da barra de filtros do banco de questões.
+// O painel das opções (.question-filter-panel) é global, em styles.scss.
+.filters-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.filters-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: $text-secondary;
+    font-size: 12px;
+    font-weight: 600;
+
+    mat-icon {
+        width: 17px;
+        height: 17px;
+        font-size: 17px;
+    }
+}
+
+.filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid $border;
+    border-radius: $radius-pill;
+    background: $surface;
+    transition: background $transition, border-color $transition;
+
+    .filter-icon {
+        width: 15px;
+        height: 15px;
+        font-size: 15px;
+        color: $text-tertiary;
+    }
+
+    mat-select {
+        width: 125px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    &:hover {
+        border-color: $border-strong;
+        background: $surface-soft;
+    }
+
+    &:focus-within {
+        border-color: $primary;
+        box-shadow: $focus-ring;
+    }
+}
+
+.clear-filters {
+    padding: 6px 8px;
+    border: 0;
+    background: transparent;
+    color: $text-tertiary;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+        color: $primary;
+    }
+}
+
 @media (max-width: $breakpoint-md) {
     .search-box {
         flex-basis: 100%;
+    }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .filter-pills {
+        width: 100%;
+    }
+
+    .filter-pill {
+        flex: 1;
+        min-width: 145px;
+
+        mat-select {
+            width: 100%;
+        }
     }
 }

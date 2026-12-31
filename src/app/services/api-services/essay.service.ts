@@ -38,6 +38,22 @@ export class EssayService {
             params = params.set('privacy', filters.privacy)
         }
 
+        if (filters?.category) {
+            params = params.set('category', filters.category)
+        }
+
+        if (filters?.language) {
+            params = params.set('language', filters.language)
+        }
+
+        if (filters?.recommendedLevel) {
+            params = params.set('recommendedLevel', filters.recommendedLevel)
+        }
+
+        if (filters?.author) {
+            params = params.set('author', filters.author)
+        }
+
         return this.http.get<EssayBaseTextSummaryDTO[]>(`${this.apiUrl}/base-text`, { params })
     }
 

@@ -672,11 +672,19 @@ function canSeeBaseText(baseText: EssayBaseTextResponseDTO, userId: string, comp
 export function mockVisibleBaseTexts(userId: string, companyId: string, params?: URLSearchParams): EssayBaseTextSummaryDTO[] {
     const search = params?.get('search')?.toLowerCase() ?? ''
     const privacy = params?.get('privacy')
+    const category = params?.get('category')
+    const language = params?.get('language')
+    const recommendedLevel = params?.get('recommendedLevel')
+    const author = params?.get('author')
 
     return MOCK_ESSAY_BASE_TEXTS
         .filter(baseText => canSeeBaseText(baseText, userId, companyId))
         .filter(baseText => !privacy || baseText.privacy === Number(privacy))
         .filter(baseText => !search || baseText.title.toLowerCase().includes(search))
+        .filter(baseText => !category || baseText.category === category)
+        .filter(baseText => !language || baseText.language === language)
+        .filter(baseText => !recommendedLevel || baseText.recommendedLevel === recommendedLevel)
+        .filter(baseText => !author || (baseText.authorId === userId) === (author === 'MINE'))
         .map(toBaseTextSummary)
 }
 
